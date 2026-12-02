@@ -41,18 +41,18 @@ const OUTLINE = 'M55 6c7 0 11 5 11 12s-4 13-11 13-11-6-11-13 4-12 11-12Zm-12 31c
 export function BodyMap({ groups, onSelect }: { groups: Partial<Record<MuscleGroup, number>>; onSelect?: (g: MuscleGroup) => void }) {
   const fill = (g: MuscleGroup) => {
     const e = groups[g];
-    return e == null ? 'var(--surface-3)' : tierFor(e).tier.color;
+    return e == null ? 'rgba(255,248,235,0.1)' : tierFor(e).tier.color;
   };
   const fig = (shapes: Shape[], dx: number, label: string) => (
     <g transform={`translate(${dx} 0)`}>
-      <path d={OUTLINE} fill="var(--surface-2)" stroke="var(--line-2)" strokeWidth="1" />
+      <path d={OUTLINE} fill="rgba(255,248,235,0.06)" stroke="rgba(234,215,168,0.28)" strokeWidth="0.8" />
       {shapes.map((s, i) => (
         <path
           key={i}
           d={s.d}
           fill={fill(s.g)}
           opacity={groups[s.g] == null ? 0.9 : 0.95}
-          stroke="rgba(0,0,0,.35)"
+          stroke="rgba(10,12,26,.55)"
           strokeWidth="0.8"
           style={{ cursor: onSelect ? 'pointer' : undefined, transition: 'fill .6s' }}
           onClick={() => onSelect?.(s.g)}

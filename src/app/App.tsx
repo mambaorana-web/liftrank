@@ -10,6 +10,7 @@ import { RankingScreen } from '../ui/screens/Ranking';
 import { ExercisesScreen } from '../ui/screens/Exercises';
 import { ProfileScreen } from '../ui/screens/Profile';
 import { Onboarding } from '../ui/screens/Onboarding';
+import { CineBackground, Intro } from '../ui/components/Cinema';
 
 export function App({ updateReady }: { updateReady: () => boolean }) {
   const s = useAppState();
@@ -21,12 +22,14 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
     return () => window.removeEventListener('liftrank:update', on);
   }, [updateReady]);
 
-  if (!s.ready) return <div className="onb" style={{ justifyContent: 'center', alignItems: 'center' }}><img src="./icons/icon-192.png" alt="LiftRank" className="logo-hero" /></div>;
-  if (!s.profile.onboarded) return (<><Onboarding /><ToastHost /></>);
+  if (!s.ready) return (<><CineBackground /><Intro /></>);
+  if (!s.profile.onboarded) return (<><CineBackground /><Intro /><Onboarding /><ToastHost /></>);
   const active = activeWorkout(s);
 
   return (
     <div className="app">
+      <CineBackground />
+      <Intro />
       <nav className="tabbar" aria-label="Hauptnavigation">
         <div className="brand"><img src="./icons/icon-192.png" alt="" />LiftRank</div>
         {TABS.map((t) => (

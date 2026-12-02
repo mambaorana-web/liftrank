@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 – 2026-12-03 · Elo 2.0 + Luxus-Redesign
+- **Elo 2.0:** eigene 2000-Ziele je Übung (Gewicht × 10 Wdh.), progressive Kurve oberhalb des Medians, Übungen ohne Vergleichsdaten (Schulterdrücken, Seitheben, Klimmzüge, Dips, Kreuzheben) jetzt rankbar, Ziel im UI änderbar, Migration bestehender Daten. 25 Unit-Tests.
+- **Design „Monaco bei Nacht“:** Mitternachtsblau/Pflaume statt Schwarz, Champagner-Gold, Serifen-Typografie, Licht-Hintergrund mit Filmkorn, schwebende Tab-Kapsel, Metall-Rang-Abzeichen mit Licht-Halo, Intro, cinematischer Rang-Aufstieg, neue Gold-Icons.
+
 ## 1.0.0 – 2026-12-02 · Phasen 1–4 + große Teile von Phase 5
 
 **Phase 1 – Setup:** esbuild-Build mit gehashten Assets, PWA-Manifest, Service Worker (Offline-Cache, Update-Hinweis „Neu laden“), Icons, lokaler Server, GitHub-Pages-Workflow, Deploy-Anleitung.

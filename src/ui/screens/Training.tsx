@@ -7,7 +7,7 @@ import type { Exercise, SetType, Workout, WorkoutExercise, WorkoutSet } from '..
 import { computeOverview } from '../../ranking/engine';
 import { bodyweightAt } from '../../ranking/engine';
 import { isRankable, sessionsFor, setE1rm, weekStreak } from '../../ranking/progress';
-import { TIERS } from '../../ranking/tiers';
+import { tierFor } from '../../ranking/tiers';
 import { fmtClock, fmtDate, fmtDuration, fmtKg, parseNum, roundTo } from '../format';
 import { Icon } from '../icons';
 import { AnimatedNumber, Empty, haptic, NumberField, Sheet, Switch, toast, useNow } from '../components/kit';
@@ -45,7 +45,7 @@ function TrainingHome() {
   const thisWeek = done.filter((w) => w.startedAt >= weekStart).length;
   const backupDue = done.length >= 3 && (!s.profile.lastBackupAt || Date.now() - s.profile.lastBackupAt > 14 * 86_400_000);
   const hour = new Date().getHours();
-  const greet = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Bereit fürs Gym?' : 'Guten Abend';
+  const greet = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Bereit für heute?' : 'Guten Abend';
 
   const start = (tplId?: string) => {
     haptic('success');
@@ -72,14 +72,14 @@ function TrainingHome() {
         </div>
       )}
 
-      <div className="card glow" style={{ ['--glow' as string]: 'rgba(200,255,61,.16)' }}>
-        <div className="spread">
+      <div className="card glow" style={{ ['--glow' as string]: 'rgba(234,215,168,.26)' }}>
+        <div className="spread" style={{ alignItems: 'flex-start' }}>
           <div>
-            <div className="muted small" style={{ fontWeight: 650 }}>Vorlage</div>
-            <div style={{ fontWeight: 800, fontSize: 22, letterSpacing: '-0.02em' }}>Oberkörper</div>
-            <div className="muted small">{s.templates[0]?.items.length ?? 0} Übungen · Mein Gym</div>
+            <div className="muted small">Deine Vorlage</div>
+            <div className="serif" style={{ fontWeight: 500, fontSize: 40, lineHeight: 1.05, letterSpacing: '-0.02em', marginTop: 4 }}>Oberkörper</div>
+            <div className="muted small" style={{ marginTop: 6 }}>{s.templates[0]?.items.length ?? 0} Übungen aus deinem Gym</div>
           </div>
-          <Icon name="dumbbell" size={34} className="faint" />
+          {ov.overall ? <RankBadge info={ov.overall.tier} size={64} glow /> : <Icon name="dumbbell" size={34} className="faint" />}
         </div>
         <button className="btn primary block mt2" onClick={() => start(s.templates[0]?.id)} data-testid="start-template">
           <Icon name="play" /> Training starten
@@ -536,7 +536,7 @@ function SummarySheet({ data, onClose }: { data: SummaryData; onClose: () => voi
   const top = data.rankUps.sort((a, b) => b.elo - a.elo)[0];
   return (
     <>
-      <Sheet open={!celebrate} onClose={onClose} title="Starkes Training 💪">
+      <Sheet open={!celebrate} onClose={onClose} title="Starkes Training">
         <div className="grid3">
           <div className="kpi"><div className="v">{fmtDuration(data.duration)}</div><div className="l">Dauer</div></div>
           <div className="kpi"><div className="v">{data.sets}</div><div className="l">Arbeitssätze</div></div>
@@ -587,14 +587,16 @@ function SummarySheet({ data, onClose }: { data: SummaryData; onClose: () => voi
         <button className="btn ghost block mt" onClick={() => { onClose(); navigate('ranking'); }}>Zum Ranking</button>
       </Sheet>
       {celebrate && top && (
-        <div className="celebrate" onClick={() => setCelebrate(false)} role="dialog" aria-label="Rang-Aufstieg">
-          <Confetti colors={TIERS.map((t) => t.color)} />
+        <div className="celebrate" onClick={() => setCelebrate(false)} role="dialog" aria-label="Rang-Aufstieg" style={{ ['--ray' as string]: tierFor(top.elo).tier.glow + '30' }}>
+          <div className="rays" />
+          <div className="bars" />
+          <Confetti colors={['#f3e4bd', '#e1c27f', '#b98d43', tierFor(top.elo).tier.color, tierFor(top.elo).tier.glow]} />
           <div className="big">
-            <RankBadge elo={top.elo} size={150} glow />
+            <RankBadge elo={top.elo} size={168} glow halo />
           </div>
-          <div className="muted" style={{ fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', fontSize: 13 }}>Neuer Rang</div>
-          <h2>{top.label}</h2>
-          <div className="muted">{top.name}{data.rankUps.length > 1 ? ` und ${data.rankUps.length - 1} weitere` : ''}</div>
+          <div className="eyebrow">Du bist aufgestiegen</div>
+          <h2 className="gold-text">{top.label}</h2>
+          <div className="who">{top.name}{data.rankUps.length > 1 ? ` und ${data.rankUps.length - 1} weitere` : ''} · {top.elo} Elo</div>
           <button className="btn primary mt2" onClick={() => setCelebrate(false)}>Weiter</button>
         </div>
       )}

@@ -96,10 +96,10 @@ export function ProfileScreen() {
         </button>
         {pts.length > 0 && (
           <div className="mt2">
-            <LineChart series={[{ points: pts, color: '#7cc4ff', area: true }, { points: avg, color: '#c8ff3d', dashed: true }]} yFormat={(v) => fmtKg(v, 1)} />
+            <LineChart series={[{ points: pts, color: '#8fb4ff', area: true }, { points: avg, color: '#ead7a8', dashed: true }]} yFormat={(v) => fmtKg(v, 1)} />
             <div className="row small muted" style={{ gap: 14, justifyContent: 'center' }}>
-              <span><i style={{ display: 'inline-block', width: 10, height: 3, background: '#7cc4ff', verticalAlign: 'middle' }} /> Messwert</span>
-              <span><i style={{ display: 'inline-block', width: 10, height: 3, background: '#c8ff3d', verticalAlign: 'middle' }} /> 7-Tage-Schnitt</span>
+              <span><i style={{ display: 'inline-block', width: 10, height: 3, background: '#8fb4ff', verticalAlign: 'middle' }} /> Messwert</span>
+              <span><i style={{ display: 'inline-block', width: 10, height: 3, background: '#ead7a8', verticalAlign: 'middle' }} /> 7-Tage-Schnitt</span>
             </div>
           </div>
         )}

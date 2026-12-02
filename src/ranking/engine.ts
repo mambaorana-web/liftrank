@@ -1,8 +1,9 @@
 import { MUSCLE_GROUPS, type BodyweightEntry, type ComparisonMode, type Confidence, type Equipment, type Exercise, type MuscleGroup, type Profile, type Workout } from '../data/types';
 import { estimate1RM, MAX_RANKED_REPS } from './e1rm';
-import { eloToPercentile, percentileToElo } from './elo';
+import { eloToPercentile, percentileToEloRaw } from './elo';
+import { capCurveElo, capCurveInverse, capE1rmFromLoad, pseudoLnAnchors } from './cap';
 import { effectiveLoad, enteredWeightFor } from './load';
-import { anchorsFor, groupKey, hasStandard } from './standards';
+import { AGE_FACTOR, AGE_FACTOR_LOWER, anchorsFor, groupKey, hasStandard } from './standards';
 import { percentileFromLnAnchors, weightFromLnAnchors } from './stats';
 import { tierFor, type TierInfo } from './tiers';
 
@@ -42,6 +43,10 @@ export interface ExerciseRank {
   /** Ziel-1RM (in Eingabe-Einheiten) für die nächste Unterstufe und die Differenz zum aktuellen e1RM */
   next: { label: string; target1RM: number; delta: number } | null;
   maxedOut: boolean;
+  /** Eigenes 2000-Ziel (Eingabe-Gewicht × 10 Wdh.), falls gesetzt */
+  cap: { weight: number; reps: number } | null;
+  /** true = keine Vergleichsdaten, Skala nur aus dem 2000-Ziel abgeleitet (Perzentil nicht aussagekräftig) */
+  scaleOnly: boolean;
 }
 
 export interface GroupRank {
@@ -95,6 +100,48 @@ function setDate(w: Workout, doneAt?: number): number {
   return doneAt ?? w.endedAt ?? w.startedAt;
 }
 
+export interface Scale {
+  ln: number[];
+  outOfRange: boolean;
+  medianLoad: number;
+  capE1rm: number | null;
+  scaleOnly: boolean;
+}
+
+/** Bewertungsskala einer Übung bei gegebenem Körpergewicht und Vergleichsgruppe. */
+export function scaleFor(ex: Exercise, eq: Equipment | undefined, group: 'men_all' | 'men_age17', bw: number): Scale | null {
+  let capE1rm: number | null = null;
+  if (ex.eloCapWeight && ex.eloCapWeight > 0) {
+    const capLoad = effectiveLoad(ex, eq, ex.eloCapWeight, bw);
+    if (capLoad) capE1rm = capE1rmFromLoad(capLoad);
+  }
+  const std = hasStandard(ex.standardsKey) ? anchorsFor(ex.standardsKey, group, bw) : null;
+  if (std) return { ln: std.ln, outOfRange: std.outOfRange, medianLoad: Math.exp(std.ln[2]), capE1rm, scaleOnly: false };
+  if (capE1rm) {
+    const lower = (ex.muscles.beine ?? 0) >= 0.6;
+    const f = group === 'men_age17' ? (lower ? AGE_FACTOR_LOWER : AGE_FACTOR) : 1;
+    const ln = pseudoLnAnchors(capE1rm, f);
+    return { ln, outOfRange: false, medianLoad: Math.exp(ln[2]), capE1rm, scaleOnly: true };
+  }
+  return null;
+}
+
+/** Elo für ein e1RM (Last) auf einer Skala. */
+export function eloOnScale(sc: Scale, e1rmLoad: number): { elo: number; percentile: number } {
+  const percentile = percentileFromLnAnchors(sc.ln, e1rmLoad);
+  let raw: number;
+  if (sc.capE1rm != null && e1rmLoad > sc.medianLoad) raw = capCurveElo(e1rmLoad, sc.medianLoad, sc.capE1rm);
+  else if (sc.capE1rm != null && e1rmLoad >= sc.capE1rm) raw = 2000;
+  else raw = percentileToEloRaw(percentile);
+  return { elo: Math.round(Math.min(2000, Math.max(0, raw))), percentile };
+}
+
+/** Umkehrung: nötige e1RM-Last für Elo r. */
+export function loadForElo(sc: Scale, r: number): number {
+  if (sc.capE1rm != null && r > 1000) return capCurveInverse(r, sc.medianLoad, sc.capE1rm);
+  return weightFromLnAnchors(sc.ln, eloToPercentile(r));
+}
+
 interface Candidate extends BestSet {
   elo: number;
   percentile: number;
@@ -104,7 +151,7 @@ interface Candidate extends BestSet {
 }
 
 function evaluateExercise(ex: Exercise, ctx: RankContext, group: 'men_all' | 'men_age17', asOf: number) {
-  if (!hasStandard(ex.standardsKey)) return null;
+  if (!hasStandard(ex.standardsKey) && !(ex.eloCapWeight && ex.eloCapWeight > 0)) return null;
   const eq = ex.equipmentId ? ctx.equipment[ex.equipmentId] : undefined;
   let bestWindow: Candidate | null = null;
   let bestAll: Candidate | null = null;
@@ -124,10 +171,9 @@ function evaluateExercise(ex: Exercise, ctx: RankContext, group: 'men_all' | 'me
         if (load == null) continue;
         const est = estimate1RM(load, s.reps);
         if (!est) continue;
-        const anchors = anchorsFor(ex.standardsKey, group, bw.kg);
+        const anchors = scaleFor(ex, eq, group, bw.kg);
         if (!anchors) continue;
-        const percentile = percentileFromLnAnchors(anchors.ln, est.e1rm);
-        const elo = percentileToElo(percentile);
+        const { elo, percentile } = eloOnScale(anchors, est.e1rm);
         const enteredE1rm = enteredWeightFor(ex, eq, est.e1rm, bw.kg);
         const cand: Candidate = {
           workoutId: w.id,
@@ -143,8 +189,9 @@ function evaluateExercise(ex: Exercise, ctx: RankContext, group: 'men_all' | 'me
           bwOut: anchors.outOfRange,
           bwKnown: bw.known,
         };
-        if (!bestAll || cand.percentile > bestAll.percentile) bestAll = cand;
-        if (date >= asOf - WINDOW_DAYS * DAY && (!bestWindow || cand.percentile > bestWindow.percentile)) bestWindow = cand;
+        const better = (a: Candidate, b: Candidate | null) => !b || a.elo > b.elo || (a.elo === b.elo && a.percentile > b.percentile);
+        if (better(cand, bestAll)) bestAll = cand;
+        if (date >= asOf - WINDOW_DAYS * DAY && better(cand, bestWindow)) bestWindow = cand;
       }
     }
   }
@@ -185,14 +232,19 @@ export function computeOverview(ctx: RankContext): Overview {
       conf = minConfidence(conf, 'mittel');
       reasons.push('Altersvergleich nutzt einen geschätzten Altersfaktor (siehe Datenquellen)');
     }
+    const scale0 = scaleFor(ex, r.eq, group, b.bodyweight);
+    if (scale0?.scaleOnly) {
+      conf = 'niedrig';
+      reasons.push('Keine Vergleichsdaten – die Skala ergibt sich nur aus deinem 2000-Ziel');
+    }
     if (ex.calibrationFactor !== 1) reasons.push(`Kalibrierungsfaktor ${ex.calibrationFactor.toLocaleString('de-DE')} aktiv`);
 
     const tier = tierFor(b.elo);
     let next: ExerciseRank['next'] = null;
     if (tier.nextAt != null && tier.nextLabel) {
-      const anchors = anchorsFor(ex.standardsKey!, group, b.bodyweight);
+      const anchors = scale0;
       if (anchors) {
-        const targetLoad = weightFromLnAnchors(anchors.ln, eloToPercentile(tier.nextAt + 0.25));
+        const targetLoad = loadForElo(anchors, tier.nextAt + 0.25);
         const target1RM = enteredWeightFor(ex, r.eq, targetLoad, b.bodyweight);
         next = { label: tier.nextLabel, target1RM, delta: Math.max(0, target1RM - b.e1rm) };
       }
@@ -208,6 +260,8 @@ export function computeOverview(ctx: RankContext): Overview {
       allTimeElo: r.bestAll.elo,
       next,
       maxedOut: r.maxedOut,
+      cap: ex.eloCapWeight ? { weight: ex.eloCapWeight, reps: 10 } : null,
+      scaleOnly: !!scale0?.scaleOnly,
     };
   }
 

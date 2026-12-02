@@ -66,10 +66,10 @@ export function RankingScreen() {
       ) : (
         <>
           <div className="card glow mt" style={{ ['--glow' as string]: ov.overall.tier.tier.glow + '40' }} data-testid="overall">
-            <div className="hero">
-              <RankBadge info={ov.overall.tier} size={96} glow />
+            <div className="hero" style={{ ['--tier' as string]: ov.overall.tier.tier.glow }}>
+              <RankBadge info={ov.overall.tier} size={104} glow halo />
               <div style={{ flex: 1 }}>
-                <div className="muted small" style={{ fontWeight: 650 }}>Gesamt</div>
+                <div className="muted small">Gesamtrang</div>
                 <div className="elo">
                   <AnimatedNumber value={ov.overall.elo} />
                 </div>
@@ -81,7 +81,7 @@ export function RankingScreen() {
                 <span>{ov.overall.tier.nextLabel ? `bis ${ov.overall.tier.nextLabel}` : 'Höchste Stufe erreicht'}</span>
                 <span>{ov.overall.tier.nextAt ? `${ov.overall.tier.nextAt - ov.overall.elo} Elo` : ''}</span>
               </div>
-              <div className="progress"><i style={{ width: `${Math.round(ov.overall.tier.progress * 100)}%`, background: ov.overall.tier.tier.color }} /></div>
+              <div className="progress"><i style={{ width: `${Math.round(ov.overall.tier.progress * 100)}%`, background: `linear-gradient(90deg, ${ov.overall.tier.tier.color}, ${ov.overall.tier.tier.glow})`, color: ov.overall.tier.tier.glow }} /></div>
             </div>
             <div className="small muted mt">
               {ov.overall.covered}/{ov.overall.total} Muskelgruppen bewertet{missingLabels.length ? ` – ${missingLabels.join(', ')} fehlen` : ''}.
@@ -149,7 +149,7 @@ export function RankingScreen() {
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.name}</div>
                     <div className="muted small" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {r.tier.label} · stärker als {fmtPct(r.percentile)} %{r.next ? ` · +${fmtKg(r.next.delta)} kg bis ${r.next.label}` : ''}
+                      {r.tier.label}{r.scaleOnly ? '' : ` · stärker als ${fmtPct(r.percentile)} %`}{r.next ? ` · +${fmtKg(r.next.delta)} kg bis ${r.next.label}` : ''}
                     </div>
                     <div style={{ marginTop: 4 }}><ConfidenceChip c={r.confidence} /></div>
                   </div>
@@ -197,8 +197,8 @@ function GroupSheet({ group, onClose, onOpenExercise }: { group: MuscleGroup | n
   return (
     <Sheet open={!!group} onClose={onClose} title={g.label}>
       {gr ? (
-        <div className="hero mb">
-          <RankBadge info={gr.tier} size={70} glow />
+        <div className="hero mb" style={{ ['--tier' as string]: gr.tier.tier.glow }}>
+          <RankBadge info={gr.tier} size={72} glow halo />
           <div>
             <div className="elo num" style={{ fontSize: 44 }}>{gr.elo}</div>
             <div className="tier-name" style={{ color: gr.tier.tier.glow }}>{gr.tier.label}</div>
@@ -207,7 +207,7 @@ function GroupSheet({ group, onClose, onOpenExercise }: { group: MuscleGroup | n
       ) : (
         <p className="muted">Diese Muskelgruppe ist noch nicht bewertet.</p>
       )}
-      {hist.length > 1 && <div className="card mb"><LineChart series={[{ points: hist.map((p) => ({ x: p.date, y: p.elo })), color: gr?.tier.tier.color ?? '#c8ff3d', area: true }]} /></div>}
+      {hist.length > 1 && <div className="card mb"><LineChart series={[{ points: hist.map((p) => ({ x: p.date, y: p.elo })), color: gr?.tier.tier.color ?? '#ead7a8', area: true }]} /></div>}
       <div className="muted small mb">Gewichteter Mittelwert: primäre Übungen zählen voll, sekundäre mit 30 %.</div>
       <div className="card flush list">
         {exs.map((e) => {
@@ -235,8 +235,11 @@ export function RankingInfo({ open, onClose }: { open: boolean; onClose: () => v
     <Sheet open={open} onClose={onClose} title="So funktioniert dein Ranking">
       <div className="stack small" style={{ gap: 14 }}>
         <p style={{ margin: 0 }}>
-          <b>Elo aus Perzentil.</b> Aus jedem Arbeitssatz wird dein 1RM geschätzt (Epley/Brzycki, max. 15 Wdh.). Das vergleicht LiftRank mit Tausenden trainierender Lifter
-          bei deinem Körpergewicht. Elo 1000 = Median. 1241 heißt: Du schlägst etwa 80 % der Vergleichsgruppe, 1512 ≈ 95 %, 2000 ≈ die besten 0,3 %.
+          <b>0 bis 1000 – Vergleichsgruppe.</b> Aus jedem Arbeitssatz wird dein 1RM geschätzt (Epley/Brzycki, max. 15 Wdh.) und mit Tausenden trainierender Lifter bei deinem Körpergewicht verglichen. 1000 = Median.
+        </p>
+        <p style={{ margin: 0 }}>
+          <b>1000 bis 2000 – dein Ziel.</b> Jede Übung hat ein 2000-Ziel (z. B. Multipresse 200 kg × 10). Zwischen Median und Ziel steigt die Elo progressiv: Jede weitere Stufe braucht mehr als die vorige.
+          Weniger Gewicht oder weniger Wiederholungen ergeben weniger Elo – 200 kg × 9 ist knapp unter 2000. Ziele änderst du unter Übungen → Geräte-Einstellungen.
         </p>
         <p style={{ margin: 0 }}>
           <b>Aktueller Rang</b> = bester Satz der letzten 90 Tage. Aufwärmsätze und einarmige Sätze an beidarmigen Geräten zählen nie.

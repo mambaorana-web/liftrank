@@ -18,6 +18,7 @@ interface StandardEntry {
 const STANDARDS = (data as unknown as { standards: Record<string, StandardEntry> }).standards;
 export const STANDARDS_VERSION: string = (data as { version: string }).version;
 export const AGE_FACTOR: number = (data as { ageFactors: { upperBody: number } }).ageFactors.upperBody;
+export const AGE_FACTOR_LOWER: number = (data as { ageFactors: { lowerBody: number } }).ageFactors.lowerBody;
 
 export function hasStandard(key: string | undefined): key is string {
   return !!key && key in STANDARDS;

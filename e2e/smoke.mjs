@@ -75,6 +75,7 @@ async function run(name, ctxOpts) {
   // Rang-Aufstieg-Overlay schließen
   const cel = page.locator('.celebrate');
   if (await cel.isVisible().catch(() => false)) {
+    await page.waitForTimeout(1800);
     await shot('05-rangaufstieg');
     await cel.getByRole('button', { name: 'Weiter' }).click();
   }

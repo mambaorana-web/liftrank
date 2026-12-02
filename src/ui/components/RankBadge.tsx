@@ -3,23 +3,27 @@ import { tierFor, type TierInfo } from '../../ranking/tiers';
 
 function shade(hex: string, f: number): string {
   const n = parseInt(hex.slice(1), 16);
-  const r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * f)));
-  const g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * f)));
-  const b = Math.min(255, Math.max(0, Math.round((n & 255) * f)));
-  return `rgb(${r},${g},${b})`;
+  const c = (v: number) => Math.min(255, Math.max(0, Math.round(v * f)));
+  return `rgb(${c((n >> 16) & 255)},${c((n >> 8) & 255)},${c(n & 255)})`;
+}
+function mix(hex: string, w: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const c = (v: number) => Math.round(v + (255 - v) * w);
+  return `rgb(${c((n >> 16) & 255)},${c((n >> 8) & 255)},${c(n & 255)})`;
 }
 
-const HEX = 'M50 4 90 27v46L50 96 10 73V27Z';
-const HEX_IN = 'M50 15 80.5 32.5v35L50 85 19.5 67.5v-35Z';
+const HEX = 'M50 3 91 26.5v47L50 97 9 73.5v-47Z';
+const HEX_RIM = 'M50 9.5 85.5 30v40L50 90.5 14.5 70V30Z';
+const HEX_IN = 'M50 16 79.5 33v34L50 84 20.5 67V33Z';
 
-/** Eigenes Rang-Abzeichen: Sechseck in Stufenfarbe, Unterstufe als 1–3 Winkel. */
-export function RankBadge({ elo, info, size = 44, glow = false, unranked = false }: { elo?: number; info?: TierInfo; size?: number; glow?: boolean; unranked?: boolean }) {
+/** Eigenes Rang-Abzeichen im Metall-Look: geschliffener Rahmen, dunkles Emaille-Feld, gravierte Winkel (1–3 = Unterstufe). */
+export function RankBadge({ elo, info, size = 44, glow = false, unranked = false, halo = false }: { elo?: number; info?: TierInfo; size?: number; glow?: boolean; unranked?: boolean; halo?: boolean }) {
   const id = useId().replace(/:/g, '');
   if (unranked || (elo == null && !info)) {
     return (
       <svg width={size} height={size} viewBox="0 0 100 100" aria-label="Noch kein Rang">
-        <path d={HEX} fill="none" stroke="var(--line-2)" strokeWidth="5" strokeDasharray="7 7" />
-        <text x="50" y="60" textAnchor="middle" fontSize="30" fontWeight="800" fill="var(--faint)">?</text>
+        <path d={HEX} fill="rgba(255,248,235,.03)" stroke="rgba(234,215,168,.25)" strokeWidth="3" strokeDasharray="6 6" />
+        <text x="50" y="61" textAnchor="middle" fontSize="30" fontFamily="ui-serif, Georgia, serif" fill="rgba(234,215,168,.45)">?</text>
       </svg>
     );
   }
@@ -27,30 +31,51 @@ export function RankBadge({ elo, info, size = 44, glow = false, unranked = false
   const c = t.tier.color;
   const chevrons = t.division + 1;
   const isLegend = t.tier.id === 'legende';
-  const top = t.index >= 6; // Meister & Legende: Krone
+  const crown = t.index >= 6;
+  const svg = (
+    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={t.label}>
+      <defs>
+        <linearGradient id={`m${id}`} x1="0.1" y1="0" x2="0.75" y2="1">
+          <stop offset="0" stopColor={mix(c, 0.65)} />
+          <stop offset="0.3" stopColor={c} />
+          <stop offset="0.55" stopColor={shade(c, 0.55)} />
+          <stop offset="0.78" stopColor={mix(c, 0.25)} />
+          <stop offset="1" stopColor={shade(c, 0.45)} />
+        </linearGradient>
+        <radialGradient id={`e${id}`} cx="0.5" cy="0.3" r="0.8">
+          <stop offset="0" stopColor={shade(c, 0.42)} />
+          <stop offset="0.7" stopColor={shade(c, 0.16)} />
+          <stop offset="1" stopColor="#0a0c1a" />
+        </radialGradient>
+        <linearGradient id={`g${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={mix(t.tier.glow, 0.6)} />
+          <stop offset="1" stopColor={t.tier.glow} />
+        </linearGradient>
+      </defs>
+      <path d={HEX} fill={`url(#m${id})`} />
+      <path d={HEX_RIM} fill="none" stroke="rgba(0,0,0,.35)" strokeWidth="1.5" />
+      <path d={HEX_IN} fill={`url(#e${id})`} />
+      <path d={HEX_IN} fill="none" stroke={mix(c, 0.5)} strokeOpacity=".55" strokeWidth="1" />
+      <path d="M50 16 79.5 33 50 46 20.5 33Z" fill="#fff" opacity="0.07" />
+      {Array.from({ length: chevrons }, (_, i) => {
+        const y = 63 - i * 12 + (chevrons - 1) * 6 - (crown ? 0 : 4);
+        return (
+          <g key={i}>
+            <path d={`M33 ${y + 1.2} 50 ${y - 8.8} 67 ${y + 1.2}`} fill="none" stroke="rgba(0,0,0,.55)" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={`M33 ${y} 50 ${y - 10} 67 ${y}`} fill="none" stroke={`url(#g${id})`} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        );
+      })}
+      {crown && <path d="M38 35 41.5 26.5 50 32 58.5 26.5 62 35Z" fill={`url(#g${id})`} />}
+      <path d="M50 3 91 26.5" stroke="#fff" strokeOpacity=".45" strokeWidth="1.2" />
+    </svg>
+  );
   return (
-    <span className={'badge-wrap' + (glow ? ' badge-glow' : '') + (isLegend ? ' legende-anim' : '')} style={{ ['--g' as string]: t.tier.glow + '88' }}>
-      <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label={t.label}>
-        <defs>
-          <linearGradient id={`o${id}`} x1="0" y1="0" x2="0.4" y2="1">
-            <stop offset="0" stopColor={shade(c, 1.35)} />
-            <stop offset="0.55" stopColor={c} />
-            <stop offset="1" stopColor={shade(c, 0.55)} />
-          </linearGradient>
-          <linearGradient id={`i${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor={shade(c, 0.32)} />
-            <stop offset="1" stopColor={shade(c, 0.14)} />
-          </linearGradient>
-        </defs>
-        <path d={HEX} fill={`url(#o${id})`} />
-        <path d={HEX_IN} fill={`url(#i${id})`} />
-        <path d="M50 15 80.5 32.5 50 50 19.5 32.5Z" fill="#fff" opacity="0.06" />
-        {Array.from({ length: chevrons }, (_, i) => {
-          const y = 62 - i * 12 + (chevrons - 1) * 6 - (top ? 0 : 4);
-          return <path key={i} d={`M33 ${y} 50 ${y - 10} 67 ${y}`} fill="none" stroke={t.tier.glow} strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />;
-        })}
-        {top && <path d="M38 34 42 26 50 31 58 26 62 34Z" fill={t.tier.glow} />}
-      </svg>
+    <span
+      className={'badge-wrap' + (glow ? ' badge-glow' : '') + (isLegend ? ' legende-anim' : '') + (halo ? ' halo' : '')}
+      style={{ ['--g' as string]: t.tier.glow + '88', ['--h' as string]: t.tier.glow }}
+    >
+      {svg}
     </span>
   );
 }

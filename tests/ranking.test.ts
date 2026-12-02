@@ -8,6 +8,7 @@ import { anchorsFor, groupKey, AGE_FACTOR } from '../src/ranking/standards.ts';
 import { percentileFromLnAnchors, weightFromLnAnchors, normalCdf, normalInv } from '../src/ranking/stats.ts';
 import { computeOverview, bodyweightAt, ageAt, eloHistory, type RankContext } from '../src/ranking/engine.ts';
 import { SEED_EQUIPMENT, SEED_EXERCISES } from '../src/data/seed.ts';
+import { capCurveElo, capCurveInverse, CAP_EXPONENT } from '../src/ranking/cap.ts';
 import type { Workout, WorkoutSet } from '../src/data/types.ts';
 
 const near = (a: number, b: number, tol: number) => assert.ok(Math.abs(a - b) <= tol, `${a} ≉ ${b} (±${tol})`);
@@ -132,7 +133,7 @@ test('Engine: Median-Leistung ≈ 1000 Elo, Altersvergleich ergibt höhere Elo',
   const all = computeOverview(ctxWith([w], 'all'));
   near(all.exercises['ex-lat'].elo, 1000, 1);
   const teen = computeOverview(ctxWith([w], 'age'));
-  assert.ok(teen.exercises["ex-lat"].elo > all.exercises["ex-lat"].elo + 50, `teen=${teen.exercises["ex-lat"].elo}`);
+  assert.ok(teen.exercises["ex-lat"].elo > all.exercises["ex-lat"].elo, `teen=${teen.exercises["ex-lat"].elo}`);
   assert.equal(teen.group, 'men_age17');
   assert.equal(teen.exercises['ex-lat'].confidence, 'mittel');
 });
@@ -206,4 +207,52 @@ test('Elo-Verlauf je Trainingstag', () => {
   const h = eloHistory(ctxWith(ws), { kind: 'exercise', id: 'ex-lat' });
   assert.equal(h.length, 2);
   assert.ok(h[1].elo > h[0].elo);
+});
+
+// ---- Elo 2.0: eigene 2000-Ziele ----
+test('Cap-Kurve: Median = 1000, Ziel = 2000, konvex, Umkehrung', () => {
+  assert.equal(capCurveElo(80, 80, 200), 1000);
+  assert.equal(capCurveElo(200, 80, 200), 2000);
+  assert.equal(capCurveElo(250, 80, 200), 2000);
+  const mid = 80 * Math.sqrt(200 / 80); // t = 0,5
+  near(capCurveElo(mid, 80, 200), 1000 + 1000 * Math.pow(0.5, CAP_EXPONENT), 1e-9);
+  assert.ok(capCurveElo(mid, 80, 200) < 1500, 'progressiv schwerer');
+  near(capCurveInverse(capCurveElo(150, 80, 200), 80, 200), 150, 1e-6);
+});
+
+test('Elo 2.0: Ziel-Gewicht × 10 Wdh. = genau 2000, weniger Wdh. oder Gewicht = weniger', () => {
+  const w = (weight: number, reps: number) => workout('w', NOW - DAY, [['ex-smith-incline', [set('work', weight, reps)]]]);
+  const elo = (weight: number, reps: number) => computeOverview(ctxWith([w(weight, reps)], 'age')).exercises['ex-smith-incline'].elo;
+  assert.equal(elo(200, 10), 2000);
+  assert.ok(elo(200, 9) < 2000);
+  assert.ok(elo(190, 10) < 2000);
+  assert.ok(elo(200, 9) > elo(200, 8));
+  assert.ok(elo(150, 10) > elo(140, 10));
+});
+
+test('Elo 2.0: Beispiel 120 kg × 8 an der Multipresse ist kein 2000 mehr', () => {
+  const ws = [workout('w', NOW - DAY, [['ex-smith-incline', [set('failure', 120, 8), set('failure', 120, 8)]]])];
+  const r = computeOverview(ctxWith(ws, 'age')).exercises['ex-smith-incline'];
+  assert.ok(r.elo > 1300 && r.elo < 1700, `elo=${r.elo}`);
+  assert.equal(r.cap?.weight, 200);
+});
+
+test('Elo 2.0: Kabel-Curls – voller Block (50) × 10 = 2000, obwohl Referenz-Elite höher liegt', () => {
+  const ws = [workout('w', NOW - DAY, [['ex-cable-curl', [set('work', 50, 10)]]])];
+  assert.equal(computeOverview(ctxWith(ws, 'all')).exercises['ex-cable-curl'].elo, 2000);
+});
+
+test('Elo 2.0: Übungen ohne Vergleichsdaten (Klimmzüge, Kreuzheben) werden über das Ziel gerankt', () => {
+  const ws = [workout('w', NOW - DAY, [['ex-pullup', [set('work', 10, 8)]], ['ex-deadlift', [set('work', 140, 5)]]])];
+  const ov = computeOverview(ctxWith(ws, 'all'));
+  assert.ok(ov.exercises['ex-pullup'] && ov.exercises['ex-pullup'].scaleOnly);
+  assert.equal(ov.exercises['ex-pullup'].confidence, 'niedrig');
+  assert.ok(ov.exercises['ex-deadlift'].elo > 0 && ov.exercises['ex-deadlift'].elo < 2000);
+  const top = computeOverview(ctxWith([workout('w2', NOW - DAY, [['ex-deadlift', [set('work', 250, 10)]]])], 'all'));
+  assert.equal(top.exercises['ex-deadlift'].elo, 2000);
+});
+
+test('Elo 2.0: ohne Ziel bleibt das Perzentil-System (Beine/Core)', () => {
+  const ex = SEED_EXERCISES.find((e) => e.id === 'ex-squat')!;
+  assert.equal(ex.eloCapWeight, undefined);
 });

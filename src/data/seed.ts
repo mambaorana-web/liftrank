@@ -249,6 +249,34 @@ export const SEED_EXERCISES: Exercise[] = [
   ex({ id: 'ex-crunch', order: 113, section: 'weitere', name: 'Crunch-Maschine', category: 'stackMachine', loadType: 'stack', muscles: { core: 1 }, baseConfidence: 'mittel', inputHint: 'Zahl am Gewichtsblock.', step: 5 }),
 ];
 
+/**
+ * Eigene 2000-Elo-Ziele des Nutzers (Eingabe-Gewicht × 10 Wiederholungen = 2000 Elo), Stand 2026-12-02.
+ * Bei Kurzhanteln: Gewicht einer Hantel. Bei Klimmzügen/Dips: Zusatzgewicht. Multipresse: Scheiben (ohne Stange).
+ * Trizeps-Ziele (50 kg = voller Block am Kabelturm) wurden ergänzt, weil der Nutzer dafür keine Werte genannt hat.
+ * Beine und Core: absichtlich kein Ziel (bleibt beim Perzentil-System).
+ */
+export const ELO_CAPS: Record<string, number> = {
+  'ex-smith-incline': 200,
+  'ex-chest-press': 200,
+  'ex-fly': 145,
+  'ex-row': 145,
+  'ex-lat': 145,
+  'ex-pushdown': 50,
+  'ex-overhead': 50,
+  'ex-cable-curl': 50,
+  'ex-db-preacher': 50,
+  'ex-preacher-machine': 100,
+  'ex-hammer': 60,
+  'ex-bench': 200,
+  'ex-incline-bb': 200,
+  'ex-shoulder-press': 200,
+  'ex-lateral': 40,
+  'ex-pullup': 50,
+  'ex-dips': 200,
+  'ex-deadlift': 250,
+};
+for (const e of SEED_EXERCISES) if (ELO_CAPS[e.id] != null) e.eloCapWeight = ELO_CAPS[e.id];
+
 export const SEED_TEMPLATES: Template[] = [
   {
     ...base,

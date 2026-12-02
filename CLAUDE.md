@@ -153,6 +153,12 @@ Maschinengewichte sind zwischen Herstellern nicht vergleichbar (Umlenkungen, Heb
 - Pro Maschine optionaler `calibrationFactor` (Standard 1,0) plus Feld „Schlitten-/Grundgewicht“, im UI erklärt.
 - Maschinen-Rankings tragen standardmäßig Konfidenz „mittel“.
 
+### 5.7 Elo 2.0 – eigene 2000-Ziele (gilt seit 2026-12-03, ersetzt 5.1 oberhalb von 1000)
+- Jede Übung hat ein Ziel `eloCapWeight`: **dieses Eingabe-Gewicht × 10 Wiederholungen = 2000 Elo** (im UI unter Geräte-Einstellungen änderbar).
+- 0–1000: Perzentil gegenüber der Vergleichsgruppe (wie 5.1). 1000–2000: `t = ln(e1RM/Median) / ln(Ziel-1RM/Median)`, `Elo = 1000 + 1000 · t^1,3` (progressiv schwerer). Ziel erreicht ⇒ exakt 2000.
+- Übungen ohne Vergleichsdaten, aber mit Ziel: angenommener Median = 0,34 × Ziel-1RM, σ = 0,3; Konfidenz „niedrig“.
+- Ziele des Nutzers: Multipresse-Schrägbank 200 (Scheiben), Brustpresse 200, Butterfly 145, Rudern 145, Latzug 145, Kabel-Curls 50, einarmige KH-Preacher 50, Preacher-Maschine 100, Hammer Curls 60, Bankdrücken 200, Schrägbank LH 200, Schulterdrücken 200, Seitheben 40, Klimmzüge +50, Dips +200, Kreuzheben 250. Trizeps-Kabel 50 (vom Agenten ergänzt = voller Block). Beine & Core: kein Ziel.
+
 ## 6. Referenzdaten – Recherche-Auftrag (eigene Phase, vor dem Ranking-Code)
 
 Recherchiere öffentlich verfügbare Kraftstandards und erstelle daraus versionierte JSON-Dateien. **Jeder Zahlenwert braucht eine Quellenangabe** (URL, Abrufdatum, Stichprobenbeschreibung). Keine erfundenen Zahlen. Wo Daten fehlen, wird abgeleitet – und die Ableitung dokumentiert.
@@ -185,8 +191,9 @@ Liefere außerdem `docs/DATA_SOURCES.md` (menschenlesbar: welche Quelle für wel
 
 ## 7. Design & Gefühl
 
-- **Dark Mode zuerst** (Gym-Licht, Akku), Light Mode optional. Ruhige, dunkle Flächen, eine kräftige Akzentfarbe, Rang-Farben als zweite Ebene.
-- Typografie: eine moderne Sans (z. B. Inter oder Geist), **tabellarische Ziffern** für alle Zahlen.
+- **Leitbild (seit 2026-12-03): „Monaco bei Nacht“ – Luxus × Sport, cinematisch.** Mitternachtsblau #0E1326 → Pflaume #2B1631 statt Schwarz, Champagner-Gold (#EAD7A8 / #C9A35A) als Akzent, Elfenbein-Text #F5EEDF. Langsam treibender Licht-Hintergrund, feines Filmkorn, Vignette. Gold-Hairline-Rahmen, Glas-Flächen, schwebende Tab-Kapsel.
+- Typografie: Serifen-Display für Überschriften und große Zahlen (`ui-serif` → „New York“ auf iOS, „Sitka“ auf Windows), System-Sans für Fließtext, **tabellarische Ziffern** für alle Zahlen. Keine ALL-CAPS-Labels.
+- Kino-Momente sparsam: Intro einmal pro Sitzung, Rang-Aufstieg mit Lichtstrahlen, Letterbox-Balken und Gold-Konfetti.
 - Bottom-Tab-Bar (iOS-typisch): **Training · Verlauf · Ranking · Übungen · Profil**. Auf Windows/Desktop: dieselbe App, breiteres Layout mit Seitenleiste.
 - Bewegungen: Spring-Animationen für Satz-Abhaken (Häkchen + leichtes „Pop“), Zahl-Rollen bei Elo-Änderungen, sanfte Übergänge zwischen Screens. `prefers-reduced-motion` respektieren.
 - Rang-Abzeichen als eigene SVGs (pro Stufe ein Design, kein Fremd-Material).

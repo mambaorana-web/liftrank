@@ -57,13 +57,13 @@ export function Onboarding() {
         {step === 0 && (
           <>
             <img src="./icons/icon-192.png" alt="" className="logo-hero" />
-            <h1>Trainiere.<br />Tracke.<br /><span style={{ color: 'var(--accent)' }}>Steig auf.</span></h1>
-            <p className="muted">LiftRank trackt deine Sätze, Aufwärmsätze und dein Körpergewicht – und gibt dir für jede Übung, jede Muskelgruppe und insgesamt eine Elo von 0 bis 2000. Im Vergleich mit Gleichaltrigen oder mit allen trainierenden Männern.</p>
+            <h1 className="gold-text">Jeder Satz zählt für deinen Rang.</h1>
+            <p className="muted" style={{ fontSize: 17 }}>LiftRank hält deine Sätze, Aufwärmsätze und dein Körpergewicht fest und macht daraus eine Elo von 0 bis 2000 – für jede Übung, jede Muskelgruppe und dich insgesamt.</p>
             <div className="stack mt2">
               {[
-                ['dumbbell', 'Deine 11 Übungen aus „Mein Gym“ sind schon angelegt.'],
-                ['trophy', 'Elo 1000 = Median. Acht Stufen von Eisen bis Legende.'],
-                ['download', 'Funktioniert offline, alle Daten bleiben auf deinem Gerät.'],
+                ['dumbbell', 'Deine 11 Übungen sind schon angelegt.'],
+                ['trophy', '1000 ist der Median, 2000 dein eigenes Ziel. Acht Stufen von Eisen bis Legende.'],
+                ['download', 'Läuft offline. Deine Daten bleiben auf deinem Gerät.'],
               ].map(([i, t]) => (
                 <div key={i} className="row"><span className="chip accent" style={{ padding: 8 }}><Icon name={i} size={18} /></span><span className="small">{t}</span></div>
               ))}

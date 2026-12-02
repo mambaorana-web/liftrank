@@ -41,3 +41,16 @@ Format: Datum · Entscheidung · Begründung · Alternativen
 
 ## 2026-12-02 · Erstes Ranking feiert einmal „Neuer Rang“
 - Beim allerersten Rang einer Übung wird die Aufstiegs-Animation gezeigt (einmal pro Training, mit Hinweis „und X weitere“), danach nur bei echtem Stufenaufstieg. Abschaltbar im Profil.
+
+## 2026-12-03 · Elo 2.0: eigene 2000-Ziele statt reinem Perzentil
+- **Anlass:** Nutzer bekam für 120 kg × 8 an der Multipresse 2000 Elo – die Referenz-„Elite“ (p95) liegt weit unter dem, was er als Maximum ansieht.
+- **Entscheidung:** 0–1000 bleibt Perzentil (Vergleichsgruppe & Toggle behalten ihren Sinn). 1000–2000 läuft eine konvexe Kurve vom Median zum Ziel-1RM (Ziel-Gewicht × 10 Wdh.): `Elo = 1000 + 1000 · t^1,3`. Weniger Gewicht oder Wdh. ⇒ kleineres e1RM ⇒ weniger Elo; Ziel ⇒ exakt 2000.
+- **Warum nicht min(Perzentil, Ziel):** Bei Kabel-Curls (Ziel 50 × 10, Referenz-Elite höher) wäre das Ziel sonst nie 2000 – widerspricht der Vorgabe.
+- **Exponent 1,3:** Beispiel 72 kg KG, Altersgruppe: Multipresse 100×8 → 1418, 120×8 → 1544, 150×8 → 1710, 180×10 → 1911, 200×10 → 2000. Zentral in `src/ranking/cap.ts` änderbar.
+- **Annahmen:** „Klimmzüge 50“ = +50 kg Zusatzgewicht × 10; „Dips 200“ = +200 kg Zusatzgewicht (Eingabewert). Trizeps-Ziele hat der Nutzer nicht genannt → 50 kg (voller Kabelblock), analog zu seinen „Fullstack“-Vorgaben.
+- **Migration:** Seed-Version 2 setzt die Ziele bei bestehenden Übungen, nur wenn noch keins gesetzt ist; ältere Backups bekommen sie beim Import.
+
+## 2026-12-03 · Design „Monaco bei Nacht“
+- **Anlass:** „Zu schwarz, zu langweilig – cinematic, luxuriös, sportlich.“ Das alte Design war das generische Muster „fast schwarz + ein Neon-Akzent“.
+- **Entscheidung:** Mitternachtsblau/Pflaume, Champagner-Gold, Serifen-Display, Licht + Korn im Hintergrund, Metall-Abzeichen mit rotierendem Licht-Halo, zwei inszenierte Momente (Intro, Rang-Aufstieg). Alles andere bleibt ruhig.
+- **Performance:** Hintergrund nur über Gradients + Transform-Animationen (kein Blur-Filter), Backdrop-Blur nur auf Tab-Kapsel, Kopfzeile und Sheets. `prefers-reduced-motion` schaltet alles ab.

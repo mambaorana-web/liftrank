@@ -56,6 +56,8 @@ export interface Exercise extends Entity {
   /** Gewichtung je Muskelgruppe: 1.0 = primär, 0.3 = sekundär */
   muscles: Partial<Record<MuscleGroup, number>>;
   standardsKey?: string;
+  /** Eigenes Ziel: dieses Eingabe-Gewicht × 10 Wdh. = 2000 Elo (null = Skala nur nach Perzentil) */
+  eloCapWeight?: number | null;
   baseConfidence: Confidence;
   calibrationFactor: number;
   inclineDeg?: number;

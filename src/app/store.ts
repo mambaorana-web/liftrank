@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import * as db from '../db/idb';
-import { defaultProfile, SEED_EQUIPMENT, SEED_EXERCISES, SEED_TEMPLATES } from '../data/seed';
+import { defaultProfile, ELO_CAPS, SEED_EQUIPMENT, SEED_EXERCISES, SEED_TEMPLATES } from '../data/seed';
 import type { BodyweightEntry, Equipment, Exercise, Profile, Template, Workout, WorkoutExercise, WorkoutSet } from '../data/types';
 
-export const SEED_VERSION = 1;
+export const SEED_VERSION = 2;
 export const BACKUP_SCHEMA = 1;
 
 export interface RestTimer {
@@ -95,6 +95,12 @@ export async function initStore() {
       await db.putMany('equipment', newEq);
       await db.putMany('exercises', newEx);
       await db.putMany('templates', newTpl);
+      // v2: eigene 2000-Elo-Ziele für bestehende Übungen setzen (nur wenn noch keins gesetzt ist)
+      if ((seedMeta?.version ?? 0) < 2) {
+        const withCaps = exList.filter((e) => ELO_CAPS[e.id] != null && e.eloCapWeight === undefined).map((e) => ({ ...e, eloCapWeight: ELO_CAPS[e.id], updatedAt: Date.now() }));
+        await db.putMany('exercises', withCaps);
+        exList = exList.map((e) => withCaps.find((x) => x.id === e.id) ?? e);
+      }
       await db.put('meta', { id: 'seed', version: SEED_VERSION });
       newEq.forEach((e) => (eqMap[e.id] = e));
       exList = [...exList, ...newEx];
@@ -330,7 +336,8 @@ export async function restoreBackup(b: Backup) {
   await db.putMany('templates', b.data.templates);
   await db.putMany('workouts', b.data.workouts);
   await db.putMany('bodyweights', b.data.bodyweights);
-  await db.put('meta', { id: 'seed', version: SEED_VERSION });
+  // Seed-Version 1 setzen, damit spätere Migrationen (z. B. 2000-Elo-Ziele) auch auf alte Backups angewendet werden
+  await db.put('meta', { id: 'seed', version: 1 });
   await initStore();
 }
 

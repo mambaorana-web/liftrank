@@ -49,8 +49,8 @@ export function ExerciseDetail({ exerciseId, onClose }: { exerciseId: string | n
 
       {r ? (
         <div className="card glow" style={{ ['--glow' as string]: r.tier.tier.glow + '33' }}>
-          <div className="hero">
-            <RankBadge info={r.tier} size={78} glow />
+          <div className="hero" style={{ ['--tier' as string]: r.tier.tier.glow }}>
+            <RankBadge info={r.tier} size={80} glow halo />
             <div style={{ flex: 1 }}>
               <div className="elo num">{r.elo}</div>
               <div className="row wrap" style={{ gap: 8, marginTop: 4 }}>
@@ -59,9 +59,16 @@ export function ExerciseDetail({ exerciseId, onClose }: { exerciseId: string | n
               </div>
             </div>
           </div>
-          <div className="mt small muted">
-            Stärker als <b style={{ color: 'var(--text)' }}>{fmtPct(r.percentile)} %</b> der {groupLabel(s.profile.comparisonMode, s.profile.ageGroup)} mit {fmtKg(r.best.bodyweight)} kg Körpergewicht.
-          </div>
+          {!r.scaleOnly && (
+            <div className="mt small muted">
+              Stärker als <b style={{ color: 'var(--text)' }}>{fmtPct(r.percentile)} %</b> der {groupLabel(s.profile.comparisonMode, s.profile.ageGroup)} mit {fmtKg(r.best.bodyweight)} kg Körpergewicht.
+            </div>
+          )}
+          {r.cap && (
+            <div className="mt small muted">
+              2000 Elo = <b style={{ color: 'var(--gold-2)' }}>{fmtKg(r.cap.weight)} kg × {r.cap.reps}</b>{unitNote}
+            </div>
+          )}
           <div className="mt small">
             Bester Satz (90 Tage): <b>{fmtKg(r.best.weight)} kg × {r.best.reps}</b> · geschätztes 1RM <b>{fmtKg(r.best.e1rm)} kg</b>{unitNote} · {fmtDate(r.best.date, false)}
           </div>
@@ -108,7 +115,7 @@ export function ExerciseDetail({ exerciseId, onClose }: { exerciseId: string | n
 
       <div className="section-title">Geschätztes 1RM</div>
       <div className="card">
-        <LineChart series={[{ points: sessions.filter((x) => x.bestE1rm != null).map((x) => ({ x: x.date, y: x.bestE1rm! })), color: '#c8ff3d', area: true }]} yFormat={(v) => fmtKg(v, 0)} />
+        <LineChart series={[{ points: sessions.filter((x) => x.bestE1rm != null).map((x) => ({ x: x.date, y: x.bestE1rm! })), color: '#ead7a8', area: true }]} yFormat={(v) => fmtKg(v, 0)} />
       </div>
 
       {rec && (rec.heaviest || rec.bestVolume) && (
@@ -243,6 +250,14 @@ export function EquipmentSettings({ ex, compact }: { ex: Exercise; compact?: boo
       )}
       {!compact && (
         <>
+          <div className="field">
+            <span>2000-Elo-Ziel (kg × 10 Wdh.)</span>
+            <NumberField value={ex.eloCapWeight ?? null} step={ex.step} min={0} max={1000} placeholder="kein Ziel" onChange={(v) => updateExercise(ex.id, { eloCapWeight: v && v > 0 ? v : null })} ariaLabel="2000-Elo-Ziel" />
+            <small className="muted">
+              Mit diesem Gewicht für 10 Wiederholungen erreichst du 2000 Elo. Darüber gilt die Vergleichsgruppe nur noch bis 1000 Elo, danach wird es Stufe für Stufe schwerer.
+              {ex.loadType === 'dumbbellSingle' ? ' Gewicht einer Hantel.' : ex.loadType === 'bodyweightPlus' ? ' Zusatzgewicht.' : ex.loadType === 'smithPlates' ? ' Scheiben ohne Stange.' : ''} Leer = nur Vergleichsgruppe.
+            </small>
+          </div>
           <div className="field">
             <span>Kalibrierungsfaktor</span>
             <NumberField value={ex.calibrationFactor} step={0.05} min={0.3} max={2} onChange={(v) => updateExercise(ex.id, { calibrationFactor: Math.round((v ?? 1) * 100) / 100 || 1 })} ariaLabel="Kalibrierungsfaktor" />

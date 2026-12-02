@@ -47,6 +47,7 @@ export function Confetti({ colors }: { colors: string[] }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [colors]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return <canvas ref={ref} className="confetti" style={{ width: '100vw', height: '100vh' }} />;
 }
