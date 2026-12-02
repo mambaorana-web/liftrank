@@ -1,0 +1,360 @@
+import { useSyncExternalStore } from 'react';
+import * as db from '../db/idb';
+import { defaultProfile, SEED_EQUIPMENT, SEED_EXERCISES, SEED_TEMPLATES } from '../data/seed';
+import type { BodyweightEntry, Equipment, Exercise, Profile, Template, Workout, WorkoutExercise, WorkoutSet } from '../data/types';
+
+export const SEED_VERSION = 1;
+export const BACKUP_SCHEMA = 1;
+
+export interface RestTimer {
+  endsAt: number;
+  duration: number;
+}
+
+export interface AppState {
+  ready: boolean;
+  error?: string;
+  profile: Profile;
+  equipment: Record<string, Equipment>;
+  exercises: Exercise[];
+  templates: Template[];
+  workouts: Workout[];
+  bodyweights: BodyweightEntry[];
+  rest: RestTimer | null;
+  version: number;
+}
+
+let state: AppState = {
+  ready: false,
+  profile: defaultProfile(),
+  equipment: {},
+  exercises: [],
+  templates: [],
+  workouts: [],
+  bodyweights: [],
+  rest: null,
+  version: 0,
+};
+
+const listeners = new Set<() => void>();
+function emit(next: Partial<AppState>) {
+  state = { ...state, ...next, version: state.version + 1 };
+  listeners.forEach((l) => l());
+}
+export function getState() {
+  return state;
+}
+export function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+export function useAppState(): AppState {
+  return useSyncExternalStore(subscribe, getState, getState);
+}
+
+export function uid(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
+  return 'id-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+const sortEx = (a: Exercise, b: Exercise) => a.order - b.order || a.name.localeCompare(b.name);
+const sortW = (a: Workout, b: Workout) => b.startedAt - a.startedAt;
+const persistErr = (e: unknown) => {
+  console.error(e);
+  emit({ error: 'Speichern fehlgeschlagen: ' + (e instanceof Error ? e.message : String(e)) });
+};
+
+// ---------------------------------------------------------------- Laden & Seed
+export async function initStore() {
+  try {
+    const [profiles, equipment, exercises, templates, workouts, bodyweights, meta] = await Promise.all([
+      db.getAll<Profile>('profile'),
+      db.getAll<Equipment>('equipment'),
+      db.getAll<Exercise>('exercises'),
+      db.getAll<Template>('templates'),
+      db.getAll<Workout>('workouts'),
+      db.getAll<BodyweightEntry>('bodyweights'),
+      db.getAll<{ id: string; [k: string]: unknown }>('meta'),
+    ]);
+    let profile = profiles[0];
+    const seedMeta = meta.find((m) => m.id === 'seed') as { id: string; version: number } | undefined;
+    const restMeta = meta.find((m) => m.id === 'rest') as { id: string; timer: RestTimer | null } | undefined;
+    const eqMap: Record<string, Equipment> = Object.fromEntries(equipment.map((e) => [e.id, e]));
+    let exList = exercises;
+    let tplList = templates;
+
+    if (!profile) {
+      profile = defaultProfile();
+      await db.put('profile', profile);
+    }
+    if (!seedMeta || seedMeta.version < SEED_VERSION) {
+      // Fehlende Seed-Einträge ergänzen, Nutzer-Änderungen nie überschreiben
+      const newEq = SEED_EQUIPMENT.filter((e) => !eqMap[e.id]);
+      const newEx = SEED_EXERCISES.filter((e) => !exList.some((x) => x.id === e.id));
+      const newTpl = SEED_TEMPLATES.filter((t) => !tplList.some((x) => x.id === t.id));
+      await db.putMany('equipment', newEq);
+      await db.putMany('exercises', newEx);
+      await db.putMany('templates', newTpl);
+      await db.put('meta', { id: 'seed', version: SEED_VERSION });
+      newEq.forEach((e) => (eqMap[e.id] = e));
+      exList = [...exList, ...newEx];
+      tplList = [...tplList, ...newTpl];
+    }
+    emit({
+      ready: true,
+      profile,
+      equipment: eqMap,
+      exercises: exList.sort(sortEx),
+      templates: tplList,
+      workouts: workouts.sort(sortW),
+      bodyweights: bodyweights.sort((a, b) => a.date.localeCompare(b.date)),
+      rest: restMeta?.timer && restMeta.timer.endsAt > Date.now() ? restMeta.timer : null,
+    });
+  } catch (e) {
+    emit({ ready: true, error: 'Datenbank konnte nicht geöffnet werden: ' + (e instanceof Error ? e.message : String(e)) });
+  }
+}
+
+// ---------------------------------------------------------------- Profil
+export function updateProfile(patch: Partial<Profile>) {
+  const profile = { ...state.profile, ...patch, updatedAt: Date.now() };
+  emit({ profile });
+  db.put('profile', profile).catch(persistErr);
+}
+
+// ---------------------------------------------------------------- Geräte & Übungen
+export function updateEquipment(id: string, patch: Partial<Equipment>) {
+  const eq = { ...state.equipment[id], ...patch, updatedAt: Date.now() };
+  emit({ equipment: { ...state.equipment, [id]: eq } });
+  db.put('equipment', eq).catch(persistErr);
+}
+
+export function upsertExercise(ex: Exercise) {
+  const next = { ...ex, updatedAt: Date.now() };
+  const list = state.exercises.some((e) => e.id === ex.id) ? state.exercises.map((e) => (e.id === ex.id ? next : e)) : [...state.exercises, next];
+  emit({ exercises: list.sort(sortEx) });
+  db.put('exercises', next).catch(persistErr);
+}
+
+export function updateExercise(id: string, patch: Partial<Exercise>) {
+  const ex = state.exercises.find((e) => e.id === id);
+  if (ex) upsertExercise({ ...ex, ...patch });
+}
+
+export function newExercise(partial: Partial<Exercise> & Pick<Exercise, 'name'>): Exercise {
+  const now = Date.now();
+  return {
+    id: uid(),
+    createdAt: now,
+    updatedAt: now,
+    deletedAt: null,
+    category: 'stackMachine',
+    loadType: 'stack',
+    muscles: {},
+    baseConfidence: 'mittel',
+    calibrationFactor: 1,
+    unilateral: false,
+    inputHint: 'Zahl am Gewichtsblock.',
+    step: 2.5,
+    section: 'mein-gym',
+    order: 50 + state.exercises.filter((e) => e.custom).length,
+    custom: true,
+    ...partial,
+  };
+}
+
+// ---------------------------------------------------------------- Workouts
+export function activeWorkout(s: AppState = state): Workout | undefined {
+  return s.workouts.find((w) => !w.endedAt && !w.deletedAt);
+}
+
+export function newSet(type: WorkoutSet['type'] = 'work'): WorkoutSet {
+  return { id: uid(), type, weight: null, reps: null, done: false };
+}
+
+function saveWorkout(w: Workout) {
+  const list = state.workouts.some((x) => x.id === w.id) ? state.workouts.map((x) => (x.id === w.id ? w : x)) : [w, ...state.workouts];
+  emit({ workouts: list.sort(sortW) });
+  db.put('workouts', w).catch(persistErr);
+}
+
+export function startWorkout(templateId?: string): Workout {
+  const existing = activeWorkout();
+  if (existing) return existing;
+  const tpl = state.templates.find((t) => t.id === templateId);
+  const now = Date.now();
+  const exercises: WorkoutExercise[] = (tpl?.items ?? [])
+    .filter((it) => state.exercises.some((e) => e.id === it.exerciseId && !e.deletedAt && !e.archived))
+    .map((it) => ({
+      id: uid(),
+      exerciseId: it.exerciseId,
+      sets: [...Array.from({ length: it.warmups }, () => newSet('warmup')), ...Array.from({ length: it.sets }, () => newSet('work'))],
+    }));
+  const w: Workout = { id: uid(), createdAt: now, updatedAt: now, deletedAt: null, name: tpl?.name ?? 'Freies Training', startedAt: now, endedAt: null, exercises };
+  saveWorkout(w);
+  return w;
+}
+
+export function updateWorkout(id: string, mutate: (w: Workout) => void) {
+  const w = state.workouts.find((x) => x.id === id);
+  if (!w) return;
+  const draft: Workout = structuredClone(w);
+  mutate(draft);
+  draft.updatedAt = Date.now();
+  saveWorkout(draft);
+}
+
+/** Beendet das Training. Leere, nicht abgehakte Sätze und Übungen ohne Sätze werden entfernt. */
+export function finishWorkout(id: string): Workout | null {
+  const w = state.workouts.find((x) => x.id === id);
+  if (!w) return null;
+  const draft: Workout = structuredClone(w);
+  draft.exercises = draft.exercises.map((we) => ({ ...we, sets: we.sets.filter((s) => s.done) })).filter((we) => we.sets.length > 0);
+  if (!draft.exercises.length) {
+    discardWorkout(id);
+    return null;
+  }
+  draft.endedAt = Date.now();
+  draft.updatedAt = draft.endedAt;
+  saveWorkout(draft);
+  setRest(null);
+  return draft;
+}
+
+export function discardWorkout(id: string) {
+  emit({ workouts: state.workouts.filter((w) => w.id !== id) });
+  db.remove('workouts', id).catch(persistErr);
+  setRest(null);
+}
+
+export function deleteWorkout(id: string) {
+  const w = state.workouts.find((x) => x.id === id);
+  if (!w) return;
+  saveWorkout({ ...w, deletedAt: Date.now(), updatedAt: Date.now() });
+}
+
+export function restoreWorkout(id: string) {
+  const w = state.workouts.find((x) => x.id === id);
+  if (!w) return;
+  saveWorkout({ ...w, deletedAt: null, updatedAt: Date.now() });
+}
+
+/** Letzte abgeschlossene Sätze einer Übung (für „Letztes Mal“). */
+export function lastSetsFor(exerciseId: string, excludeWorkoutId?: string): WorkoutSet[] {
+  for (const w of state.workouts) {
+    if (w.deletedAt || !w.endedAt || w.id === excludeWorkoutId) continue;
+    const we = w.exercises.find((e) => e.exerciseId === exerciseId);
+    if (we && we.sets.length) return we.sets;
+  }
+  return [];
+}
+
+// ---------------------------------------------------------------- Pausentimer
+export function setRest(timer: RestTimer | null) {
+  emit({ rest: timer });
+  db.put('meta', { id: 'rest', timer }).catch(() => undefined);
+}
+
+// ---------------------------------------------------------------- Körpergewicht
+export function addBodyweight(date: string, kg: number) {
+  const now = Date.now();
+  const existing = state.bodyweights.find((b) => b.date === date && !b.deletedAt);
+  const entry: BodyweightEntry = existing ? { ...existing, kg, updatedAt: now } : { id: uid(), createdAt: now, updatedAt: now, deletedAt: null, date, kg };
+  const list = existing ? state.bodyweights.map((b) => (b.id === existing.id ? entry : b)) : [...state.bodyweights, entry];
+  emit({ bodyweights: list.sort((a, b) => a.date.localeCompare(b.date)), profile: { ...state.profile, bodyweightKg: latestBodyweight(list) ?? kg } });
+  db.put('bodyweights', entry).catch(persistErr);
+  db.put('profile', state.profile).catch(persistErr);
+}
+
+export function deleteBodyweight(id: string) {
+  const list = state.bodyweights.map((b) => (b.id === id ? { ...b, deletedAt: Date.now(), updatedAt: Date.now() } : b));
+  emit({ bodyweights: list });
+  const e = list.find((b) => b.id === id);
+  if (e) db.put('bodyweights', e).catch(persistErr);
+}
+
+export function latestBodyweight(list: BodyweightEntry[] = state.bodyweights): number | undefined {
+  const alive = list.filter((b) => !b.deletedAt);
+  return alive.length ? alive[alive.length - 1].kg : undefined;
+}
+
+// ---------------------------------------------------------------- Backup
+export interface Backup {
+  app: 'LiftRank';
+  schema: number;
+  exportedAt: string;
+  data: { profile: Profile; equipment: Equipment[]; exercises: Exercise[]; templates: Template[]; workouts: Workout[]; bodyweights: BodyweightEntry[] };
+}
+
+export function buildBackup(): Backup {
+  return {
+    app: 'LiftRank',
+    schema: BACKUP_SCHEMA,
+    exportedAt: new Date().toISOString(),
+    data: {
+      profile: state.profile,
+      equipment: Object.values(state.equipment),
+      exercises: state.exercises,
+      templates: state.templates,
+      workouts: state.workouts,
+      bodyweights: state.bodyweights,
+    },
+  };
+}
+
+export function markBackupDone() {
+  updateProfile({ lastBackupAt: Date.now() });
+}
+
+export function parseBackup(text: string): Backup {
+  let obj: unknown;
+  try {
+    obj = JSON.parse(text);
+  } catch {
+    throw new Error('Die Datei ist kein gültiges JSON.');
+  }
+  const b = obj as Backup;
+  if (!b || b.app !== 'LiftRank' || !b.data) throw new Error('Das ist kein LiftRank-Backup.');
+  if (b.schema > BACKUP_SCHEMA) throw new Error('Das Backup stammt aus einer neueren App-Version.');
+  for (const k of ['equipment', 'exercises', 'templates', 'workouts', 'bodyweights'] as const) {
+    if (!Array.isArray(b.data[k])) throw new Error(`Backup unvollständig: ${k} fehlt.`);
+  }
+  return b;
+}
+
+export async function restoreBackup(b: Backup) {
+  await db.clearAll();
+  await db.put('profile', { ...b.data.profile, id: 'profile' });
+  await db.putMany('equipment', b.data.equipment);
+  await db.putMany('exercises', b.data.exercises);
+  await db.putMany('templates', b.data.templates);
+  await db.putMany('workouts', b.data.workouts);
+  await db.putMany('bodyweights', b.data.bodyweights);
+  await db.put('meta', { id: 'seed', version: SEED_VERSION });
+  await initStore();
+}
+
+export async function resetAll() {
+  await db.clearAll();
+  await initStore();
+}
+
+export function setsCsv(): string {
+  const exName = Object.fromEntries(state.exercises.map((e) => [e.id, e.name]));
+  const typeName = { warmup: 'Aufwärmen', work: 'Arbeitssatz', drop: 'Drop-Set', failure: 'Bis Versagen' } as const;
+  const rows = [['Datum', 'Training', 'Übung', 'Satz', 'Typ', 'Gewicht (kg)', 'Wdh.', 'RIR', 'Einarmig'].join(';')];
+  for (const w of [...state.workouts].reverse()) {
+    if (w.deletedAt || !w.endedAt) continue;
+    const date = new Date(w.startedAt).toISOString().slice(0, 16).replace('T', ' ');
+    for (const we of w.exercises) {
+      we.sets.forEach((s, i) => {
+        rows.push(
+          [date, w.name, exName[we.exerciseId] ?? we.exerciseId, i + 1, typeName[s.type], s.weight?.toString().replace('.', ',') ?? '', s.reps ?? '', s.rir ?? '', s.singleArm ? 'ja' : '']
+            .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+            .join(';'),
+        );
+      });
+    }
+  }
+  return '﻿' + rows.join('\n');
+}

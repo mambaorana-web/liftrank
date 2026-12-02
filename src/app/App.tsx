@@ -1,0 +1,59 @@
+import { useEffect, useState } from 'react';
+import { activeWorkout, useAppState } from './store';
+import { TABS, navigate, useTab } from './router';
+import { Icon } from '../ui/icons';
+import { haptic, ToastHost } from '../ui/components/kit';
+import { RestBar } from '../ui/components/RestBar';
+import { TrainingScreen } from '../ui/screens/Training';
+import { HistoryScreen } from '../ui/screens/History';
+import { RankingScreen } from '../ui/screens/Ranking';
+import { ExercisesScreen } from '../ui/screens/Exercises';
+import { ProfileScreen } from '../ui/screens/Profile';
+import { Onboarding } from '../ui/screens/Onboarding';
+
+export function App({ updateReady }: { updateReady: () => boolean }) {
+  const s = useAppState();
+  const tab = useTab();
+  const [update, setUpdate] = useState(false);
+  useEffect(() => {
+    const on = () => setUpdate(updateReady());
+    window.addEventListener('liftrank:update', on);
+    return () => window.removeEventListener('liftrank:update', on);
+  }, [updateReady]);
+
+  if (!s.ready) return <div className="onb" style={{ justifyContent: 'center', alignItems: 'center' }}><img src="./icons/icon-192.png" alt="LiftRank" className="logo-hero" /></div>;
+  if (!s.profile.onboarded) return (<><Onboarding /><ToastHost /></>);
+  const active = activeWorkout(s);
+
+  return (
+    <div className="app">
+      <nav className="tabbar" aria-label="Hauptnavigation">
+        <div className="brand"><img src="./icons/icon-192.png" alt="" />LiftRank</div>
+        {TABS.map((t) => (
+          <button key={t.id} className={'tab' + (tab === t.id ? ' active' : '')} onClick={() => { haptic(); navigate(t.id); }} aria-current={tab === t.id ? 'page' : undefined} data-testid={`tab-${t.id}`}>
+            <Icon name={t.icon} />
+            <span>{t.label}</span>
+            {t.id === 'training' && active && tab !== 'training' && <span className="dot" aria-label="Training läuft" />}
+          </button>
+        ))}
+      </nav>
+      <main className="main">
+        {s.error && <div className="banner warn"><Icon name="alert" /><div className="grow small">{s.error}</div></div>}
+        {update && (
+          <div className="banner">
+            <Icon name="spark" />
+            <div className="grow small"><b>Update verfügbar.</b> Neu laden, um die neue Version zu nutzen.</div>
+            <button className="btn sm primary" onClick={() => window.dispatchEvent(new Event('liftrank:apply'))}>Neu laden</button>
+          </div>
+        )}
+        {tab === 'training' && <TrainingScreen />}
+        {tab === 'verlauf' && <HistoryScreen />}
+        {tab === 'ranking' && <RankingScreen />}
+        {tab === 'uebungen' && <ExercisesScreen />}
+        {tab === 'profil' && <ProfileScreen />}
+      </main>
+      <RestBar />
+      <ToastHost />
+    </div>
+  );
+}

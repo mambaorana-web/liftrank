@@ -1,0 +1,43 @@
+# Entscheidungen
+
+Format: Datum · Entscheidung · Begründung · Alternativen
+
+## 2026-12-02 · Keine neuen npm-Pakete in Phase 1–4 (Abweichung vom Stack in CLAUDE.md §3)
+- **Entscheidung:** Statt Vite, Tailwind, Dexie, Framer Motion, Recharts, Zustand, Vitest wurden verwendet: **esbuild** (Build), **React 19**, eigenes CSS mit Design-Tokens, ein eigener kleiner **IndexedDB-Wrapper** (`src/db/idb.ts`), CSS-/Web-Animationen, eigene **SVG-Diagramme**, `useSyncExternalStore` als Store, **node:test** + tsx für Unit-Tests, **Playwright** für E2E, ein handgeschriebener **Service Worker**.
+- **Begründung:** In der Build-Umgebung war kein Paket-Download möglich; nur die genannten Pakete waren vorinstalliert. Ergebnis: weniger Abhängigkeiten, ~340 KB Bundle (davon ~42 KB Referenzdaten), volle Kontrolle über Offline-Verhalten.
+- **Alternativen:** Später auf Vite/Dexie migrieren ist möglich; Datenmodell und Schichten (Store ↔ DB ↔ Ranking) sind getrennt.
+
+## 2026-12-02 · Exakte Interpolation statt reinem Log-Normal-Fit (präzisiert CLAUDE.md §5.3)
+- **Entscheidung:** Das Perzentil wird **stückweise linear im (ln kg, z)-Raum** zwischen den fünf Strength-Level-Ankern (≈ p5/p20/p50/p80/p95) interpoliert; außerhalb wird mit der Steigung des äußersten Segments extrapoliert. μ/σ des Log-Normal-Fits werden im Build-Skript trotzdem berechnet und in den Standards gespeichert (Dokumentation).
+- **Begründung:** Der Log-Normal-Fit verfehlt die Anker bei 75 kg Körpergewicht um bis zu **10,9 %** (Cable Overhead Tricep Extension), bei den meisten Übungen 4–9 %. Die Interpolation trifft jeden Anker exakt, die Verteilung bleibt glatt und monoton.
+
+## 2026-12-02 · Altersvergleich über Altersfaktor 0,91
+- **Entscheidung:** `men_age17` = Strength-Level-Anker × **0,91** (Oberkörper).
+- **Begründung:** Strength Level zeigt Alterstabellen nur dynamisch (nicht abrufbar). Symmetric-Strength-Gymdaten (Auswertung FitnessVolt, 2015–2026): Bankdrücken Männer < 20 vs. 20–29 Jahre: p50 90,9 %, p75 91,4 %, p90 90,8 % – die Streuung ist praktisch gleich, deshalb ist eine reine Skalierung aller Anker konsistent.
+- **Bekannte Schwächen:** (1) Der Faktor stammt aus einer Auswertung, die alle Körpergewichte zusammenfasst – Jugendliche sind im Schnitt leichter, der echte Alterseffekt bei *gleichem* Körpergewicht ist daher eher etwas kleiner. (2) Die Klasse „< 20“ ist nicht genauer definiert. (3) Für Isolationsübungen gibt es keine eigenen Altersdaten. → Konfidenz im Altersmodus höchstens „Schätzung“.
+- **Alternative:** Sobald Alterstabellen pro Übung verfügbar sind (z. B. Strength Level „By Age“), direkt verwenden.
+
+## 2026-12-02 · Schrägbank an der Multipresse: Faktor ≈ 0,88 statt 0,72
+- **Entscheidung:** `smith_machine_incline_bench_press[bw][stufe] = smith_machine_bench_press × incline_bench_press / bench_press` (zeilen- und stufenweise, Strength Level).
+- **Begründung:** Das Verhältnis Schrägbank/Bankdrücken liegt in den Strength-Level-Daten bei ca. 0,87–0,90 und ist aus Millionen echter Lifts abgeleitet. Der Faktor 0,72 von FitnessVolt ist ein Modellwert relativ zum **Langhantel**-Bankdrücken und vermischt zwei Effekte (Multipresse und Winkel).
+
+## 2026-12-02 · Kabelturm: Ranking mit der Zahl am Block
+- **Entscheidung:** Für `stack`/`cableStack` zählt die angezeigte Blockzahl, `cableRatio` wird nur gespeichert. Ab 2:1 sinkt die Konfidenz auf „Grob“.
+- **Begründung:** Die Nutzer der Referenzdatenbanken loggen ebenfalls die Blockzahl; eine Umrechnung würde Äpfel mit Birnen vergleichen.
+
+## 2026-12-02 · Workouts speichern Übungen und Sätze eingebettet (präzisiert CLAUDE.md §8)
+- **Entscheidung:** Tabelle `workouts` enthält `exercises[].sets[]` als Dokument statt getrennter Tabellen `workoutExercises`/`sets`.
+- **Begründung:** Jede Änderung im laufenden Training ist ein einziger atomarer Schreibvorgang (überlebt Neustarts zuverlässig), einfaches Backup/Sync pro Training. IDs, `updatedAt` und Soft-Deletes sind vorhanden → späterer Cloud-Sync bleibt möglich.
+
+## 2026-12-02 · Ranking-Snapshots werden berechnet statt gespeichert
+- **Entscheidung:** Der Elo-Verlauf wird bei Bedarf für jeden Trainingstag neu berechnet (`eloHistory`), keine Tabelle `rankingSnapshots`.
+- **Begründung:** Bei neuen Referenzdaten, geänderten Geräte-Einstellungen oder gelöschten Trainings ist der Verlauf automatisch korrekt (CLAUDE.md §5.4: „Elo-Verlauf neu berechnen“). Bei realistischen Datenmengen (< 1000 Trainings) ist das schnell genug; bei Bedarf memoisieren.
+
+## 2026-12-02 · Reihenfolge der Übungen per Hoch/Runter statt Drag & Drop
+- **Begründung:** Zuverlässiger auf iOS Safari (kein Konflikt mit Scrollen), ohne Zusatzbibliothek. Drag & Drop steht in `TODO.md`.
+
+## 2026-12-02 · Drop-Sets
+- Alle Sätze vom Typ Drop-Set zählen; da sie leichter sind als der Ausgangssatz, ändert das den Bestwert praktisch nie – entspricht damit der Regel „erster Satz des Drops zählt“.
+
+## 2026-12-02 · Erstes Ranking feiert einmal „Neuer Rang“
+- Beim allerersten Rang einer Übung wird die Aufstiegs-Animation gezeigt (einmal pro Training, mit Hinweis „und X weitere“), danach nur bei echtem Stufenaufstieg. Abschaltbar im Profil.

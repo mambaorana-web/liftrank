@@ -1,0 +1,247 @@
+import { useRef, useState } from 'react';
+import { addBodyweight, buildBackup, deleteBodyweight, getState, markBackupDone, parseBackup, resetAll, restoreBackup, setsCsv, updateEquipment, updateProfile, useAppState } from '../../app/store';
+import { ageAt } from '../../ranking/engine';
+import { STANDARDS_VERSION } from '../../ranking/standards';
+import { fmtDate, fmtKg, todayStr } from '../format';
+import { Icon } from '../icons';
+import { Field, NumberField, Sheet, Switch, toast } from '../components/kit';
+import { LineChart } from '../components/LineChart';
+import { ComparisonToggle, RankingInfo } from './Ranking';
+import { EquipmentSettings } from './ExerciseDetail';
+import { InstallGuide } from './Onboarding';
+
+export async function saveFile(name: string, text: string, mime: string): Promise<boolean> {
+  const file = new File([text], name, { type: mime });
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches;
+  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+  if (coarse && nav.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: name });
+      return true;
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return false;
+    }
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  return true;
+}
+
+export function ProfileScreen() {
+  const s = useAppState();
+  const p = s.profile;
+  const [bwDate, setBwDate] = useState(todayStr());
+  const [bwKg, setBwKg] = useState<number | null>(p.bodyweightKg ?? null);
+  const [info, setInfo] = useState(false);
+  const [devices, setDevices] = useState(false);
+  const [install, setInstall] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [pendingImport, setPendingImport] = useState<ReturnType<typeof parseBackup> | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const age = ageAt(p.birthDate, Date.now());
+  const bws = s.bodyweights.filter((b) => !b.deletedAt);
+  const pts = bws.map((b) => ({ x: new Date(b.date + 'T12:00:00').getTime(), y: b.kg }));
+  const avg = pts.map((pt) => {
+    const win = pts.filter((q) => q.x <= pt.x && q.x > pt.x - 7 * 86_400_000);
+    return { x: pt.x, y: win.reduce((a, q) => a + q.y, 0) / win.length };
+  });
+
+  const doExport = async () => {
+    const ok = await saveFile(`liftrank-backup-${todayStr()}.json`, JSON.stringify(buildBackup()), 'application/json');
+    if (ok) {
+      markBackupDone();
+      toast('Backup erstellt');
+    }
+  };
+
+  return (
+    <div className="screen">
+      <div className="header">
+        <div>
+          <h1>Profil</h1>
+          <div className="sub">{age != null ? `${age} Jahre` : 'Alter nicht gesetzt'}{p.bodyweightKg ? ` · ${fmtKg(p.bodyweightKg)} kg` : ''}</div>
+        </div>
+      </div>
+
+      <div className="section-title">Vergleich</div>
+      <ComparisonToggle />
+      <button className="btn ghost sm mt" onClick={() => setInfo(true)}><Icon name="info" /> Wie wird verglichen?</button>
+
+      <div className="section-title">Körpergewicht</div>
+      <div className="card">
+        <div className="grid2">
+          <Field label="Datum">
+            <input className="input" type="date" value={bwDate} max={todayStr()} onChange={(e) => setBwDate(e.target.value)} />
+          </Field>
+          <div className="field">
+            <span>Gewicht (kg)</span>
+            <input className="input num" inputMode="decimal" placeholder="z. B. 72,5" value={bwKg == null ? '' : String(bwKg).replace('.', ',')} onChange={(e) => { const n = Number(e.target.value.replace(',', '.')); setBwKg(e.target.value === '' ? null : Number.isFinite(n) ? n : bwKg); }} />
+          </div>
+        </div>
+        <button
+          className="btn primary block mt"
+          onClick={() => {
+            if (!bwKg || bwKg < 30 || bwKg > 250) return toast('Bitte ein Gewicht zwischen 30 und 250 kg eingeben');
+            addBodyweight(bwDate, bwKg);
+            toast('Körpergewicht gespeichert');
+          }}
+        >
+          <Icon name="scale" /> Eintragen
+        </button>
+        {pts.length > 0 && (
+          <div className="mt2">
+            <LineChart series={[{ points: pts, color: '#7cc4ff', area: true }, { points: avg, color: '#c8ff3d', dashed: true }]} yFormat={(v) => fmtKg(v, 1)} />
+            <div className="row small muted" style={{ gap: 14, justifyContent: 'center' }}>
+              <span><i style={{ display: 'inline-block', width: 10, height: 3, background: '#7cc4ff', verticalAlign: 'middle' }} /> Messwert</span>
+              <span><i style={{ display: 'inline-block', width: 10, height: 3, background: '#c8ff3d', verticalAlign: 'middle' }} /> 7-Tage-Schnitt</span>
+            </div>
+          </div>
+        )}
+        {bws.length > 0 && (
+          <div className="list mt">
+            {[...bws].reverse().slice(0, 5).map((b) => (
+              <div key={b.id} className="spread small" style={{ padding: '8px 0', borderTop: '1px solid var(--line)' }}>
+                <span>{fmtDate(new Date(b.date + 'T12:00:00').getTime())}</span>
+                <span className="row"><b>{fmtKg(b.kg)} kg</b><button className="icon-btn" style={{ width: 34, height: 34 }} aria-label="Eintrag löschen" onClick={() => deleteBodyweight(b.id)}><Icon name="trash" size={16} /></button></span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="section-title">Über dich</div>
+      <div className="card stack">
+        <Field label="Geburtsdatum" hint="Für den Altersvergleich. Unter 20 Jahren wird mit Jugendlichen verglichen.">
+          <input className="input" type="date" value={p.birthDate ?? ''} onChange={(e) => updateProfile({ birthDate: e.target.value || undefined })} />
+        </Field>
+        <div className="field">
+          <span>Altersgruppe im Vergleich</span>
+          <NumberField value={p.ageGroup} step={1} min={13} max={19} onChange={(v) => updateProfile({ ageGroup: Math.round(v ?? 17) })} ariaLabel="Altersgruppe" />
+        </div>
+        <div className="field">
+          <span>Körpergröße (cm)</span>
+          <NumberField value={p.heightCm ?? null} step={1} min={120} max={230} onChange={(v) => updateProfile({ heightCm: v ?? undefined })} ariaLabel="Körpergröße" />
+        </div>
+      </div>
+
+      <div className="section-title">Training</div>
+      <div className="card stack">
+        <div className="field">
+          <span>Pausentimer (Sekunden)</span>
+          <NumberField value={p.restSeconds} step={15} min={15} max={600} onChange={(v) => updateProfile({ restSeconds: Math.round(v ?? 120) })} ariaLabel="Pausendauer" />
+        </div>
+        <div className="field">
+          <span>Streak-Ziel (Trainings pro Woche)</span>
+          <NumberField value={p.streakTarget} step={1} min={1} max={7} onChange={(v) => updateProfile({ streakTarget: Math.round(v ?? 2) })} ariaLabel="Streak-Ziel" />
+        </div>
+        <Switch on={p.celebrateRankUps} onChange={(v) => updateProfile({ celebrateRankUps: v })} label="Animation bei Rang-Aufstieg" />
+        <button className="btn block" onClick={() => setDevices(true)}><Icon name="gear" /> Geräte prüfen</button>
+      </div>
+
+      <div className="section-title">Daten & Backup</div>
+      <div className="card stack">
+        <div className="small muted">
+          Alle Daten liegen nur auf diesem Gerät. Letztes Backup: {p.lastBackupAt ? fmtDate(p.lastBackupAt) : 'noch nie'}.
+          Für iPhone ↔ PC: Backup exportieren und auf dem anderen Gerät importieren.
+        </div>
+        <button className="btn primary block" onClick={doExport}><Icon name="download" /> Backup exportieren</button>
+        <button className="btn block" onClick={() => fileRef.current?.click()}><Icon name="upload" /> Backup importieren</button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (!f) return;
+            try {
+              setPendingImport(parseBackup(await f.text()));
+            } catch (err) {
+              toast((err as Error).message);
+            }
+          }}
+        />
+        <button className="btn block" onClick={() => saveFile(`liftrank-saetze-${todayStr()}.csv`, setsCsv(), 'text/csv')}>CSV-Export der Sätze</button>
+      </div>
+
+      <div className="section-title">App</div>
+      <div className="card flush list">
+        <button className="list-item" onClick={() => setInstall(true)}><div className="grow"><div className="title">Auf dem Gerät installieren</div><div className="meta">iPhone: Zum Home-Bildschirm · Windows: App installieren</div></div><Icon name="chevron" className="chev" /></button>
+        <button className="list-item" onClick={() => updateProfile({ onboarded: false })}><div className="grow"><div className="title">Einführung erneut zeigen</div></div><Icon name="chevron" className="chev" /></button>
+        <button className="list-item" onClick={() => setInfo(true)}><div className="grow"><div className="title">Datenquellen & Methode</div><div className="meta">Strength Level, Symmetric Strength · Stand {STANDARDS_VERSION}</div></div><Icon name="chevron" className="chev" /></button>
+      </div>
+      <button className="btn danger block mt2" onClick={() => setConfirmReset(true)}>Alle Daten löschen</button>
+      <p className="tiny faint center mt2">LiftRank · Rankings sind Schätzungen auf Basis öffentlicher, teils selbst berichteter Daten – kein Gesundheits- oder Leistungsgutachten.</p>
+
+      <RankingInfo open={info} onClose={() => setInfo(false)} />
+      <Sheet open={devices} onClose={() => setDevices(false)} title="Geräte prüfen"><DeviceCheck onDone={() => setDevices(false)} /></Sheet>
+      <Sheet open={install} onClose={() => setInstall(false)} title="Installieren"><InstallGuide /></Sheet>
+      <Sheet open={!!pendingImport} onClose={() => setPendingImport(null)} title="Backup importieren?">
+        {pendingImport && (
+          <>
+            <p className="muted">
+              Backup vom {fmtDate(new Date(pendingImport.exportedAt).getTime())} mit {pendingImport.data.workouts.filter((w) => !w.deletedAt).length} Trainings.
+              <b style={{ color: 'var(--text)' }}> Alle aktuellen Daten auf diesem Gerät werden ersetzt.</b>
+            </p>
+            <button className="btn primary block" onClick={async () => { await restoreBackup(pendingImport); setPendingImport(null); toast('Backup wiederhergestellt'); }}>Ersetzen & importieren</button>
+          </>
+        )}
+      </Sheet>
+      <Sheet open={confirmReset} onClose={() => setConfirmReset(false)} title="Wirklich alles löschen?">
+        <p className="muted">Trainings, Körpergewicht und Einstellungen werden von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen – exportiere vorher ein Backup.</p>
+        <button className="btn block" onClick={doExport}>Erst Backup exportieren</button>
+        <button className="btn danger block mt" onClick={async () => { await resetAll(); setConfirmReset(false); toast('Alle Daten gelöscht'); }}>Endgültig löschen</button>
+      </Sheet>
+    </div>
+  );
+}
+
+const CHECK_IDS = ['ex-smith-incline', 'ex-chest-press', 'ex-fly', 'ex-row', 'ex-lat', 'ex-pushdown', 'ex-preacher-machine'];
+
+/** Onboarding-/Profil-Schritt „Geräte prüfen“: vorausgefüllt, ein Tipp auf „Stimmt alles“ reicht. */
+export function DeviceCheck({ onDone }: { onDone?: () => void }) {
+  const s = useAppState();
+  const exs = CHECK_IDS.map((id) => s.exercises.find((e) => e.id === id)).filter(Boolean) as typeof s.exercises;
+  return (
+    <div className="stack">
+      <p className="muted small" style={{ margin: 0 }}>Die Werte sind vorausgefüllt. Prüf sie beim nächsten Gym-Besuch – sie beeinflussen deine Ränge. Du kannst sie jederzeit unter Übungen → Geräte-Einstellungen ändern.</p>
+      {exs.map((ex) => {
+        const eq = ex.equipmentId ? s.equipment[ex.equipmentId] : undefined;
+        const label = ex.id === 'ex-pushdown' ? 'Kabelturm (Pushdown, Überkopf, Bizeps-Curls)' : ex.name;
+        return (
+          <div key={ex.id} className="card">
+            <div className="spread mb">
+              <div>
+                <div style={{ fontWeight: 750 }}>{label}</div>
+                <div className="muted small">{eq?.brand}{eq?.model ? ' · ' + eq.model : ''}</div>
+              </div>
+              {eq?.confirmed && <span className="chip hoch"><Icon name="check" /> geprüft</span>}
+            </div>
+            {ex.id === 'ex-preacher-machine' ? (
+              <div className="small muted">Hebel und Grundgewicht dieser Plate-Loaded-Maschine sind unbekannt. Falls sie sich deutlich leichter anfühlt als eine Kurzhantel-Variante, setze später in den Geräte-Einstellungen einen Kalibrierungsfaktor unter 1.</div>
+            ) : (
+              <EquipmentSettings ex={ex} compact />
+            )}
+          </div>
+        );
+      })}
+      <button
+        className="btn primary block"
+        onClick={() => {
+          for (const eq of Object.values(getState().equipment)) if (!eq.confirmed) updateEquipment(eq.id, { confirmed: true });
+          toast('Geräte gespeichert');
+          onDone?.();
+        }}
+      >
+        <Icon name="check" /> Stimmt alles
+      </button>
+    </div>
+  );
+}
