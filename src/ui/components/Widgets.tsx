@@ -141,7 +141,7 @@ export function RankWatch() {
           const [x1, y1] = polar(120, 120, 89, a);
           return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} style={{ stroke: major ? 'var(--text)' : 'rgba(var(--fg-rgb),.4)' }} strokeWidth={major ? 2.2 : 1} />;
         })}
-        {[0, 500, 1000, 1500, 2000].map((v) => {
+        {[500, 1000, 1500].map((v) => {
           const [x, y] = polar(120, 120, 67, START + (v / 2000) * SWEEP);
           return <text key={v} x={x} y={y + 4} textAnchor="middle" fontSize="11" style={{ fill: 'var(--muted)', fontFamily: 'var(--serif)' }}>{v}</text>;
         })}
