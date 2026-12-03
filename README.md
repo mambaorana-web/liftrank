@@ -7,6 +7,8 @@ Gym-Tracker mit **Elo-Ranking von 0 bis 2000** – für iPhone und Windows, offl
 - Körpergewicht mit Verlauf (Rohwerte + 7-Tage-Schnitt).
 - Elo pro Übung, Muskelgruppe und gesamt, acht Stufen (Eisen → Legende) mit je drei Unterstufen, Muskelkarte, Elo-Verlauf.
 - **Vergleichs-Toggle:** „Altersgruppe (17)“ ↔ „Alle Männer“.
+- Trainingspläne aus deinem Übungs-Pool.
+- Coins für jeden Login-Tag, Streak-Boni und ein Coin-Shop mit Designs, Logos und Widgets.
 - Backup als Datei (iPhone ↔ PC), CSV-Export.
 
 ## Installieren

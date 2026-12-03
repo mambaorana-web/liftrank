@@ -22,8 +22,8 @@ export function RankBadge({ elo, info, size = 44, glow = false, unranked = false
   if (unranked || (elo == null && !info)) {
     return (
       <svg width={size} height={size} viewBox="0 0 100 100" aria-label="Noch kein Rang">
-        <path d={HEX} fill="rgba(255,248,235,.03)" stroke="rgba(234,215,168,.25)" strokeWidth="3" strokeDasharray="6 6" />
-        <text x="50" y="61" textAnchor="middle" fontSize="30" fontFamily="ui-serif, Georgia, serif" fill="rgba(234,215,168,.45)">?</text>
+        <path d={HEX} style={{ fill: 'rgba(var(--fg-rgb),.03)', stroke: 'rgba(var(--acc-rgb),.25)' }} strokeWidth="3" strokeDasharray="6 6" />
+        <text x="50" y="61" textAnchor="middle" fontSize="30" fontFamily="ui-serif, Georgia, serif" style={{ fill: 'rgba(var(--acc-rgb),.45)' }}>?</text>
       </svg>
     );
   }

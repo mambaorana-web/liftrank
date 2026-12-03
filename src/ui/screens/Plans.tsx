@@ -38,7 +38,7 @@ export function PlanSection() {
   return (
     <>
       {hero ? (
-        <div className="card glow" style={{ ['--glow' as string]: 'rgba(234,215,168,.26)' }} data-testid="plan-hero">
+        <div className="card glow" style={{ ['--glow' as string]: 'rgba(var(--acc-rgb),.26)' }} data-testid="plan-hero">
           <div className="muted small">{hero.lastUsedAt ? 'Zuletzt trainiert' : 'Dein Trainingsplan'}</div>
           <div className="serif" style={{ fontWeight: 500, fontSize: 40, lineHeight: 1.05, letterSpacing: '-0.02em', marginTop: 4 }}>{hero.name}</div>
           <div className="muted small" style={{ marginTop: 6 }}>
@@ -279,7 +279,7 @@ function MultiPicker({ open, selected, onClose, onConfirm }: { open: boolean; se
         ) : null,
       )}
       {sections.every(([, l]) => !l.length) && <div className="muted center mt2">Keine Übung passt zu deiner Suche.</div>}
-      <div style={{ position: 'sticky', bottom: 0, paddingTop: 14, background: 'linear-gradient(180deg, transparent, #171b38 30%)' }}>
+      <div style={{ position: 'sticky', bottom: 0, paddingTop: 14, background: 'linear-gradient(180deg, transparent, var(--night-2) 30%)' }}>
         <button className="btn primary block" onClick={() => onConfirm(sel)} data-testid="pick-confirm">
           {added && !removed ? `${added} Übung${added === 1 ? '' : 'en'} übernehmen` : removed && !added ? `${removed} entfernen` : added || removed ? 'Auswahl übernehmen' : 'Fertig'}
         </button>

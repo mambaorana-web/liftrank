@@ -48,8 +48,8 @@ const BACK: Part[] = [
 ];
 
 const MIRROR = 'translate(120 0) scale(-1 1)';
-const NEUTRAL = 'rgba(255,248,235,0.055)';
-const UNTRAINED = 'rgba(255,248,235,0.12)';
+const NEUTRAL = 'rgba(var(--fg-rgb),0.055)';
+const UNTRAINED = 'rgba(var(--fg-rgb),0.12)';
 const SEAM = 'rgba(9,11,26,0.9)';
 
 export function BodyMap({ groups, onSelect }: { groups: Partial<Record<MuscleGroup, number>>; onSelect?: (g: MuscleGroup) => void }) {
@@ -71,14 +71,16 @@ export function BodyMap({ groups, onSelect }: { groups: Partial<Record<MuscleGro
   const figure = (parts: Part[], dx: number, caption: string) => {
     const byGroup = new Map<MuscleGroup, Part[]>();
     for (const p of parts) if (p.g) byGroup.set(p.g, [...(byGroup.get(p.g) ?? []), p]);
-    const both = (p: Part, props: Record<string, unknown>, k: string) => [
-      <path key={k + 'l'} d={p.d} {...props} />,
-      <path key={k + 'r'} d={p.d} transform={MIRROR} {...props} />,
-    ];
+    // Farben über style, damit CSS-Variablen der Designs greifen
+    const both = (p: Part, props: { fill: string; stroke?: string; strokeWidth?: number; strokeLinejoin?: string; style?: object }, k: string) => {
+      const { fill, stroke, style, ...rest } = props;
+      const st = { fill, stroke, ...(style ?? {}) };
+      return [<path key={k + 'l'} d={p.d} {...rest} style={st} />, <path key={k + 'r'} d={p.d} transform={MIRROR} {...rest} style={st} />];
+    };
     return (
       <g transform={`translate(${dx} 0)`}>
         {/* Kopf und neutrale Teile */}
-        <ellipse cx="60" cy="16.5" rx="10.5" ry="12.5" fill={NEUTRAL} stroke={SEAM} strokeWidth="1.1" />
+        <ellipse cx="60" cy="16.5" rx="10.5" ry="12.5" style={{ fill: NEUTRAL, stroke: SEAM }} strokeWidth="1.1" />
         {parts.filter((p) => !p.g).flatMap((p, i) => both(p, { fill: NEUTRAL, stroke: SEAM, strokeWidth: 1.1, strokeLinejoin: 'round' }, 'n' + i))}
         {/* Leuchten unter trainierten Gruppen */}
         <g filter={`url(#glow${uid})`} opacity="0.75" aria-hidden="true">
@@ -101,7 +103,7 @@ export function BodyMap({ groups, onSelect }: { groups: Partial<Record<MuscleGro
             </g>
           );
         })}
-        <text x="60" y="228" textAnchor="middle" fontSize="10" fontStyle="italic" fontFamily="ui-serif, 'New York', Georgia, serif" fill="rgba(234,215,168,.6)">
+        <text x="60" y="228" textAnchor="middle" fontSize="10" fontStyle="italic" fontFamily="ui-serif, 'New York', Georgia, serif" style={{ fill: 'rgba(var(--acc-rgb),.6)' }}>
           {caption}
         </text>
       </g>
@@ -135,7 +137,7 @@ export function BodyMap({ groups, onSelect }: { groups: Partial<Record<MuscleGro
         ))}
         {anyUntrained && (
           <span className="chip" style={{ gap: 6 }}>
-            <i style={{ width: 9, height: 9, borderRadius: 3, background: UNTRAINED, border: '1px solid rgba(234,215,168,.3)', display: 'inline-block' }} />
+            <i style={{ width: 9, height: 9, borderRadius: 3, background: UNTRAINED, border: '1px solid rgba(var(--acc-rgb),.3)', display: 'inline-block' }} />
             Nicht bewertet
           </span>
         )}

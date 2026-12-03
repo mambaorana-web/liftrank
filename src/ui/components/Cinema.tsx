@@ -14,7 +14,7 @@ export function CineBackground() {
 }
 
 /** Einmaliges Intro pro Sitzung: Logo, Wortmarke, Lichtstreif. */
-export function Intro() {
+export function Intro({ logo = './icons/icon-192.png' }: { logo?: string }) {
   const [show, setShow] = useState(() => {
     try {
       if (sessionStorage.getItem('liftrank-intro')) return false;
@@ -33,7 +33,7 @@ export function Intro() {
   return (
     <div className="intro" onClick={() => setShow(false)} aria-hidden="true">
       <div className="mark">
-        <img src="./icons/icon-192.png" alt="" />
+        <img src={logo} alt="" />
         <div className="word">LIFTRANK</div>
         <div className="sweep" />
       </div>

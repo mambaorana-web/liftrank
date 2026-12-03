@@ -11,27 +11,33 @@ import { ExercisesScreen } from '../ui/screens/Exercises';
 import { ProfileScreen } from '../ui/screens/Profile';
 import { Onboarding } from '../ui/screens/Onboarding';
 import { CineBackground, Intro } from '../ui/components/Cinema';
+import { DailyReward } from '../ui/components/DailyReward';
+import { Shop } from '../ui/screens/Shop';
+import { applyAppearance, logoSrc } from './appearance';
 
 export function App({ updateReady }: { updateReady: () => boolean }) {
   const s = useAppState();
   const tab = useTab();
   const [update, setUpdate] = useState(false);
   useEffect(() => {
+    if (s.ready) applyAppearance(s.wallet.theme, s.wallet.logo);
+  }, [s.ready, s.wallet.theme, s.wallet.logo]);
+  useEffect(() => {
     const on = () => setUpdate(updateReady());
     window.addEventListener('liftrank:update', on);
     return () => window.removeEventListener('liftrank:update', on);
   }, [updateReady]);
 
-  if (!s.ready) return (<><CineBackground /><Intro /></>);
-  if (!s.profile.onboarded) return (<><CineBackground /><Intro /><Onboarding /><ToastHost /></>);
+  if (!s.ready) return (<><CineBackground /><Intro logo={logoSrc(s.wallet.logo)} /></>);
+  if (!s.profile.onboarded) return (<><CineBackground /><Intro logo={logoSrc(s.wallet.logo)} /><Onboarding /><ToastHost /></>);
   const active = activeWorkout(s);
 
   return (
     <div className="app">
       <CineBackground />
-      <Intro />
+      <Intro logo={logoSrc(s.wallet.logo)} />
       <nav className="tabbar" aria-label="Hauptnavigation">
-        <div className="brand"><img src="./icons/icon-192.png" alt="" />LiftRank</div>
+        <div className="brand"><img src={logoSrc(s.wallet.logo)} alt="" />LiftRank</div>
         {TABS.map((t) => (
           <button key={t.id} className={'tab' + (tab === t.id ? ' active' : '')} onClick={() => { haptic(); navigate(t.id); }} aria-current={tab === t.id ? 'page' : undefined} data-testid={`tab-${t.id}`}>
             <Icon name={t.icon} />
@@ -56,6 +62,8 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
         {tab === 'profil' && <ProfileScreen />}
       </main>
       <RestBar />
+      <DailyReward />
+      <Shop />
       <ToastHost />
     </div>
   );

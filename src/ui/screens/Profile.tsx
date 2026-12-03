@@ -9,6 +9,7 @@ import { LineChart } from '../components/LineChart';
 import { ComparisonToggle, RankingInfo } from './Ranking';
 import { EquipmentSettings } from './ExerciseDetail';
 import { InstallGuide } from './Onboarding';
+import { CoinPill, openShop } from '../components/Coins';
 
 export async function saveFile(name: string, text: string, mime: string): Promise<boolean> {
   const file = new File([text], name, { type: mime });
@@ -67,6 +68,17 @@ export function ProfileScreen() {
           <h1>Profil</h1>
           <div className="sub">{age != null ? `${age} Jahre` : 'Alter nicht gesetzt'}{p.bodyweightKg ? ` · ${fmtKg(p.bodyweightKg)} kg` : ''}</div>
         </div>
+        <CoinPill />
+      </div>
+
+      <div className="section-title">Coins & Streak</div>
+      <div className="card">
+        <div className="grid3">
+          <div className="kpi"><div className="v">{s.wallet.streak}</div><div className="l">Login-Streak</div></div>
+          <div className="kpi"><div className="v">{s.wallet.bestStreak}</div><div className="l">Beste Streak</div></div>
+          <div className="kpi"><div className="v">{s.wallet.freezes}</div><div className="l">Streak-Schutz</div></div>
+        </div>
+        <button className="btn primary block mt" onClick={() => openShop()} data-testid="open-shop">Coin-Shop öffnen</button>
       </div>
 
       <div className="section-title">Vergleich</div>
@@ -96,10 +108,10 @@ export function ProfileScreen() {
         </button>
         {pts.length > 0 && (
           <div className="mt2">
-            <LineChart series={[{ points: pts, color: '#8fb4ff', area: true }, { points: avg, color: '#ead7a8', dashed: true }]} yFormat={(v) => fmtKg(v, 1)} />
+            <LineChart series={[{ points: pts, color: '#8fb4ff', area: true }, { points: avg, color: 'var(--gold-2)', dashed: true }]} yFormat={(v) => fmtKg(v, 1)} />
             <div className="row small muted" style={{ gap: 14, justifyContent: 'center' }}>
               <span><i style={{ display: 'inline-block', width: 10, height: 3, background: '#8fb4ff', verticalAlign: 'middle' }} /> Messwert</span>
-              <span><i style={{ display: 'inline-block', width: 10, height: 3, background: '#ead7a8', verticalAlign: 'middle' }} /> 7-Tage-Schnitt</span>
+              <span><i style={{ display: 'inline-block', width: 10, height: 3, background: 'var(--gold-2)', verticalAlign: 'middle' }} /> 7-Tage-Schnitt</span>
             </div>
           </div>
         )}

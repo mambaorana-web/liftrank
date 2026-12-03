@@ -76,8 +76,8 @@ export function LineChart({
         <defs>
           {series.map((s, i) => (
             <linearGradient key={i} id={`g${gid}${i}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={s.color} stopOpacity="0.32" />
-              <stop offset="1" stopColor={s.color} stopOpacity="0" />
+              <stop offset="0" style={{ stopColor: s.color, stopOpacity: 0.32 }} />
+              <stop offset="1" style={{ stopColor: s.color, stopOpacity: 0 }} />
             </linearGradient>
           ))}
         </defs>
@@ -85,7 +85,7 @@ export function LineChart({
           const top = Y(Math.min(b.to, y1));
           const bot = Y(Math.max(b.from, y0));
           if (bot <= top) return null;
-          return <rect key={i} x={padL} width={w - padL - padR} y={top} height={bot - top} fill={b.color} opacity="0.07" />;
+          return <rect key={i} x={padL} width={w - padL - padR} y={top} height={bot - top} style={{ fill: b.color }} opacity="0.07" />;
         })}
         {ticks.map((t, i) => (
           <g key={i}>
@@ -102,15 +102,15 @@ export function LineChart({
           return (
             <g key={i}>
               {s.area && s.points.length > 1 && <path d={area} fill={`url(#g${gid}${i})`} />}
-              <path d={d} fill="none" stroke={s.color} strokeWidth={s.dashed ? 1.6 : 2.6} strokeDasharray={s.dashed ? '4 4' : undefined} strokeLinejoin="round" strokeLinecap="round" />
-              {!s.dashed && s.points.length <= 40 && s.points.map((p, k) => <circle key={k} cx={X(p.x)} cy={Y(p.y)} r={k === s.points.length - 1 ? 4 : 2.6} fill={k === s.points.length - 1 ? s.color : 'var(--bg)'} stroke={s.color} strokeWidth="2" />)}
+              <path d={d} fill="none" style={{ stroke: s.color }} strokeWidth={s.dashed ? 1.6 : 2.6} strokeDasharray={s.dashed ? '4 4' : undefined} strokeLinejoin="round" strokeLinecap="round" />
+              {!s.dashed && s.points.length <= 40 && s.points.map((p, k) => <circle key={k} cx={X(p.x)} cy={Y(p.y)} r={k === s.points.length - 1 ? 4 : 2.6} style={{ fill: k === s.points.length - 1 ? s.color : 'var(--bg)', stroke: s.color }} strokeWidth="2" />)}
             </g>
           );
         })}
         {hover != null && main[hover] && (
           <g>
             <line x1={X(main[hover].x)} x2={X(main[hover].x)} y1={padT} y2={height - padB} stroke="var(--line-2)" />
-            <circle cx={X(main[hover].x)} cy={Y(main[hover].y)} r="5.5" fill={series[0].color} stroke="var(--bg)" strokeWidth="2" />
+            <circle cx={X(main[hover].x)} cy={Y(main[hover].y)} r="5.5" style={{ fill: series[0].color, stroke: 'var(--bg)' }} strokeWidth="2" />
           </g>
         )}
       </svg>

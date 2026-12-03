@@ -15,6 +15,10 @@ import { RankBadge } from '../components/RankBadge';
 import { Confetti } from '../components/Confetti';
 import { navigate } from '../../app/router';
 import { PlanSection } from './Plans';
+import { CoinPill, openReward } from '../components/Coins';
+import { ActiveWidgets } from '../components/Widgets';
+import { claimStatus } from '../../rewards/schedule';
+import { todayStr } from '../format';
 
 const TYPE_LABEL: Record<SetType, string> = { warmup: 'Aufwärmen', work: 'Arbeitssatz', drop: 'Drop-Set', failure: 'Bis Versagen' };
 
@@ -56,7 +60,18 @@ function TrainingHome() {
           <div className="sub">{fmtDate(Date.now())}</div>
           <h1>{greet}</h1>
         </div>
+        <CoinPill />
       </div>
+
+      {claimStatus(s.wallet, todayStr()) === 'available' && (
+        <button className="banner press" style={{ width: '100%', textAlign: 'left' }} onClick={openReward}>
+          <Icon name="spark" />
+          <div className="grow"><b>Tagesbelohnung wartet</b><div className="small muted">Hol dir deine Coins für heute ab.</div></div>
+          <Icon name="chevron" className="chev" />
+        </button>
+      )}
+
+      <ActiveWidgets />
 
       {backupDue && (
         <div className="banner warn">
@@ -573,7 +588,7 @@ function SummarySheet({ data, onClose }: { data: SummaryData; onClose: () => voi
         <div className="celebrate" onClick={() => setCelebrate(false)} role="dialog" aria-label="Rang-Aufstieg" style={{ ['--ray' as string]: tierFor(top.elo).tier.glow + '30' }}>
           <div className="rays" />
           <div className="bars" />
-          <Confetti colors={['#f3e4bd', '#e1c27f', '#b98d43', tierFor(top.elo).tier.color, tierFor(top.elo).tier.glow]} />
+          <Confetti colors={[cssVar('--gold-1'), cssVar('--gold-2'), cssVar('--gold'), tierFor(top.elo).tier.color, tierFor(top.elo).tier.glow]} />
           <div className="big">
             <RankBadge elo={top.elo} size={168} glow halo />
           </div>
@@ -585,6 +600,10 @@ function SummarySheet({ data, onClose }: { data: SummaryData; onClose: () => voi
       )}
     </>
   );
+}
+
+function cssVar(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#e1c27f';
 }
 
 function SaveAsPlan({ workoutId }: { workoutId: string }) {

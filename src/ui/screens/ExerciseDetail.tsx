@@ -115,7 +115,7 @@ export function ExerciseDetail({ exerciseId, onClose }: { exerciseId: string | n
 
       <div className="section-title">Geschätztes 1RM</div>
       <div className="card">
-        <LineChart series={[{ points: sessions.filter((x) => x.bestE1rm != null).map((x) => ({ x: x.date, y: x.bestE1rm! })), color: '#ead7a8', area: true }]} yFormat={(v) => fmtKg(v, 0)} />
+        <LineChart series={[{ points: sessions.filter((x) => x.bestE1rm != null).map((x) => ({ x: x.date, y: x.bestE1rm! })), color: 'var(--gold-2)', area: true }]} yFormat={(v) => fmtKg(v, 0)} />
       </div>
 
       {rec && (rec.heaviest || rec.bestVolume) && (

@@ -47,6 +47,14 @@ async function run(name, ctxOpts) {
   await page.getByRole('button', { name: 'Stimmt alles' }).click();
   await page.getByTestId('onb-finish').click();
   await page.getByTestId('start-template').waitFor();
+
+  // Tagesbelohnung
+  await page.getByTestId('daily-reward').waitFor();
+  await page.waitForTimeout(500);
+  await shot('02b-tagesbelohnung');
+  await page.getByTestId('claim').click();
+  await page.waitForTimeout(1200);
+  check((await page.getByTestId('coin-pill').innerText()).includes('10'), 'Tag 1 bringt 10 Coins');
   await shot('03-home');
 
   // Training aus Vorlage
@@ -130,6 +138,59 @@ async function run(name, ctxOpts) {
   await page.getByTestId('finish').click();
   await page.getByRole('button', { name: 'Training verwerfen' }).click();
   check(await page.getByTestId('plan-hero').innerText().then((t) => t.includes('Push')), 'Zuletzt genutzter Plan steht oben');
+
+  // Coin-Shop: Kontostand setzen, Designs/Logo/Widget kaufen
+  await page.evaluate(() => new Promise((res, rej) => {
+    const r = indexedDB.open('liftrank');
+    r.onsuccess = () => {
+      const tx = r.result.transaction('meta', 'readwrite');
+      const st = tx.objectStore('meta');
+      const g = st.get('wallet');
+      g.onsuccess = () => st.put({ ...g.result, coins: 2000 });
+      tx.oncomplete = () => { r.result.close(); res(null); };
+      tx.onerror = rej;
+    };
+  }));
+  await page.reload();
+  await page.getByTestId('coin-pill').click();
+  const buy = async (id) => {
+    await page.getByTestId(`buy-${id}`).click();
+    await page.getByTestId('confirm-buy').click();
+    await page.waitForTimeout(300);
+  };
+  await buy('polar');
+  await buy('emerald');
+  await buy('carbon');
+  check(await page.evaluate(() => document.documentElement.dataset.theme) === 'carbon', 'Gekauftes Design wird aktiv');
+  await page.waitForTimeout(400);
+  await shot('12-shop-designs');
+  await page.getByRole('radio', { name: 'Logos' }).click();
+  await buy('krone');
+  check(await page.evaluate(() => document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href').includes('krone')), 'Logo setzt Home-Symbol');
+  await shot('13-shop-logos');
+  await page.getByRole('radio', { name: 'Widgets' }).click();
+  await buy('uhr');
+  await buy('ringe');
+  await shot('14-shop-widgets');
+  const bal = Number((await page.getByTestId('shop-balance').innerText()).replace(/\D/g, ''));
+  check(bal === 2000 - 350 - 450 - 550 - 180 - 300 - 150, `Kontostand nach Käufen stimmt (${bal})`);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('widget-uhr').waitFor();
+  check(await page.getByTestId('widget-ringe').isVisible(), 'Widgets erscheinen auf der Startseite');
+  for (const theme of ['monaco', 'polar', 'emerald', 'carbon']) {
+    await page.getByTestId('tab-training').click();
+    await page.getByTestId('coin-pill').click();
+    await page.getByRole('radio', { name: 'Designs' }).click();
+    const card = page.getByTestId(`shop-${theme}`);
+    if (await card.getByRole('button', { name: 'Aktivieren' }).count()) await card.getByRole('button', { name: 'Aktivieren' }).click();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await shot(`15-design-${theme}-home`);
+    await page.getByTestId('tab-ranking').click();
+    await page.waitForTimeout(900);
+    await shot(`16-design-${theme}-ranking`);
+  }
 
   // Verlauf + Profil
   await page.getByTestId('tab-verlauf').click();

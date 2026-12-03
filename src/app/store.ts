@@ -2,6 +2,22 @@ import { useSyncExternalStore } from 'react';
 import * as db from '../db/idb';
 import { defaultProfile, ELO_CAPS, SEED_EQUIPMENT, SEED_EXERCISES, SEED_TEMPLATES } from '../data/seed';
 import type { BodyweightEntry, Equipment, Exercise, Profile, Template, Workout, WorkoutExercise, WorkoutSet } from '../data/types';
+import { applyClaim, MAX_FREEZES, type Reward, type StreakState } from '../rewards/schedule';
+import { DEFAULT_LOGO, DEFAULT_THEME, item } from '../rewards/catalog';
+
+export interface Wallet extends StreakState {
+  id: 'wallet';
+  coins: number;
+  owned: string[];
+  theme: string;
+  logo: string;
+  widgets: string[];
+  history: { at: number; amount: number; reason: string }[];
+}
+
+export function defaultWallet(): Wallet {
+  return { id: 'wallet', coins: 0, streak: 0, bestStreak: 0, lastClaimDate: null, freezes: 0, owned: [DEFAULT_THEME, DEFAULT_LOGO], theme: DEFAULT_THEME, logo: DEFAULT_LOGO, widgets: [], history: [] };
+}
 
 export const SEED_VERSION = 2;
 export const BACKUP_SCHEMA = 1;
@@ -21,6 +37,7 @@ export interface AppState {
   workouts: Workout[];
   bodyweights: BodyweightEntry[];
   rest: RestTimer | null;
+  wallet: Wallet;
   version: number;
 }
 
@@ -33,6 +50,7 @@ let state: AppState = {
   workouts: [],
   bodyweights: [],
   rest: null,
+  wallet: defaultWallet(),
   version: 0,
 };
 
@@ -79,6 +97,7 @@ export async function initStore() {
     let profile = profiles[0];
     const seedMeta = meta.find((m) => m.id === 'seed') as { id: string; version: number } | undefined;
     const restMeta = meta.find((m) => m.id === 'rest') as { id: string; timer: RestTimer | null } | undefined;
+    const walletMeta = meta.find((m) => m.id === 'wallet') as Wallet | undefined;
     const eqMap: Record<string, Equipment> = Object.fromEntries(equipment.map((e) => [e.id, e]));
     let exList = exercises;
     let tplList = templates;
@@ -115,6 +134,7 @@ export async function initStore() {
       workouts: workouts.sort(sortW),
       bodyweights: bodyweights.sort((a, b) => a.date.localeCompare(b.date)),
       rest: restMeta?.timer && restMeta.timer.endsAt > Date.now() ? restMeta.timer : null,
+      wallet: { ...defaultWallet(), ...(walletMeta ?? {}) },
     });
   } catch (e) {
     emit({ ready: true, error: 'Datenbank konnte nicht geöffnet werden: ' + (e instanceof Error ? e.message : String(e)) });
@@ -316,6 +336,53 @@ export function templateFromWorkout(workoutId: string, name: string): Template |
   return t;
 }
 
+// ---------------------------------------------------------------- Coins, Streak & Shop
+function saveWallet(w: Wallet) {
+  emit({ wallet: w });
+  db.put('meta', w).catch(persistErr);
+}
+
+/** Tagesbelohnung abholen. Gibt null zurück, wenn heute schon abgeholt wurde oder die Uhr zurückgestellt ist. */
+export function claimDaily(today: string): { reward: Reward; freezesUsed: number; broken: boolean } | null {
+  const w = state.wallet;
+  const r = applyClaim(w, today);
+  if (!r) return null;
+  const history = [{ at: Date.now(), amount: r.reward.amount, reason: r.reward.kind === 'daily' ? `Tag ${r.reward.day}` : r.reward.label }, ...w.history].slice(0, 60);
+  saveWallet({ ...w, ...r.state, coins: w.coins + r.reward.amount, history });
+  return { reward: r.reward, freezesUsed: r.freezesUsed, broken: r.broken };
+}
+
+export type BuyResult = { ok: true } | { ok: false; reason: string };
+export function buyItem(id: string): BuyResult {
+  const it = item(id);
+  const w = state.wallet;
+  if (!it) return { ok: false, reason: 'Diesen Artikel gibt es nicht.' };
+  if (it.id === 'schutz') {
+    if (w.freezes >= MAX_FREEZES) return { ok: false, reason: `Du hast schon ${MAX_FREEZES} Streak-Schutz auf Vorrat.` };
+  } else if (w.owned.includes(id)) return { ok: false, reason: 'Gehört dir schon.' };
+  if (w.coins < it.price) return { ok: false, reason: `Dir fehlen noch ${it.price - w.coins} Coins.` };
+  const history = [{ at: Date.now(), amount: -it.price, reason: it.name }, ...w.history].slice(0, 60);
+  const next: Wallet = { ...w, coins: w.coins - it.price, history };
+  if (it.id === 'schutz') next.freezes = w.freezes + 1;
+  else {
+    next.owned = [...w.owned, id];
+    if (it.kind === 'theme') next.theme = id;
+    if (it.kind === 'logo') next.logo = id;
+    if (it.kind === 'widget') next.widgets = [...w.widgets, id];
+  }
+  saveWallet(next);
+  return { ok: true };
+}
+
+export function activateItem(id: string) {
+  const it = item(id);
+  const w = state.wallet;
+  if (!it || !w.owned.includes(id)) return;
+  if (it.kind === 'theme') saveWallet({ ...w, theme: id });
+  if (it.kind === 'logo') saveWallet({ ...w, logo: id });
+  if (it.kind === 'widget') saveWallet({ ...w, widgets: w.widgets.includes(id) ? w.widgets.filter((x) => x !== id) : [...w.widgets, id] });
+}
+
 // ---------------------------------------------------------------- Pausentimer
 export function setRest(timer: RestTimer | null) {
   emit({ rest: timer });
@@ -350,7 +417,7 @@ export interface Backup {
   app: 'LiftRank';
   schema: number;
   exportedAt: string;
-  data: { profile: Profile; equipment: Equipment[]; exercises: Exercise[]; templates: Template[]; workouts: Workout[]; bodyweights: BodyweightEntry[] };
+  data: { profile: Profile; equipment: Equipment[]; exercises: Exercise[]; templates: Template[]; workouts: Workout[]; bodyweights: BodyweightEntry[]; wallet?: Wallet };
 }
 
 export function buildBackup(): Backup {
@@ -365,6 +432,7 @@ export function buildBackup(): Backup {
       templates: state.templates,
       workouts: state.workouts,
       bodyweights: state.bodyweights,
+      wallet: state.wallet,
     },
   };
 }
@@ -397,6 +465,7 @@ export async function restoreBackup(b: Backup) {
   await db.putMany('templates', b.data.templates);
   await db.putMany('workouts', b.data.workouts);
   await db.putMany('bodyweights', b.data.bodyweights);
+  if (b.data.wallet) await db.put('meta', { ...defaultWallet(), ...b.data.wallet, id: 'wallet' });
   // Seed-Version 1 setzen, damit spätere Migrationen (z. B. 2000-Elo-Ziele) auch auf alte Backups angewendet werden
   await db.put('meta', { id: 'seed', version: 1 });
   await initStore();

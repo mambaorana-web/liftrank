@@ -315,6 +315,7 @@ Bankdrücken (Langhantel), Schrägbankdrücken (Kurzhantel), Schulterdrücken (M
 
 ## 12a. Folgeaufträge
 - `docs/prompts/2026-12-03-trainingsplaene-und-muskelkarte.md` – Trainingspläne & neue Muskelkarte (umgesetzt in 1.2.0).
+- `docs/prompts/2026-12-03-coins-und-shop.md` – Coins, Login-Streak & Coin-Shop (umgesetzt in 1.3.0).
 
 ## 12. Nicht-Ziele (v1)
 

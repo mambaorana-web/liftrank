@@ -15,5 +15,5 @@
     "noUnusedLocals": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/ranking/**/*.ts", "src/data/**/*.ts", "src/db/**/*.ts", "tests/**/*.ts", "scripts/build-standards.ts"]
+  "include": ["src/rewards/**/*.ts", "src/ranking/**/*.ts", "src/data/**/*.ts", "src/db/**/*.ts", "tests/**/*.ts", "scripts/build-standards.ts"]
 }

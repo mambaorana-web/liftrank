@@ -2,6 +2,9 @@ import './styles.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { initStore } from './app/store';
+import { restoreAppearanceEarly } from './app/appearance';
+
+restoreAppearanceEarly();
 
 let waiting: ServiceWorker | null = null;
 

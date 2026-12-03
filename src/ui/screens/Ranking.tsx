@@ -200,7 +200,7 @@ function GroupSheet({ group, onClose, onOpenExercise }: { group: MuscleGroup | n
       ) : (
         <p className="muted">Diese Muskelgruppe ist noch nicht bewertet.</p>
       )}
-      {hist.length > 1 && <div className="card mb"><LineChart series={[{ points: hist.map((p) => ({ x: p.date, y: p.elo })), color: gr?.tier.tier.color ?? '#ead7a8', area: true }]} /></div>}
+      {hist.length > 1 && <div className="card mb"><LineChart series={[{ points: hist.map((p) => ({ x: p.date, y: p.elo })), color: gr?.tier.tier.color ?? 'var(--gold-2)', area: true }]} /></div>}
       <div className="muted small mb">Gewichteter Mittelwert: primäre Übungen zählen voll, sekundäre mit 30 %.</div>
       <div className="card flush list">
         {exs.map((e) => {

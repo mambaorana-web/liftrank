@@ -9,7 +9,7 @@
     "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
     "standards": "tsx scripts/build-standards.ts",
-    "icons": "node scripts/icons.mjs",
+    "icons": "tsx scripts/icons.ts",
     "test": "node --import tsx --test tests/*.test.ts",
     "typecheck": "tsc -p tsconfig.json",
     "e2e": "node e2e/smoke.mjs",

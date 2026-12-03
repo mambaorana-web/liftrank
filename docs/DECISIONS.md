@@ -61,3 +61,11 @@ Format: Datum · Entscheidung · Begründung · Alternativen
 
 ## 2026-12-03 · Muskelkarte aus Segmenten
 - Die alte Karte legte Muskelflächen auf eine separate Silhouette, die nicht deckungsgleich war. Neu besteht der Körper nur aus Segmenten (Muskeln + neutrale Teile wie Kopf, Hände, Knie, Füße), die sich Kanten teilen. Jede Seite wird einmal definiert und gespiegelt.
+
+## 2026-12-03 · Coin-System
+- **Belohnungsplan** in 50-Tage-Zyklen. „Bis ein Monat skalieren“ = Wochenbonus steigt 25 → 30 → 35 → 40 (Woche 4) und bleibt dann bei 40. Bonus ersetzt die 10 des Tages. Ab Tag 150 alle 50 Tage 250, Tag 365 = 1000 (Ergänzung).
+- **„Einloggen“** = Belohnung am Kalendertag abholen (lokale Zeit). Die App öffnet das Sheet einmal pro Tag automatisch; geschlossen bleibt ein Hinweis auf der Startseite.
+- **Streak-Schutz** ergänzt, weil eine einzige vergessene Öffnung sonst 50+ Tage zerstört.
+- **Ehrliche Grenzen von Web-Apps:** Widgets erscheinen in der App (keine iOS-/Windows-Home-Widgets möglich). Das Home-Symbol auf dem iPhone ändert sich erst nach erneutem „Zum Home-Bildschirm“, unter Windows gar nicht (Manifest ist statisch).
+- **Datenhaltung:** lokal im `meta`-Store (`wallet`). Wer die Geräteuhr vorstellt, kann schummeln – bei einer rein lokalen App bewusst in Kauf genommen; Zurückstellen bringt nichts.
+- **Preise:** erstes Widget nach ~2 Wochen, erstes Design nach ~1 Monat, alles nach ~150 Tagen Streak.
