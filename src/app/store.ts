@@ -196,8 +196,9 @@ export function startWorkout(templateId?: string): Workout {
       exerciseId: it.exerciseId,
       sets: [...Array.from({ length: it.warmups }, () => newSet('warmup')), ...Array.from({ length: it.sets }, () => newSet('work'))],
     }));
-  const w: Workout = { id: uid(), createdAt: now, updatedAt: now, deletedAt: null, name: tpl?.name ?? 'Freies Training', startedAt: now, endedAt: null, exercises };
+  const w: Workout = { id: uid(), createdAt: now, updatedAt: now, deletedAt: null, name: tpl?.name ?? 'Freies Training', templateId: tpl?.id, startedAt: now, endedAt: null, exercises };
   saveWorkout(w);
+  if (tpl) saveTemplate({ ...tpl, lastUsedAt: now }, false);
   return w;
 }
 
@@ -253,6 +254,66 @@ export function lastSetsFor(exerciseId: string, excludeWorkoutId?: string): Work
     if (we && we.sets.length) return we.sets;
   }
   return [];
+}
+
+// ---------------------------------------------------------------- Trainingspläne
+/** Standard-Aufwärmsätze: Mehrgelenk-Geräte bekommen einen, Isolationsübungen keinen. */
+export function defaultWarmups(exerciseId: string): number {
+  const ex = state.exercises.find((e) => e.id === exerciseId);
+  if (!ex) return 0;
+  if (ex.category === 'smith' || ex.category === 'barbell') return 1;
+  return ['ex-chest-press', 'ex-row', 'ex-lat', 'ex-pullup', 'ex-dips', 'ex-legpress', 'ex-shoulder-press'].includes(ex.id) ? 1 : 0;
+}
+
+export function visibleTemplates(s: AppState = state): Template[] {
+  return s.templates
+    .filter((t) => !t.deletedAt)
+    .sort((a, b) => (b.lastUsedAt ?? 0) - (a.lastUsedAt ?? 0) || b.updatedAt - a.updatedAt);
+}
+
+export function newTemplate(name = ''): Template {
+  const now = Date.now();
+  return { id: uid(), createdAt: now, updatedAt: now, deletedAt: null, name, items: [], lastUsedAt: null };
+}
+
+export function saveTemplate(t: Template, touch = true) {
+  const next = touch ? { ...t, updatedAt: Date.now() } : t;
+  const list = state.templates.some((x) => x.id === t.id) ? state.templates.map((x) => (x.id === t.id ? next : x)) : [...state.templates, next];
+  emit({ templates: list });
+  db.put('templates', next).catch(persistErr);
+}
+
+export function deleteTemplate(id: string) {
+  const t = state.templates.find((x) => x.id === id);
+  if (t) saveTemplate({ ...t, deletedAt: Date.now() });
+}
+
+export function restoreTemplate(id: string) {
+  const t = state.templates.find((x) => x.id === id);
+  if (t) saveTemplate({ ...t, deletedAt: null });
+}
+
+export function duplicateTemplate(id: string): Template | null {
+  const t = state.templates.find((x) => x.id === id);
+  if (!t) return null;
+  const copy = { ...newTemplate(`${t.name} (Kopie)`.slice(0, 40)), items: t.items.map((i) => ({ ...i })) };
+  saveTemplate(copy);
+  return copy;
+}
+
+/** Plan aus einem abgeschlossenen Training: Reihenfolge, Anzahl Arbeits- und Aufwärmsätze werden übernommen. */
+export function templateFromWorkout(workoutId: string, name: string): Template | null {
+  const w = state.workouts.find((x) => x.id === workoutId);
+  if (!w) return null;
+  const t = newTemplate(name.slice(0, 40));
+  t.items = w.exercises.map((we) => ({
+    exerciseId: we.exerciseId,
+    sets: Math.max(1, we.sets.filter((s) => s.type !== 'warmup').length),
+    warmups: we.sets.filter((s) => s.type === 'warmup').length,
+  }));
+  saveTemplate(t);
+  updateWorkout(w.id, (d) => (d.templateId = t.id));
+  return t;
 }
 
 // ---------------------------------------------------------------- Pausentimer

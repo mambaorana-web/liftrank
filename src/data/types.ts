@@ -95,6 +95,8 @@ export interface WorkoutExercise {
 
 export interface Workout extends Entity {
   name: string;
+  /** Plan, aus dem das Training gestartet wurde */
+  templateId?: string;
   startedAt: number;
   endedAt?: number | null;
   exercises: WorkoutExercise[];
@@ -103,6 +105,7 @@ export interface Workout extends Entity {
 
 export interface Template extends Entity {
   name: string;
+  lastUsedAt?: number | null;
   items: { exerciseId: string; sets: number; warmups: number }[];
 }
 

@@ -20,7 +20,6 @@
 
 ## UI
 - [ ] Drag & Drop für Übungsreihenfolge (aktuell Hoch/Runter).
-- [ ] Vorlagen im UI anlegen/bearbeiten (aktuell: Seed-Vorlage + freies Training).
 - [ ] lb-Umschaltung.
 - [ ] Light Mode.
 

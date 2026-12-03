@@ -313,6 +313,9 @@ Bankdrücken (Langhantel), Schrägbankdrücken (Kurzhantel), Schulterdrücken (M
 - `README.md` (Deutsch): Was ist die App, wie installiere ich sie auf iPhone und Windows, wie mache ich ein Backup.
 - Nach jeder Phase: kurze Zusammenfassung in `docs/CHANGELOG.md` und offene Punkte in `docs/TODO.md`.
 
+## 12a. Folgeaufträge
+- `docs/prompts/2026-12-03-trainingsplaene-und-muskelkarte.md` – Trainingspläne & neue Muskelkarte (umgesetzt in 1.2.0).
+
 ## 12. Nicht-Ziele (v1)
 
 Kein Account-Zwang, keine Werbung, keine Abo-Funktionen, kein Ernährungstracking, keine Social-Feeds, keine medizinischen oder Trainingsplan-Versprechen. Hinweis im Profil: Rankings sind Schätzungen auf Basis öffentlicher, teils selbstberichteter Daten – kein Gesundheits- oder Leistungsgutachten.

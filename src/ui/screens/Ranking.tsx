@@ -112,14 +112,7 @@ export function RankingScreen() {
           <div className="section-title">Muskelkarte</div>
           <div className="card">
             <BodyMap groups={groupElos} onSelect={(g) => setGroup(g)} />
-            <div className="row wrap mt" style={{ justifyContent: 'center', gap: 6 }}>
-              {TIERS.map((t) => (
-                <span key={t.id} className="chip" style={{ gap: 6 }}>
-                  <i style={{ width: 9, height: 9, borderRadius: 3, background: t.color, display: 'inline-block' }} />
-                  {t.name}
-                </span>
-              ))}
-            </div>
+
           </div>
 
           <div className="section-title">Muskelgruppen</div>

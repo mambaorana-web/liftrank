@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 – 2026-12-03 · Trainingspläne & neue Muskelkarte (Auftrag: docs/prompts/2026-12-03-trainingsplaene-und-muskelkarte.md)
+- **Trainingspläne:** beliebig viele Pläne anlegen, bearbeiten, duplizieren, löschen (mit Rückgängig). Übungen per Mehrfachauswahl aus dem Pool (Suche, Muskel-Filter), Arbeits- und Aufwärmsätze pro Übung, Reihenfolge. Zuletzt genutzter Plan steht oben. „Als Trainingsplan speichern“ nach freiem Training. Trainings merken sich ihren Plan (`templateId`).
+- **Muskelkarte:** Körper komplett aus Muskel-Segmenten mit geteilten Kanten, gespiegelt; keine Silhouette darunter. Trainierte Gruppen mit Rangfarben-Verlauf und Leuchten, Legende nur mit vorkommenden Stufen, Tastatur- und Screenreader-Bedienung.
+- E2E-Test erweitert (Plan anlegen → starten → Übungen und Sätze stimmen, Plan im Backup).
+
 ## 1.1.0 – 2026-12-03 · Elo 2.0 + Luxus-Redesign
 - **Elo 2.0:** eigene 2000-Ziele je Übung (Gewicht × 10 Wdh.), progressive Kurve oberhalb des Medians, Übungen ohne Vergleichsdaten (Schulterdrücken, Seitheben, Klimmzüge, Dips, Kreuzheben) jetzt rankbar, Ziel im UI änderbar, Migration bestehender Daten. 25 Unit-Tests.
 - **Design „Monaco bei Nacht“:** Mitternachtsblau/Pflaume statt Schwarz, Champagner-Gold, Serifen-Typografie, Licht-Hintergrund mit Filmkorn, schwebende Tab-Kapsel, Metall-Rang-Abzeichen mit Licht-Halo, Intro, cinematischer Rang-Aufstieg, neue Gold-Icons.

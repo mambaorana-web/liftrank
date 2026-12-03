@@ -1,72 +1,145 @@
-import type { MuscleGroup } from '../../data/types';
-import { tierFor } from '../../ranking/tiers';
+import { useId, type KeyboardEvent } from 'react';
+import { MUSCLE_GROUPS, type MuscleGroup } from '../../data/types';
+import { TIERS, tierFor } from '../../ranking/tiers';
 
-type Shape = { g: MuscleGroup; d: string };
+/**
+ * Muskelkarte: Der Körper besteht vollständig aus Segmenten (keine Silhouette darunter).
+ * Jede Seite ist einmal als linke Hälfte (x ≤ 60) definiert und wird an x = 60 gespiegelt.
+ * Benachbarte Segmente teilen exakt dieselben Kantenpunkte; die Fugen entstehen über eine dunkle Kontur.
+ */
+type Part = { g: MuscleGroup | null; d: string };
 
-// Vereinfachte, eigene Silhouette (Vorder- und Rückseite).
-const FRONT: Shape[] = [
-  { g: 'schultern', d: 'M30 44c-7 1-11 7-11 15l9 2c1-7 4-11 9-13Z' },
-  { g: 'schultern', d: 'M80 44c7 1 11 7 11 15l-9 2c-1-7-4-11-9-13Z' },
-  { g: 'brust', d: 'M38 47c5-2 11-2 16 0v18c-6 3-13 2-18-2-1-6 0-12 2-16Z' },
-  { g: 'brust', d: 'M72 47c-5-2-11-2-16 0v18c6 3 13 2 18-2 1-6 0-12-2-16Z' },
-  { g: 'bizeps', d: 'M19 62l9 2c0 8-1 15-3 21l-8-2c-1-7 0-14 2-21Z' },
-  { g: 'bizeps', d: 'M91 62l-9 2c0 8 1 15 3 21l8-2c1-7 0-14-2-21Z' },
-  { g: 'unterarme', d: 'M17 86l8 2c-1 9-2 17-5 24l-7-2c0-9 1-17 4-24Z' },
-  { g: 'unterarme', d: 'M93 86l-8 2c1 9 2 17 5 24l7-2c0-9-1-17-4-24Z' },
-  { g: 'core', d: 'M41 68c9 3 19 3 28 0l-1 30c-8 3-18 3-26 0Z' },
-  { g: 'beine', d: 'M41 102c4 2 9 3 13 3l-2 46h-11c-2-16-2-33 0-49Z' },
-  { g: 'beine', d: 'M69 102c-4 2-9 3-13 3l2 46h11c2-16 2-33 0-49Z' },
-  { g: 'beine', d: 'M42 154h10l-1 30h-7c-2-10-3-20-2-30Z' },
-  { g: 'beine', d: 'M68 154h-10l1 30h7c2-10 3-20 2-30Z' },
-];
-const BACK: Shape[] = [
-  { g: 'schultern', d: 'M30 44c-7 1-11 7-11 15l9 2c1-7 4-11 9-13Z' },
-  { g: 'schultern', d: 'M80 44c7 1 11 7 11 15l-9 2c-1-7-4-11-9-13Z' },
-  { g: 'ruecken', d: 'M40 44c10-4 20-4 30 0l4 18-11 20h-16l-11-20Z' },
-  { g: 'ruecken', d: 'M44 84h22l-2 16c-6 2-12 2-18 0Z' },
-  { g: 'trizeps', d: 'M19 62l9 2c0 8-1 15-3 21l-8-2c-1-7 0-14 2-21Z' },
-  { g: 'trizeps', d: 'M91 62l-9 2c0 8 1 15 3 21l8-2c1-7 0-14-2-21Z' },
-  { g: 'unterarme', d: 'M17 86l8 2c-1 9-2 17-5 24l-7-2c0-9 1-17 4-24Z' },
-  { g: 'unterarme', d: 'M93 86l-8 2c1 9 2 17 5 24l7-2c0-9-1-17-4-24Z' },
-  { g: 'beine', d: 'M41 102c4 3 9 4 14 4v14c-5 1-10 0-15-2-1-5 0-11 1-16Z' },
-  { g: 'beine', d: 'M69 102c-4 3-9 4-14 4v14c5 1 10 0 15-2 1-5 0-11-1-16Z' },
-  { g: 'beine', d: 'M40 121c5 2 9 3 13 2l-1 28h-11c-2-10-2-20-1-30Z' },
-  { g: 'beine', d: 'M70 121c-5 2-9 3-13 2l1 28h11c2-10 2-20 1-30Z' },
-  { g: 'beine', d: 'M42 154h10l-1 30h-7c-2-10-3-20-2-30Z' },
-  { g: 'beine', d: 'M68 154h-10l1 30h7c2-10 3-20 2-30Z' },
+const HAND = 'M21.5 118 L30 118 C30.5 123 30 128 28 132 C26 134 22 134 21 131 C20 127 20.5 122 21.5 118 Z';
+const FOREARM = 'M23.5 90 L35 90 C34 100 32 110 30 118 L21.5 118 C20.5 108 21.5 98 23.5 90 Z';
+const UPPER_ARM = 'M25 64 C30 61 34 58 38 55 C39 58 39.5 61 39.5 64 C39 73 37 82 35 90 L23.5 90 C22.5 81 23 72 25 64 Z';
+const DELT = 'M44 41 C35 40 28 45 26 54 L25 64 C30 61 34 58 38 55 L44 47 Z';
+const KNEE = 'M43 156 L55.5 156 L55 165 L44 165 Z';
+const LOWER_LEG = 'M44 165 L55 165 C56 178 55 191 53 203 L46.5 203 C43.5 191 42.5 178 44 165 Z';
+const FOOT = 'M46.5 203 L53 203 L55 210 C51 213 44 213 42 210 Z';
+
+const FRONT: Part[] = [
+  { g: null, d: 'M53 28 L60 29 L60 44 L44 44 L44 41 C48 40 51 38 53 35 Z' },
+  { g: 'schultern', d: DELT },
+  { g: 'brust', d: 'M60 44 L44 44 L44 47 L38 55 C37 61 38 66 42 69 C48 71 55 70 60 68 Z' },
+  { g: 'core', d: 'M60 68 C55 70 48 71 42 69 C42 80 43 92 45 104 L60 106 Z' },
+  { g: 'bizeps', d: UPPER_ARM },
+  { g: 'unterarme', d: FOREARM },
+  { g: null, d: HAND },
+  { g: 'beine', d: 'M45 104 L60 106 L59.5 118 C58.5 132 57 146 55.5 156 L43 156 C40.5 140 40.5 124 42 112 Z' },
+  { g: null, d: KNEE },
+  { g: 'beine', d: LOWER_LEG },
+  { g: null, d: FOOT },
 ];
 
-const OUTLINE = 'M55 6c7 0 11 5 11 12s-4 13-11 13-11-6-11-13 4-12 11-12Zm-12 31c8-3 16-3 24 0l13 7c9 3 13 10 13 19l-2 26-4 32-9-2 1-26-2-14-3 31 2 46-2 32h-11l-1-30-5-44-5 44-1 30h-11l-2-32 2-46-3-31-2 14 1 26-9 2-4-32-2-26c0-9 4-16 13-19Z';
+const BACK: Part[] = [
+  { g: null, d: 'M53 28 L60 29 L60 32 L53 33 Z' },
+  { g: 'ruecken', d: 'M53 33 L60 32 L60 62 L50 52 L44 44 L44 41 C48 40 51 38 53 35 Z' },
+  { g: 'schultern', d: DELT },
+  { g: 'ruecken', d: 'M44 44 L50 52 L60 62 L60 92 C54 93 48 95 44.5 98 C43 88 42 78 41 68 C40 63 39 59 38 55 L44 47 Z' },
+  { g: 'ruecken', d: 'M44.5 98 C48 95 54 93 60 92 L60 106 L45 104 Z' },
+  { g: 'trizeps', d: UPPER_ARM },
+  { g: 'unterarme', d: FOREARM },
+  { g: null, d: HAND },
+  { g: 'beine', d: 'M45 104 L60 106 L60 121 C54 125 46 124 42 115 L42 112 Z' },
+  { g: 'beine', d: 'M42 115 C46 124 54 125 60 121 L59.5 124 C58.5 136 57 147 55.5 156 L43 156 C40.5 142 40.5 128 42 115 Z' },
+  { g: null, d: KNEE },
+  { g: 'beine', d: LOWER_LEG },
+  { g: null, d: FOOT },
+];
+
+const MIRROR = 'translate(120 0) scale(-1 1)';
+const NEUTRAL = 'rgba(255,248,235,0.055)';
+const UNTRAINED = 'rgba(255,248,235,0.12)';
+const SEAM = 'rgba(9,11,26,0.9)';
 
 export function BodyMap({ groups, onSelect }: { groups: Partial<Record<MuscleGroup, number>>; onSelect?: (g: MuscleGroup) => void }) {
-  const fill = (g: MuscleGroup) => {
+  const uid = useId().replace(/:/g, '');
+  const present = TIERS.filter((t) => Object.values(groups).some((e) => e != null && tierFor(e).tier.id === t.id));
+  const anyUntrained = MUSCLE_GROUPS.some((g) => groups[g.id] == null);
+  const label = (g: MuscleGroup) => {
     const e = groups[g];
-    return e == null ? 'rgba(255,248,235,0.1)' : tierFor(e).tier.color;
+    const name = MUSCLE_GROUPS.find((x) => x.id === g)!.label;
+    return e == null ? `${name} – noch nicht bewertet` : `${name} – ${tierFor(e).label}, ${e} Elo`;
   };
-  const fig = (shapes: Shape[], dx: number, label: string) => (
-    <g transform={`translate(${dx} 0)`}>
-      <path d={OUTLINE} fill="rgba(255,248,235,0.06)" stroke="rgba(234,215,168,0.28)" strokeWidth="0.8" />
-      {shapes.map((s, i) => (
-        <path
-          key={i}
-          d={s.d}
-          fill={fill(s.g)}
-          opacity={groups[s.g] == null ? 0.9 : 0.95}
-          stroke="rgba(10,12,26,.55)"
-          strokeWidth="0.8"
-          style={{ cursor: onSelect ? 'pointer' : undefined, transition: 'fill .6s' }}
-          onClick={() => onSelect?.(s.g)}
-        />
-      ))}
-      <text x="55" y="198" textAnchor="middle" fontSize="9" fill="var(--faint)" fontWeight="700" letterSpacing="1">
-        {label}
-      </text>
-    </g>
-  );
+  const key = (g: MuscleGroup) => (ev: KeyboardEvent) => {
+    if (ev.key === 'Enter' || ev.key === ' ') {
+      ev.preventDefault();
+      onSelect?.(g);
+    }
+  };
+
+  const figure = (parts: Part[], dx: number, caption: string) => {
+    const byGroup = new Map<MuscleGroup, Part[]>();
+    for (const p of parts) if (p.g) byGroup.set(p.g, [...(byGroup.get(p.g) ?? []), p]);
+    const both = (p: Part, props: Record<string, unknown>, k: string) => [
+      <path key={k + 'l'} d={p.d} {...props} />,
+      <path key={k + 'r'} d={p.d} transform={MIRROR} {...props} />,
+    ];
+    return (
+      <g transform={`translate(${dx} 0)`}>
+        {/* Kopf und neutrale Teile */}
+        <ellipse cx="60" cy="16.5" rx="10.5" ry="12.5" fill={NEUTRAL} stroke={SEAM} strokeWidth="1.1" />
+        {parts.filter((p) => !p.g).flatMap((p, i) => both(p, { fill: NEUTRAL, stroke: SEAM, strokeWidth: 1.1, strokeLinejoin: 'round' }, 'n' + i))}
+        {/* Leuchten unter trainierten Gruppen */}
+        <g filter={`url(#glow${uid})`} opacity="0.75" aria-hidden="true">
+          {[...byGroup.entries()].filter(([g]) => groups[g] != null).flatMap(([g, ps]) => ps.flatMap((p, i) => both(p, { fill: tierFor(groups[g]!).tier.color }, 'gl' + g + i)))}
+        </g>
+        {[...byGroup.entries()].map(([g, ps]) => {
+          const e = groups[g];
+          const fill = e == null ? UNTRAINED : `url(#t${uid}${tierFor(e).tier.id})`;
+          return (
+            <g
+              key={g}
+              role={onSelect ? 'button' : undefined}
+              tabIndex={onSelect ? 0 : undefined}
+              aria-label={label(g)}
+              onClick={() => onSelect?.(g)}
+              onKeyDown={key(g)}
+              style={{ cursor: onSelect ? 'pointer' : undefined, outline: 'none' }}
+            >
+              {ps.flatMap((p, i) => both(p, { fill, stroke: SEAM, strokeWidth: 1.1, strokeLinejoin: 'round', style: { transition: 'fill .6s' } }, g + i))}
+            </g>
+          );
+        })}
+        <text x="60" y="228" textAnchor="middle" fontSize="10" fontStyle="italic" fontFamily="ui-serif, 'New York', Georgia, serif" fill="rgba(234,215,168,.6)">
+          {caption}
+        </text>
+      </g>
+    );
+  };
+
   return (
-    <svg viewBox="0 0 230 202" style={{ width: '100%', maxWidth: 360, margin: '0 auto' }} role="img" aria-label="Muskelkarte nach Rang">
-      {fig(FRONT, 0, 'VORNE')}
-      {fig(BACK, 120, 'HINTEN')}
-    </svg>
+    <div>
+      <svg viewBox="-4 0 264 234" style={{ width: '100%', maxWidth: 380, margin: '0 auto', display: 'block', overflow: 'visible' }} role="group" aria-label="Muskelkarte nach Rang">
+        <defs>
+          <filter id={`glow${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3.2" />
+          </filter>
+          {TIERS.map((t) => (
+            <linearGradient key={t.id} id={`t${uid}${t.id}`} x1="0" y1="0" x2="0.35" y2="1">
+              <stop offset="0" stopColor={t.glow} />
+              <stop offset="0.55" stopColor={t.color} />
+              <stop offset="1" stopColor={t.color} stopOpacity="0.85" />
+            </linearGradient>
+          ))}
+        </defs>
+        {figure(FRONT, 0, 'Vorne')}
+        {figure(BACK, 136, 'Hinten')}
+      </svg>
+      <div className="row wrap mt" style={{ justifyContent: 'center', gap: 6 }}>
+        {present.map((t) => (
+          <span key={t.id} className="chip" style={{ gap: 6 }}>
+            <i style={{ width: 9, height: 9, borderRadius: 3, background: t.color, display: 'inline-block' }} />
+            {t.name}
+          </span>
+        ))}
+        {anyUntrained && (
+          <span className="chip" style={{ gap: 6 }}>
+            <i style={{ width: 9, height: 9, borderRadius: 3, background: UNTRAINED, border: '1px solid rgba(234,215,168,.3)', display: 'inline-block' }} />
+            Nicht bewertet
+          </span>
+        )}
+      </div>
+    </div>
   );
 }

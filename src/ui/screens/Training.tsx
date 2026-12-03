@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
-  activeWorkout, discardWorkout, finishWorkout, getState, lastSetsFor, newSet, setRest, startWorkout, updateWorkout, useAppState,
+  activeWorkout, discardWorkout, finishWorkout, getState, lastSetsFor, newSet, setRest, templateFromWorkout, updateWorkout, useAppState,
 } from '../../app/store';
 import { rankCtx, useOverview } from '../../app/hooks';
 import type { Exercise, SetType, Workout, WorkoutExercise, WorkoutSet } from '../../data/types';
@@ -14,6 +14,7 @@ import { AnimatedNumber, Empty, haptic, NumberField, Sheet, Switch, toast, useNo
 import { RankBadge } from '../components/RankBadge';
 import { Confetti } from '../components/Confetti';
 import { navigate } from '../../app/router';
+import { PlanSection } from './Plans';
 
 const TYPE_LABEL: Record<SetType, string> = { warmup: 'Aufwärmen', work: 'Arbeitssatz', drop: 'Drop-Set', failure: 'Bis Versagen' };
 
@@ -47,10 +48,6 @@ function TrainingHome() {
   const hour = new Date().getHours();
   const greet = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Bereit für heute?' : 'Guten Abend';
 
-  const start = (tplId?: string) => {
-    haptic('success');
-    startWorkout(tplId);
-  };
 
   return (
     <div className="screen">
@@ -72,22 +69,7 @@ function TrainingHome() {
         </div>
       )}
 
-      <div className="card glow" style={{ ['--glow' as string]: 'rgba(234,215,168,.26)' }}>
-        <div className="spread" style={{ alignItems: 'flex-start' }}>
-          <div>
-            <div className="muted small">Deine Vorlage</div>
-            <div className="serif" style={{ fontWeight: 500, fontSize: 40, lineHeight: 1.05, letterSpacing: '-0.02em', marginTop: 4 }}>Oberkörper</div>
-            <div className="muted small" style={{ marginTop: 6 }}>{s.templates[0]?.items.length ?? 0} Übungen aus deinem Gym</div>
-          </div>
-          {ov.overall ? <RankBadge info={ov.overall.tier} size={64} glow /> : <Icon name="dumbbell" size={34} className="faint" />}
-        </div>
-        <button className="btn primary block mt2" onClick={() => start(s.templates[0]?.id)} data-testid="start-template">
-          <Icon name="play" /> Training starten
-        </button>
-        <button className="btn ghost block mt" onClick={() => start()}>
-          Leeres Training
-        </button>
-      </div>
+      <PlanSection />
 
       <div className="grid3 mt">
         <div className="kpi">
@@ -583,6 +565,7 @@ function SummarySheet({ data, onClose }: { data: SummaryData; onClose: () => voi
             </div>
           ))}
         </div>
+        {!data.workout.templateId && <SaveAsPlan workoutId={data.workout.id} />}
         <button className="btn primary block mt2" onClick={onClose}>Fertig</button>
         <button className="btn ghost block mt" onClick={() => { onClose(); navigate('ranking'); }}>Zum Ranking</button>
       </Sheet>
@@ -601,5 +584,30 @@ function SummarySheet({ data, onClose }: { data: SummaryData; onClose: () => voi
         </div>
       )}
     </>
+  );
+}
+
+function SaveAsPlan({ workoutId }: { workoutId: string }) {
+  const [name, setName] = useState('');
+  const [saved, setSaved] = useState(false);
+  if (saved) return <div className="banner mt2" style={{ marginBottom: 0 }}><Icon name="check" /><div className="grow small">Als Trainingsplan gespeichert.</div></div>;
+  return (
+    <div className="card mt2">
+      <div style={{ fontWeight: 650 }}>Als Trainingsplan speichern</div>
+      <div className="muted small">Übungen, Reihenfolge und Satzanzahl werden übernommen.</div>
+      <div className="row mt">
+        <input className="input" placeholder="Name, z. B. Push" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
+        <button
+          className="btn"
+          onClick={() => {
+            if (!name.trim()) return toast('Gib dem Plan einen Namen');
+            templateFromWorkout(workoutId, name.trim());
+            setSaved(true);
+          }}
+        >
+          Speichern
+        </button>
+      </div>
+    </div>
   );
 }

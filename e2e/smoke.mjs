@@ -105,6 +105,32 @@ async function run(name, ctxOpts) {
   const smithRow = page.getByTestId('exercise-ranks').locator('.rank-row', { hasText: 'Multipresse' });
   check(await smithRow.count() === 1, 'Multipresse ist gerankt');
 
+  // Muskelkarte
+  await page.getByText('Muskelkarte').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await shot('08b-muskelkarte');
+
+  // Trainingsplan anlegen → starten → Übungen stimmen
+  await page.getByTestId('tab-training').click();
+  await page.getByTestId('new-plan').click();
+  await page.getByTestId('plan-name').fill('Push');
+  await page.getByTestId('plan-add').click();
+  for (const id of ['ex-chest-press', 'ex-fly', 'ex-pushdown']) await page.getByTestId(`pick-${id}`).click();
+  await page.getByTestId('pick-confirm').click();
+  await page.getByRole('button', { name: 'Arbeitssätze mehr' }).first().click();
+  await page.waitForTimeout(400);
+  await shot('11-plan-editor');
+  await page.getByTestId('plan-save').click();
+  await page.getByRole('button', { name: 'Push starten' }).click();
+  await page.getByTestId('finish').waitFor();
+  const cards = await page.locator('.ex-card').count();
+  const chestRows = await page.getByTestId('ex-ex-chest-press').locator('.set-row').count();
+  check(cards === 3, `Plan „Push“ startet mit 3 Übungen (gefunden: ${cards})`);
+  check(chestRows === 5, `Brustpresse: 1 Aufwärm- + 4 Arbeitssätze (gefunden: ${chestRows})`);
+  await page.getByTestId('finish').click();
+  await page.getByRole('button', { name: 'Training verwerfen' }).click();
+  check(await page.getByTestId('plan-hero').innerText().then((t) => t.includes('Push')), 'Zuletzt genutzter Plan steht oben');
+
   // Verlauf + Profil
   await page.getByTestId('tab-verlauf').click();
   await page.getByText('Trainingstage').waitFor();
@@ -118,7 +144,7 @@ async function run(name, ctxOpts) {
   const file = await dl;
   const p = await file.path();
   const backup = JSON.parse(readFileSync(p, 'utf8'));
-  check(backup.app === 'LiftRank' && backup.data.workouts.length === 1, 'Backup enthält das Training');
+  check(backup.app === 'LiftRank' && backup.data.workouts.length === 1 && backup.data.templates.some((t) => t.name === 'Push'), 'Backup enthält Training und Plan');
   await page.locator('input[type=file]').setInputFiles(p);
   await page.getByRole('button', { name: 'Ersetzen & importieren' }).click();
   await page.getByText('Backup wiederhergestellt').waitFor();

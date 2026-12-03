@@ -54,3 +54,10 @@ Format: Datum · Entscheidung · Begründung · Alternativen
 - **Anlass:** „Zu schwarz, zu langweilig – cinematic, luxuriös, sportlich.“ Das alte Design war das generische Muster „fast schwarz + ein Neon-Akzent“.
 - **Entscheidung:** Mitternachtsblau/Pflaume, Champagner-Gold, Serifen-Display, Licht + Korn im Hintergrund, Metall-Abzeichen mit rotierendem Licht-Halo, zwei inszenierte Momente (Intro, Rang-Aufstieg). Alles andere bleibt ruhig.
 - **Performance:** Hintergrund nur über Gradients + Transform-Animationen (kein Blur-Filter), Backdrop-Blur nur auf Tab-Kapsel, Kopfzeile und Sheets. `prefers-reduced-motion` schaltet alles ab.
+
+## 2026-12-03 · Trainingspläne als bestehende `templates`-Tabelle
+- Kein neues Schema: `Template` bekommt `lastUsedAt`, `Workout` bekommt `templateId`. Pläne sind dadurch automatisch im Backup.
+- Standard-Aufwärmsätze beim Hinzufügen: 1 für Mehrgelenk-Übungen (Multipresse, Langhantel, Brustpresse, Rudern, Latzug, Klimmzüge, Dips, Beinpresse, Schulterdrücken), sonst 0.
+
+## 2026-12-03 · Muskelkarte aus Segmenten
+- Die alte Karte legte Muskelflächen auf eine separate Silhouette, die nicht deckungsgleich war. Neu besteht der Körper nur aus Segmenten (Muskeln + neutrale Teile wie Kopf, Hände, Knie, Füße), die sich Kanten teilen. Jede Seite wird einmal definiert und gespiegelt.
