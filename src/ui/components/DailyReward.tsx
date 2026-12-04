@@ -1,3 +1,4 @@
+import { Flame, flameStage } from './Flame';
 import { useEffect, useRef, useState } from 'react';
 import { claimDaily, useAppState } from '../../app/store';
 import { claimStatus, MAX_FREEZES, nextMilestone, previewClaim, weekStrip } from '../../rewards/schedule';
@@ -78,7 +79,9 @@ export function DailyReward() {
           <div className="muted small" style={{ marginTop: 6 }}>
             {p.broken ? 'Deine Streak ist gerissen – neuer Anlauf.' : p.freezesUsed ? `Streak-Schutz hat ${p.freezesUsed} Tag${p.freezesUsed > 1 ? 'e' : ''} gerettet.` : 'Deine Login-Streak'}
           </div>
+          <div className="reward-flame" aria-hidden="true"><Flame value={p.day} size={86} /></div>
           <div className="serif gold-text" style={{ fontSize: 46, lineHeight: 1, fontWeight: 500 }}>Tag {p.day}</div>
+          <div className="tiny muted" style={{ marginTop: -8 }}>Flamme: {flameStage(p.day).name}{flameStage(p.day).next != null ? ` · nächste Stufe an Tag ${flameStage(p.day).next}` : ''}</div>
           <div className="row" style={{ justifyContent: 'center', gap: 12, margin: '6px 0' }}>
             <span className="halo" style={{ ['--h' as string]: 'rgba(240,196,90,.9)' }}>
               <CoinIcon size={64} />

@@ -42,6 +42,8 @@ export interface Wallet extends StreakState {
   lastTrainingCoinDate?: string | null;
   /** höchste bereits belohnte Rangstufe (Index) je Übung – verhindert Farmen durch Löschen und Wiederholen */
   rewardedTier?: Record<string, number>;
+  /** zuletzt gefeierte Flammenstufe je Serie (für die Evolutions-Animation) */
+  flameSeen?: Partial<Record<'login' | 'weeks' | 'steps', number>>;
 }
 
 export function defaultWallet(): Wallet {
@@ -50,6 +52,24 @@ export function defaultWallet(): Wallet {
 
 export const SEED_VERSION = 2;
 export const BACKUP_SCHEMA = 1;
+
+export type StepSource = 'health' | 'live' | 'manual';
+export interface StepDay {
+  steps: number;
+  source: StepSource;
+  updatedAt: number;
+}
+export interface StepsState {
+  id: 'steps';
+  goal: number;
+  days: Record<string, StepDay>;
+  /** Apple Health / Health Connect verbunden (nur App-Store-Version) */
+  healthLinked: boolean;
+  lastSync: number | null;
+  /** Tage, an denen das Ziel schon gefeiert (und belohnt) wurde */
+  celebrated: string[];
+}
+export const defaultSteps = (): StepsState => ({ id: 'steps', goal: 10000, days: {}, healthLinked: false, lastSync: null, celebrated: [] });
 
 export interface RestTimer {
   endsAt: number;
@@ -69,6 +89,7 @@ export interface AppState {
   wallet: Wallet;
   nutri: NutriState;
   measurements: Measurement[];
+  steps: StepsState;
   version: number;
 }
 
@@ -84,6 +105,7 @@ let state: AppState = {
   wallet: defaultWallet(),
   nutri: defaultNutri(),
   measurements: [],
+  steps: defaultSteps(),
   version: 0,
 };
 
@@ -132,6 +154,7 @@ export async function initStore() {
     const seedMeta = meta.find((m) => m.id === 'seed') as { id: string; version: number } | undefined;
     const restMeta = meta.find((m) => m.id === 'rest') as { id: string; timer: RestTimer | null } | undefined;
     const walletMeta = meta.find((m) => m.id === 'wallet') as Wallet | undefined;
+    const stepsMeta = meta.find((m) => m.id === 'steps') as StepsState | undefined;
     const nutriMeta = meta.find((m) => m.id === 'nutri') as (Omit<NutriState, 'log' | 'custom'> & { id: string }) | undefined;
     const eqMap: Record<string, Equipment> = Object.fromEntries(equipment.map((e) => [e.id, e]));
     let exList = exercises;
@@ -177,6 +200,7 @@ export async function initStore() {
         custom: customFoods,
       },
       measurements: measurements.sort((a, b) => a.date.localeCompare(b.date)),
+      steps: { ...defaultSteps(), ...(stepsMeta ?? {}) },
     });
   } catch (e) {
     emit({ ready: true, error: 'Datenbank konnte nicht geöffnet werden: ' + (e instanceof Error ? e.message : String(e)) });
@@ -558,6 +582,56 @@ export function awardTrainingCoins(today: string, ups: { exerciseId: string; tie
   return amount;
 }
 
+// ---------------------------------------------------------------- Schritte
+function saveSteps(st: StepsState) {
+  emit({ steps: st });
+  db.put('meta', st).catch(persistErr);
+}
+
+export function setStepGoal(goal: number) {
+  saveSteps({ ...state.steps, goal: Math.round(Math.min(50000, Math.max(1000, goal)) / 500) * 500 });
+}
+
+/**
+ * Schritte eines Tages setzen bzw. ergänzen.
+ *  - health: Wert aus Apple Health/Health Connect ist die Wahrheit (überschreibt, außer manuelle Angabe ist höher)
+ *  - manual: überschreibt
+ *  - live:   addiert die neu gezählten Schritte
+ */
+export function recordSteps(date: string, value: number, source: StepSource) {
+  const cur = state.steps.days[date];
+  const v = Math.max(0, Math.round(value));
+  let next: StepDay;
+  if (source === 'live') next = { steps: (cur?.steps ?? 0) + v, source: cur?.source === 'health' ? 'health' : 'live', updatedAt: Date.now() };
+  else if (source === 'health') next = cur?.source === 'manual' && cur.steps > v ? cur : { steps: v, source, updatedAt: Date.now() };
+  else next = { steps: v, source, updatedAt: Date.now() };
+  if (cur && cur.steps === next.steps && cur.source === next.source) return;
+  saveSteps({ ...state.steps, days: { ...state.steps.days, [date]: next } });
+}
+
+export function setHealthLinked(linked: boolean, lastSync: number | null = state.steps.lastSync) {
+  saveSteps({ ...state.steps, healthLinked: linked, lastSync });
+}
+
+/**
+ * Schrittziel eines Tages feiern: true beim ersten Mal. +3 Coins, wenn die Schritte gemessen (nicht eingetippt) sind.
+ */
+export function celebrateSteps(date: string): { first: boolean; coins: number } {
+  if (state.steps.celebrated.includes(date)) return { first: false, coins: 0 };
+  const day = state.steps.days[date];
+  saveSteps({ ...state.steps, celebrated: [...state.steps.celebrated.slice(-120), date] });
+  if (!day || day.source === 'manual') return { first: true, coins: 0 };
+  const w = state.wallet;
+  saveWallet({ ...w, coins: w.coins + 3, history: [{ at: Date.now(), amount: 3, reason: 'Schrittziel' }, ...w.history].slice(0, 60) });
+  return { first: true, coins: 3 };
+}
+
+export function markFlameSeen(kind: 'login' | 'weeks' | 'steps', stage: number) {
+  const w = state.wallet;
+  if ((w.flameSeen?.[kind] ?? -1) === stage) return;
+  saveWallet({ ...w, flameSeen: { ...(w.flameSeen ?? {}), [kind]: stage } });
+}
+
 // ---------------------------------------------------------------- Pausentimer
 export function setRest(timer: RestTimer | null) {
   emit({ rest: timer });
@@ -593,7 +667,7 @@ export interface Backup {
   app: 'LiftRank';
   schema: number;
   exportedAt: string;
-  data: { profile: Profile; equipment: Equipment[]; exercises: Exercise[]; templates: Template[]; workouts: Workout[]; bodyweights: BodyweightEntry[]; wallet?: Wallet; nutri?: NutriState; measurements?: Measurement[] };
+  data: { profile: Profile; equipment: Equipment[]; exercises: Exercise[]; templates: Template[]; workouts: Workout[]; bodyweights: BodyweightEntry[]; wallet?: Wallet; nutri?: NutriState; measurements?: Measurement[]; steps?: StepsState };
 }
 
 export function buildBackup(): Backup {
@@ -611,6 +685,7 @@ export function buildBackup(): Backup {
       wallet: state.wallet,
       nutri: state.nutri,
       measurements: state.measurements,
+      steps: state.steps,
     },
   };
 }
@@ -651,6 +726,7 @@ export async function restoreBackup(b: Backup) {
     await db.putMany('foods', n.custom ?? []);
   }
   if (b.data.measurements) await db.putMany('measurements', b.data.measurements);
+  if (b.data.steps) await db.put('meta', { ...defaultSteps(), ...b.data.steps, id: 'steps' });
   // Seed-Version 1 setzen, damit spätere Migrationen (z. B. 2000-Elo-Ziele) auch auf alte Backups angewendet werden
   await db.put('meta', { id: 'seed', version: 1 });
   await initStore();

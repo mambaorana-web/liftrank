@@ -22,6 +22,8 @@ import { fmtInt, todayStr } from '../format';
 import { perSideFor, platesFor, recovery, suggestNext, usesPlates, VOLUME_TARGET, weeklySets, type Suggestion } from '../../training/coach';
 import { MUSCLE_GROUPS } from '../../data/types';
 import { useTargets } from './Nutrition';
+import { StepsCard } from './Steps';
+import { Flame } from '../components/Flame';
 import { useFoodDb } from '../../nutrition/useFoods';
 import { sumEntries } from '../../nutrition/foodmath';
 
@@ -78,7 +80,6 @@ function TrainingHome() {
 
       <ActiveWidgets />
 
-      <FuelToday />
 
       {backupDue && (
         <div className="banner warn">
@@ -92,6 +93,10 @@ function TrainingHome() {
       )}
 
       <PlanSection />
+
+      <FuelToday />
+
+      <StepsCard />
 
       <MuscleWeek />
 
@@ -108,7 +113,7 @@ function TrainingHome() {
         <div className="kpi">
           <div className="v row" style={{ gap: 4 }}>
             {streak}
-            <Icon name="flame" size={18} className={streak ? '' : 'faint'} />
+            <Flame value={streak} unit="weeks" size={20} />
           </div>
           <div className="l">Wochen-Streak</div>
         </div>

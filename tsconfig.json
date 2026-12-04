@@ -15,6 +15,6 @@
     "noUnusedLocals": true,
     "noFallthroughCasesInSwitch": true
   },
-  "exclude": ["src/nutrition/useFoods.ts"],
-  "include": ["src/nutrition/**/*.ts", "src/training/**/*.ts", "src/native/**/*.ts", "src/rewards/**/*.ts", "src/ranking/**/*.ts", "src/data/**/*.ts", "src/db/**/*.ts", "tests/**/*.ts", "scripts/build-standards.ts"]
+  "exclude": ["src/nutrition/useFoods.ts", "src/steps/sync.ts"],
+  "include": ["src/nutrition/**/*.ts", "src/training/**/*.ts", "src/native/**/*.ts", "src/steps/**/*.ts", "src/rewards/**/*.ts", "src/ranking/**/*.ts", "src/data/**/*.ts", "src/db/**/*.ts", "tests/**/*.ts", "scripts/build-standards.ts"]
 }

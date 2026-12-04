@@ -90,3 +90,14 @@ Format: Datum · Entscheidung · Begründung · Alternativen
 - Ein Code für PWA, iOS und Android. Native Funktionen laufen über `window.Capacitor.Plugins`, nicht über gebündelte npm-Module, damit der Web-Build unverändert bleibt und ohne Capacitor funktioniert (`src/native/bridge.ts`).
 - Richtlinie 4.2 (Mindestfunktionalität): Offline-Betrieb, Taptic Engine, Pausen-Benachrichtigung und Kamera-Scanner sind eingebaut. Ein Homescreen-Widget (WidgetKit) und Apple Health sind als nächste native Ausbaustufe geplant (`docs/APPSTORE.md`).
 - Apple-Developer-Konto: Es braucht Volljährigkeit. Mit 17 legt ein Elternteil das Konto an, eine Übertragung ist später möglich.
+
+## 2026-12-04 · Schritte: Health in der App, Live-Zähler im Browser
+- Kein Browser kann den Schrittzähler des Handys lesen (keine Web-API für Health/Pedometer-Verlauf). Deshalb gibt es zwei Wege: in der App Apple Health / Health Connect über `@capgo/capacitor-health`, ein Plugin für beide Plattformen mit einheitlicher API und Tagessummen per `queryAggregated`. Im Browser zählt ein Live-Zähler per DeviceMotion, solange die App offen ist, oder der Wert wird eingetragen.
+- Quelle „health“ ist die Wahrheit, außer eine eingetragene Zahl ist höher (z. B. Handy zu Hause gelassen). Live-Schritte werden addiert.
+- Coins nur für gemessene Schritte (Health/Live), damit Eintippen nichts bringt.
+- Schritte fließen bewusst **nicht** ins Kalorienziel ein. Der adaptive Verbrauch erfasst die Aktivität schon über Gewichtstrend und Zufuhr; zusätzliches Verrechnen würde doppelt zählen.
+
+## 2026-12-04 · Serien-Flamme
+- 7 Stufen mit Schwellen 1/3/7/14/30/100 Tage bzw. 1/2/4/8/16/52 Wochen. Die Abstände wachsen, damit jede Stufe etwas bedeutet.
+- Evolutions-Kino erst ab Stufe 2 („Glut“). Der erste Tag soll nicht sofort ein Vollbild auslösen. Beim ersten Start und nach einem Rückfall wird die Stufe still gemerkt, damit beim Update auf 2.2 kein Schwall alter Animationen kommt.
+- Reines SVG mit CSS-Animationen (kein Canvas, keine Bibliothek). Die Größe wird über eine äußere Gruppe gesetzt, weil eine CSS-`transform`-Animation das SVG-`transform`-Attribut überschreibt.

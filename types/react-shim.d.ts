@@ -62,3 +62,5 @@ declare namespace JSX {
     key?: any;
   }
 }
+
+declare module 'liftrank:capacitor';

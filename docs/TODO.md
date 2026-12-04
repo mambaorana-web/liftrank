@@ -41,5 +41,7 @@
 - [ ] `npm install` + `npm run native:add:ios` auf einem Mac ausführen, auf dem iPhone testen.
 - [ ] Apple-Developer-Konto (Elternteil), Bundle-ID festlegen, Datenschutzerklärung veröffentlichen.
 - [ ] Homescreen-Widget (WidgetKit, Swift) – stärkt die Prüfung nach Richtlinie 4.2.
+- [x] Apple Health: Schritte lesen (2.2).
 - [ ] Apple Health: Körpergewicht und Trainings schreiben.
 - [ ] Live Activity für den Pausentimer.
+- [ ] Schritte im Hintergrund auch im Browser: nicht möglich (keine Web-API) – erst mit der App.

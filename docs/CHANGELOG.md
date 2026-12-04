@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.2.0 – 2026-12-04 · Schritte-Tracker, evolvierende Serien-Flamme, Kino-Momente
+- **Schritte:**
+  - Tagesziel wählbar (6k–15k oder eigenes), Ring auf der Startseite, Wochenbalken, Strecke und kcal geschätzt, Schritte-Serie.
+  - **App-Store-Version:** Die Schritte kommen automatisch aus **Apple Health / Health Connect** (`@capgo/capacitor-health`), beim Start, beim Zurückkehren in die App und alle 5 Minuten. Die Apple Watch ist eingeschlossen.
+  - **Browser:** Ein ehrlicher Hinweis, dass der Schrittzähler des Handys dort nicht lesbar ist. Dafür gibt es **Live zählen** über den Bewegungssensor (eigener Algorithmus mit adaptiver Schwelle, Takt-Prüfung und Schüttel-Filter; der Bildschirm bleibt dabei an) und das Eintragen von Hand.
+  - +3 Coins pro Tag mit erreichtem Ziel, nur für gemessene Schritte.
+- **Serien-Flamme mit 7 Stufen:** Erloschen → Funke (1) → Glut (3) → Blauglut (7) → Plasma (14) → Sonnenfeuer (30) → Phönix (100 Tage). Für Wochen-Serien gelten 1/2/4/8/16/52.
+  - Jede Stufe verändert Form, Farbe und Bewegung: Seitenzungen, steigende Funken, blau-weißer Kern, kreisende Glutteilchen, rotierende Strahlenkorona, Phönix-Flügel mit Prisma-Farbspiel.
+  - Die Flamme steht im Tagesbelohnungs-Fenster, an der Wochen-Serie, an der Schritte-Serie und an der Login-Serie im Profil.
+- **Kino-Momente:**
+  - **Flammen-Evolution** ab „Glut“: Kinobalken, die alte Flamme zittert und implodiert, Lichtblitz, Schockwellen, Strahlenkranz, die neue Flamme schießt hervor, Funkenregen, Stufenname in Goldschrift.
+  - **Schrittziel geknackt:** Der Ring füllt sich, ein Komet umkreist ihn, die Zahl zählt hoch, Blitz und Funken.
+  - Jeder Moment läuft nur einmal pro Stufe bzw. Tag. Bei „Bewegung reduzieren“ erscheint er ohne Animation.
+- **Native Brücke korrigiert:** `@capacitor/core` wird jetzt automatisch eingebunden, sobald es installiert ist. Ohne den Kern wären native Plugins in der App nicht erreichbar gewesen. Zusätzlich gibt es Ersatzwege über `Capacitor.Plugins` und die rohe Brücke.
+- Setup-Skript: Apple-Health-Begründungen, `App.entitlements` mit HealthKit, Android-Berechtigung `READ_STEPS`.
+- 79 Unit-Tests (neu: Schrittzähler, Serie, Flammenstufen, Health-Brücke). Neuer E2E-Test `e2e/steps.mjs`: Live-Zähler mit simuliertem Sensor, Evolution, Schrittziel-Moment, nur einmal pro Tag.
+
 ## 2.1.0 – 2026-12-04 · Barcode-Scanner überall + App-Store-Vorbereitung
 - **Eigener Barcode-Leser** (`src/nutrition/barcode.ts`) für EAN-13, EAN-8, UPC-A und UPC-E. Er braucht keine Browser-Schnittstelle und läuft deshalb **auch in Safari und Chrome auf dem iPhone** sowie in der späteren App-Store-Version.
   - Technik: adaptive Schwelle aus lokalem Min/Max, Kanten mit Subpixel-Genauigkeit, je 28 Zeilen und Spalten, beide Leserichtungen, Prüfziffer, Bestätigung über zwei Kamerabilder.

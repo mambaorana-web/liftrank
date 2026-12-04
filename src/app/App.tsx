@@ -10,6 +10,9 @@ import { RankingScreen } from '../ui/screens/Ranking';
 import { ExercisesScreen } from '../ui/screens/Exercises';
 import { ProfileScreen } from '../ui/screens/Profile';
 import { NutritionScreen } from '../ui/screens/Nutrition';
+import { CinematicsHost } from '../ui/components/Cinematics';
+import { startHealthAutoSync } from '../steps/sync';
+import { isNative } from '../native/bridge';
 import { Onboarding } from '../ui/screens/Onboarding';
 import { CineBackground, Intro } from '../ui/components/Cinema';
 import { DailyReward } from '../ui/components/DailyReward';
@@ -23,6 +26,10 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
   useEffect(() => {
     if (s.ready) applyAppearance(s.wallet.theme, s.wallet.logo);
   }, [s.ready, s.wallet.theme, s.wallet.logo]);
+  // App-Store-Version: Schritte aus Apple Health / Health Connect automatisch übernehmen
+  useEffect(() => {
+    if (s.ready && isNative()) startHealthAutoSync();
+  }, [s.ready]);
   useEffect(() => {
     const on = () => setUpdate(updateReady());
     window.addEventListener('liftrank:update', on);
@@ -66,6 +73,7 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
       <RestBar />
       <DailyReward />
       <Shop />
+      <CinematicsHost />
       <ToastHost />
     </div>
   );

@@ -10,6 +10,7 @@ import { ComparisonToggle, RankingInfo } from './Ranking';
 import { EquipmentSettings } from './ExerciseDetail';
 import { InstallGuide } from './Onboarding';
 import { CoinPill, openShop } from '../components/Coins';
+import { Flame, flameStage } from '../components/Flame';
 import { navigate } from '../../app/router';
 
 export async function saveFile(name: string, text: string, mime: string): Promise<boolean> {
@@ -75,7 +76,7 @@ export function ProfileScreen() {
       <div className="section-title">Coins & Streak</div>
       <div className="card">
         <div className="grid3">
-          <div className="kpi"><div className="v">{s.wallet.streak}</div><div className="l">Login-Streak</div></div>
+          <div className="kpi"><div className="v row" style={{ gap: 6 }}>{s.wallet.streak}<Flame value={s.wallet.streak} size={22} /></div><div className="l">Login-Streak · {flameStage(s.wallet.streak).name}</div></div>
           <div className="kpi"><div className="v">{s.wallet.bestStreak}</div><div className="l">Beste Streak</div></div>
           <div className="kpi"><div className="v">{s.wallet.freezes}</div><div className="l">Streak-Schutz</div></div>
         </div>

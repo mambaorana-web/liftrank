@@ -13,8 +13,29 @@ const dist = join(root, 'dist');
 const watch = process.argv.includes('--watch');
 const serve = process.argv.includes('--serve');
 
+/**
+ * Virtuelles Modul `liftrank:capacitor`: bindet @capacitor/core ein, sobald es installiert ist (npm install auf dem Mac).
+ * Capacitor meldet native Plugins erst über `registerPlugin` an – ohne core blieben sie in der App unsichtbar.
+ * Ohne Installation (reine PWA) ist das Modul leer, der Web-Build bleibt unverändert.
+ */
+const hasCapacitor = existsSync(join(root, 'node_modules/@capacitor/core/package.json'));
+const capacitorPlugin = {
+  name: 'liftrank-capacitor',
+  setup(b) {
+    b.onResolve({ filter: /^liftrank:capacitor$/ }, () => ({ path: 'capacitor', namespace: 'liftrank' }));
+    b.onLoad({ filter: /.*/, namespace: 'liftrank' }, () => ({
+      contents: hasCapacitor
+        ? "import { Capacitor, registerPlugin } from '@capacitor/core'; globalThis.__lrCapacitor = { Capacitor, registerPlugin };"
+        : 'export {};',
+      resolveDir: root,
+      loader: 'js',
+    }));
+  },
+};
+
 /** @type {import('esbuild').BuildOptions} */
 const options = {
+  plugins: [capacitorPlugin],
   entryPoints: [join(root, 'src/main.tsx')],
   bundle: true,
   minify: !watch,
@@ -59,7 +80,7 @@ function finish(result) {
     .replace('__FILES__', JSON.stringify(['./', ...files.map((f) => './' + f)]));
   writeFileSync(join(dist, 'sw.js'), sw);
   const kb = (p) => (statSync(join(dist, p)).size / 1024).toFixed(0);
-  console.log(`✓ Build ${version} – ${js} (${kb(js)} KB)${css ? `, ${css} (${kb(css)} KB)` : ''}, ${files.length} Dateien im Precache`);
+  console.log(`✓ Build ${version}${hasCapacitor ? ' (mit Capacitor)' : ''} – ${js} (${kb(js)} KB)${css ? `, ${css} (${kb(css)} KB)` : ''}, ${files.length} Dateien im Precache`);
 }
 
 rmSync(dist, { recursive: true, force: true });
@@ -68,7 +89,7 @@ mkdirSync(dist, { recursive: true });
 if (watch) {
   const ctx = await context({
     ...options,
-    plugins: [{ name: 'finish', setup: (b) => b.onEnd((r) => r.errors.length || finish(r)) }],
+    plugins: [capacitorPlugin, { name: 'finish', setup: (b) => b.onEnd((r) => r.errors.length || finish(r)) }],
   });
   await ctx.watch();
   console.log('… beobachte Änderungen');

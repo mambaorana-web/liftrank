@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isNative, nativeHaptic, platform, scheduleRestEnd } from '../src/native/bridge.ts';
+import { _resetBridge, isNative, nativeHaptic, platform, scheduleRestEnd } from '../src/native/bridge.ts';
 
 const g = globalThis as unknown as { Capacitor?: unknown };
 
@@ -13,6 +13,7 @@ test('Im Browser: keine native Brücke, Web-Fallback', async () => {
 });
 
 test('In der App: Taptic Engine und Pausen-Benachrichtigung', async () => {
+  _resetBridge();
   const calls: string[] = [];
   let scheduled: { at: Date } | null = null;
   g.Capacitor = {
@@ -44,4 +45,57 @@ test('In der App: Taptic Engine und Pausen-Benachrichtigung', async () => {
   await scheduleRestEnd(null);
   assert.deepEqual(calls, ['cancel']);
   delete g.Capacitor;
+});
+
+test('In der App ohne gebündeltes @capacitor/core: Plugins über die rohe Brücke (nativePromise)', async () => {
+  _resetBridge();
+  const calls: string[] = [];
+  g.Capacitor = { getPlatform: () => 'ios', nativePromise: async (p: string, m: string, o: unknown) => (calls.push(`${p}.${m}:${JSON.stringify(o)}`), undefined) };
+  assert.equal(isNative(), true);
+  assert.equal(nativeHaptic('tap'), true);
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepEqual(calls, ['Haptics.impact:{"style":"LIGHT"}']);
+  delete g.Capacitor;
+  _resetBridge();
+});
+
+test('Mit @capacitor/core: registerPlugin wird benutzt', () => {
+  _resetBridge();
+  const names: string[] = [];
+  (globalThis as unknown as { __lrCapacitor?: unknown }).__lrCapacitor = { registerPlugin: (n: string) => (names.push(n), { impact: async () => undefined, notification: async () => undefined }) };
+  g.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android' };
+  assert.equal(nativeHaptic('success'), true);
+  assert.deepEqual(names, ['Haptics']);
+  delete g.Capacitor;
+  delete (globalThis as unknown as { __lrCapacitor?: unknown }).__lrCapacitor;
+  _resetBridge();
+});
+
+test('Apple Health: Verfügbarkeit, Zugriff und Tagessummen nach lokalem Datum', async () => {
+  const { healthAvailable, requestStepAccess, readDailySteps } = await import('../src/native/bridge.ts');
+  _resetBridge();
+  let query: { startDate: string; endDate: string } | null = null;
+  g.Capacitor = {
+    isNativePlatform: () => true,
+    getPlatform: () => 'ios',
+    Plugins: {
+      Health: {
+        isAvailable: async () => ({ available: true, platform: 'ios' }),
+        requestAuthorization: async () => ({ readAuthorized: ['steps'], readDenied: [] }),
+        queryAggregated: async (o: { startDate: string; endDate: string }) => {
+          query = o;
+          const day = (d: number) => { const s = new Date(2026, 11, d, 0, 0, 0); const e = new Date(2026, 11, d + 1, 0, 0, 0); return { startDate: s.toISOString(), endDate: e.toISOString() }; };
+          return { samples: [{ ...day(3), value: 11234.4 }, { ...day(4), value: 5012 }] };
+        },
+      },
+    },
+  };
+  assert.equal(await healthAvailable(), true);
+  assert.equal(await requestStepAccess(), true);
+  const r = await readDailySteps(14, new Date(2026, 11, 4, 15, 0, 0));
+  assert.deepEqual(r, { '2026-12-03': 11234, '2026-12-04': 5012 });
+  assert.equal(new Date(query!.startDate).getDate(), 21); // 14 Tage inkl. heute → ab 21.11.
+  delete g.Capacitor;
+  _resetBridge();
+  assert.equal(await healthAvailable(), false);
 });

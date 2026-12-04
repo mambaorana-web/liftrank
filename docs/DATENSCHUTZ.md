@@ -14,6 +14,8 @@ und kein Tracking. Wir können deine Trainings-, Gewichts- oder Ernährungsdaten
   Du kannst alles im Profil als Datei exportieren und jederzeit löschen (App löschen bzw. Browserdaten löschen).
 - **Kamera:** nur zum Scannen von Barcodes. Bilder werden nicht gespeichert und nicht übertragen; die Erkennung läuft auf dem Gerät.
 - **Fotos:** nur das Foto, das du selbst auswählst, um einen Barcode daraus zu lesen. Es verlässt dein Gerät nicht.
+- **Schritte (App-Version):** Wenn du es erlaubst, liest LiftRank deine Schrittzahlen aus Apple Health bzw. Health Connect, um Ziel und Serie anzuzeigen. Die Werte werden nur auf deinem Gerät gespeichert, nie übertragen und nie für Werbung genutzt. Du kannst den Zugriff jederzeit in den Health-Einstellungen entziehen.
+- **Bewegungssensor (Browser-Version):** Beim „Live zählen“ wertet LiftRank den Beschleunigungssensor auf dem Gerät aus. Es werden keine Sensordaten gespeichert, nur die gezählten Schritte.
 - **Benachrichtigungen (App-Version):** lokale Erinnerung, wenn deine Satzpause vorbei ist. Es wird nichts an einen Server gesendet.
 
 ## Verbindung zu Open Food Facts

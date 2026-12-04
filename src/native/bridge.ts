@@ -14,25 +14,65 @@ interface CapacitorGlobal {
   isNativePlatform?: () => boolean;
   getPlatform?: () => 'ios' | 'android' | 'web';
   Plugins?: Record<string, unknown>;
+  registerPlugin?: (name: string) => unknown;
+  /** Rohe Brücke, die die native App immer einspritzt */
+  nativePromise?: (plugin: string, method: string, options?: unknown) => Promise<unknown>;
 }
 
 const cap = (): CapacitorGlobal | undefined => (globalThis as unknown as { Capacitor?: CapacitorGlobal }).Capacitor;
+/** Von scripts/build.mjs eingebunden, sobald @capacitor/core installiert ist */
+const core = (): { registerPlugin?: (name: string) => unknown } | undefined => (globalThis as unknown as { __lrCapacitor?: { registerPlugin?: (name: string) => unknown } }).__lrCapacitor;
 
 export function isNative(): boolean {
   try {
-    return !!cap()?.isNativePlatform?.();
+    const c = cap();
+    if (!c) return false;
+    if (typeof c.isNativePlatform === 'function') return !!c.isNativePlatform();
+    const p = c.getPlatform?.();
+    return p === 'ios' || p === 'android' || typeof c.nativePromise === 'function';
   } catch {
     return false;
   }
 }
 
 export function platform(): 'ios' | 'android' | 'web' {
-  return (isNative() && cap()?.getPlatform?.()) || 'web';
+  if (!isNative()) return 'web';
+  const p = cap()?.getPlatform?.();
+  return p === 'ios' || p === 'android' ? p : /iPhone|iPad|iPod/.test(globalThis.navigator?.userAgent ?? '') ? 'ios' : 'android';
 }
 
+const cache = new Map<string, unknown>();
+/**
+ * Natives Plugin holen – in dieser Reihenfolge:
+ *  1. registerPlugin aus @capacitor/core (offizieller Weg ab Capacitor 3)
+ *  2. Capacitor.Plugins (falls schon registriert)
+ *  3. Proxy direkt auf die rohe Brücke `Capacitor.nativePromise`
+ */
 function plugin<T>(name: string): T | null {
   if (!isNative()) return null;
-  return (cap()?.Plugins?.[name] as T | undefined) ?? null;
+  if (cache.has(name)) return cache.get(name) as T;
+  const c = cap();
+  let p: unknown = null;
+  const reg = core()?.registerPlugin ?? c?.registerPlugin;
+  if (reg) {
+    try {
+      p = reg(name);
+    } catch {
+      p = null;
+    }
+  }
+  if (!p && c?.Plugins?.[name]) p = c.Plugins[name];
+  if (!p && typeof c?.nativePromise === 'function') {
+    const np = c.nativePromise;
+    p = new Proxy({}, { get: (_t, method) => (typeof method === 'string' && method !== 'then' ? (o?: unknown) => np(name, method, o ?? {}) : undefined) });
+  }
+  cache.set(name, p);
+  return p as T | null;
+}
+
+/** Nur für Tests: Plugin-Cache leeren */
+export function _resetBridge() {
+  cache.clear();
 }
 
 // ---------------------------------------------------------------- Haptik
@@ -74,5 +114,61 @@ export async function scheduleRestEnd(endsAt: number | null): Promise<void> {
     await ln.schedule({ notifications: [{ id: REST_ID, title: 'Pause vorbei', body: 'Weiter geht’s mit dem nächsten Satz 💪', schedule: { at: new Date(endsAt), allowWhileIdle: true } }] });
   } catch {
     /* Benachrichtigungen sind ein Extra – nie das Training stören */
+  }
+}
+
+// ---------------------------------------------------------------- Schritte (Apple Health / Health Connect)
+// Plugin: @capgo/capacitor-health (iOS HealthKit + Android Health Connect, gleiche API)
+interface HealthPlugin {
+  isAvailable(): Promise<{ available: boolean; platform: string; reason?: string }>;
+  requestAuthorization(o: { read: string[]; write: string[] }): Promise<{ readAuthorized: string[]; readDenied: string[] }>;
+  queryAggregated(o: { dataType: string; startDate: string; endDate: string; bucket: 'day'; aggregation: 'sum' }): Promise<{ samples: { startDate: string; endDate: string; value: number }[] }>;
+}
+
+const health = () => plugin<HealthPlugin>('Health');
+
+/** Gibt es in dieser (nativen) App einen Zugang zu Apple Health bzw. Health Connect? */
+export async function healthAvailable(): Promise<boolean> {
+  const h = health();
+  if (!h) return false;
+  try {
+    return !!(await h.isAvailable())?.available;
+  } catch {
+    return false;
+  }
+}
+
+/** Fragt einmalig nach Lesezugriff auf Schritte. iOS verrät aus Datenschutzgründen nicht, ob abgelehnt wurde. */
+export async function requestStepAccess(): Promise<boolean> {
+  const h = health();
+  if (!h) return false;
+  try {
+    const r = await h.requestAuthorization({ read: ['steps'], write: [] });
+    return !r?.readDenied?.includes('steps');
+  } catch {
+    return false;
+  }
+}
+
+/** Tagessummen der letzten `days` Tage (inkl. heute), Schlüssel = lokales Datum JJJJ-MM-TT. */
+export async function readDailySteps(days = 14, now = new Date()): Promise<Record<string, number> | null> {
+  const h = health();
+  if (!h) return null;
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - (days - 1));
+  try {
+    const { samples } = await h.queryAggregated({ dataType: 'steps', startDate: start.toISOString(), endDate: now.toISOString(), bucket: 'day', aggregation: 'sum' });
+    const out: Record<string, number> = {};
+    for (const s of samples ?? []) {
+      const d = new Date(s.startDate);
+      // Mitte des Buckets nehmen, damit Zeitzonen-Grenzen nicht auf den Vortag fallen
+      const mid = new Date((d.getTime() + new Date(s.endDate).getTime()) / 2);
+      const key = `${mid.getFullYear()}-${String(mid.getMonth() + 1).padStart(2, '0')}-${String(mid.getDate()).padStart(2, '0')}`;
+      out[key] = (out[key] ?? 0) + Math.round(s.value || 0);
+    }
+    return out;
+  } catch {
+    return null;
   }
 }
