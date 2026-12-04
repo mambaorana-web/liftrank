@@ -7,7 +7,8 @@ import { AGE_FACTOR, AGE_FACTOR_LOWER, anchorsFor, groupKey, hasStandard } from 
 import { percentileFromLnAnchors, weightFromLnAnchors } from './stats';
 import { tierFor, type TierInfo } from './tiers';
 
-export const WINDOW_DAYS = 90;
+/** Zeitfenster für den aktuellen Rang: 4 Wochen – der Rang zeigt, was du *jetzt* drückst. */
+export const WINDOW_DAYS = 28;
 const DAY = 86_400_000;
 export const DEFAULT_BODYWEIGHT = 75;
 
@@ -308,7 +309,7 @@ export function computeOverview(ctx: RankContext): Overview {
 
 export type HistoryScope = { kind: 'exercise'; id: string } | { kind: 'group'; id: MuscleGroup } | { kind: 'overall' };
 
-/** Elo-Verlauf: Ranking zu jedem Trainingstag neu berechnet (90-Tage-Fenster). */
+/** Elo-Verlauf: Ranking zu jedem Trainingstag neu berechnet (4-Wochen-Fenster). */
 export function eloHistory(ctx: RankContext, scope: HistoryScope): { date: number; elo: number }[] {
   const days = new Map<string, number>();
   for (const w of ctx.workouts) {

@@ -199,9 +199,11 @@ svg { display: block; }
 .chip.niedrig { color: var(--danger); background: rgba(255,107,125,.1); border-color: rgba(255,107,125,.25); }
 .chip svg { width: 13px; height: 13px; }
 
-.seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--well); border: 1px solid var(--line); border-radius: 16px; padding: 4px; }
-.seg .thumb { position: absolute; top: 4px; bottom: 4px; border-radius: 12px; background: linear-gradient(180deg, rgba(var(--acc-rgb),.2), rgba(var(--acc2-rgb),.1)); box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb),.45), 0 6px 18px -8px rgba(var(--acc2-rgb),.6); transition: transform .5s var(--spring); }
-.seg button { position: relative; z-index: 1; min-height: 42px; font-weight: 650; font-size: 14px; color: var(--muted); transition: color .3s; padding: 0 8px; }
+.seg { position: relative; display: flex; background: var(--well); border: 1px solid var(--line); border-radius: 16px; padding: 4px; }
+.seg .thumb { position: absolute; top: 4px; bottom: 4px; border-radius: 12px; background: linear-gradient(180deg, rgba(var(--acc-rgb),.2), rgba(var(--acc2-rgb),.1)); box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb),.45), 0 6px 18px -8px rgba(var(--acc2-rgb),.6); transition: transform .5s var(--spring), width .5s var(--spring); }
+/* Knöpfe teilen sich den Platz nach Wortlänge – jeder Knopf ist mindestens so breit wie sein Text */
+.seg button { position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; min-height: 42px; font-weight: 650; font-size: 14px; color: var(--muted); transition: color .3s; padding: 0 10px; white-space: nowrap; }
+.seg.tight button { font-size: 12.5px; padding: 0 5px; letter-spacing: -.01em; }
 .seg button.on { color: var(--gold-1); }
 
 /* ---------- Formulare ---------- */
@@ -575,3 +577,14 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--m
 .live-pulse span { width: 10px; height: 10px; border-radius: 50%; background: #3fd68a; box-shadow: 0 0 0 0 rgba(63,214,138,.6); animation: live-pulse 1.4s ease-out infinite; }
 @keyframes live-pulse { to { box-shadow: 0 0 0 12px rgba(63,214,138,0); } }
 .reward-flame { margin: -4px 0 -10px; filter: drop-shadow(0 10px 30px rgba(255,140,60,.35)); }
+
+/* Zahlenfeld: Zahl hat immer Vorrang vor den +/–-Knöpfen (z. B. 3-stellige Größe in halber Breite) */
+.numfield { display: flex; align-items: center; gap: 8px; container-type: inline-size; }
+.numfield-box { position: relative; flex: 1 1 auto; min-width: 64px; }
+.numfield .icon-btn { flex: none; }
+@container (max-width: 220px) {
+  .numfield { gap: 5px; }
+  .numfield .icon-btn { width: 36px; height: 36px; min-width: 36px; border-radius: 11px; }
+}
+/* Zwei Zahlenfelder nebeneinander nur, wenn beide Platz haben – sonst untereinander (z. B. iPhone SE) */
+.grid2:has(> .field > .numfield) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr)); }

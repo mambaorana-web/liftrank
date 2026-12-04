@@ -145,8 +145,9 @@ test('Engine: Multipresse addiert Stangengewicht', () => {
   near(ov.exercises['ex-smith-incline'].elo, 1000, 3);
 });
 
-test('Engine: 90-Tage-Fenster und Allzeit-Rang', () => {
-  const old = workout('w-old', NOW - 120 * DAY, [['ex-lat', [set('work', 120, 1)]]]);
+test('Engine: 4-Wochen-Fenster und Allzeit-Rang', () => {
+  // 35 Tage alt: zählt nicht mehr für den aktuellen Rang, aber für den Allzeit-Rang
+  const old = workout('w-old', NOW - 35 * DAY, [['ex-lat', [set('work', 120, 1)]]]);
   const recent = workout('w-new', NOW - DAY, [['ex-lat', [set('work', 70, 1)]]]);
   const ov = computeOverview(ctxWith([old, recent]));
   assert.equal(ov.exercises['ex-lat'].best.weight, 70);
@@ -255,4 +256,11 @@ test('Elo 2.0: Übungen ohne Vergleichsdaten (Klimmzüge, Kreuzheben) werden üb
 test('Elo 2.0: ohne Ziel bleibt das Perzentil-System (Beine/Core)', () => {
   const ex = SEED_EXERCISES.find((e) => e.id === 'ex-squat')!;
   assert.equal(ex.eloCapWeight, undefined);
+});
+
+test('Engine: Satz vor 3 Wochen zählt noch, vor 5 Wochen nicht mehr', () => {
+  const inside = computeOverview(ctxWith([workout('w-in', NOW - 21 * DAY, [['ex-lat', [set('work', 90, 1)]]])]));
+  assert.equal(inside.exercises['ex-lat'].best.weight, 90);
+  const outside = computeOverview(ctxWith([workout('w-out', NOW - 35 * DAY, [['ex-lat', [set('work', 90, 1)]]])]));
+  assert.ok(!outside.exercises['ex-lat'] || outside.exercises['ex-lat'].elo == null || outside.exercises['ex-lat'].best == null, 'außerhalb des Fensters kein aktueller Rang');
 });

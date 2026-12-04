@@ -20,12 +20,40 @@ export function haptic(kind: 'tap' | 'success' | 'warn' = 'tap') {
 // ---------------------------------------------------------------- Segmented Control
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label?: string }) {
   const idx = Math.max(0, options.findIndex((o) => o.value === value));
+  const wrap = useRef<HTMLDivElement>(null);
+  const btns = useRef<(HTMLButtonElement | null)[]>([]);
+  // Markierung exakt auf den gewählten Knopf legen – die Knöpfe sind je nach Wortlänge unterschiedlich breit
+  const [box, setBox] = useState<{ x: number; w: number } | null>(null);
+  const [tight, setTight] = useState(false);
+  const keys = options.map((o) => o.label).join('|');
+  useLayoutEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const measure = () => {
+      const b = btns.current[idx];
+      if (!b) return;
+      setBox({ x: b.offsetLeft, w: b.offsetWidth });
+      // Passt ein Wort nicht in seinen Knopf (kleines Display), Schrift etwas verkleinern
+      setTight((t) => t || btns.current.some((x) => x && x.scrollWidth > x.clientWidth + 1));
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    document.fonts?.ready.then(measure).catch(() => undefined);
+    return () => ro?.disconnect();
+  }, [idx, keys, tight]);
   return (
-    <div className="seg" role="radiogroup" aria-label={label}>
-      <span className="thumb" style={{ width: `calc((100% - 8px) / ${options.length})`, transform: `translateX(${idx * 100}%)`, left: 4 }} />
-      {options.map((o) => (
+    <div ref={wrap} className={'seg' + (tight ? ' tight' : '')} role="radiogroup" aria-label={label}>
+      <span
+        className="thumb"
+        style={box ? { width: box.w, transform: `translateX(${box.x}px)`, left: 0 } : { width: `calc((100% - 8px) / ${options.length})`, transform: `translateX(${idx * 100}%)`, left: 4 }}
+      />
+      {options.map((o, i) => (
         <button
           key={o.value}
+          ref={(el) => {
+            btns.current[i] = el;
+          }}
           role="radio"
           aria-checked={o.value === value}
           className={o.value === value ? 'on' : ''}
@@ -204,14 +232,14 @@ export function NumberField({ value, onChange, step = 1, min, max, suffix, place
     onChange(n);
   };
   return (
-    <div className="row" style={{ gap: 8 }}>
+    <div className="numfield">
       <button className="icon-btn press" style={{ background: 'var(--surface-2)' }} onClick={() => bump(-step)} aria-label="Weniger" type="button">
         <Icon name="minus" />
       </button>
-      <div style={{ position: 'relative', flex: 1 }}>
+      <div className="numfield-box">
         <input
           className="input num"
-          style={{ textAlign: 'center', fontWeight: 700, fontSize: 18 }}
+          style={{ textAlign: 'center', fontWeight: 700, fontSize: 18, paddingLeft: 6, paddingRight: suffix ? 30 : 6, minWidth: 0, width: '100%' }}
           inputMode="decimal"
           aria-label={ariaLabel}
           placeholder={placeholder}

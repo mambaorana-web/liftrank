@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.1 – 2026-12-04 · Feinschliff nach iPhone-Test
+- **Umschalter** (z. B. Ernährungsform, Mahlzeiten, Tempo): Die Markierung misst jetzt den tatsächlich gewählten Knopf aus. Sie sitzt exakt auf dem Wort, auch wenn die Wörter unterschiedlich lang sind („Alles“ und „Vegetarisch“). Vorher ging sie von gleich breiten Spalten aus und überdeckte Nachbarwörter. Auf sehr schmalen Displays wird die Schrift automatisch etwas kleiner.
+- **Zahlenfelder:** Die Zahl hat Vorrang vor den +/−-Knöpfen. Eine dreistellige Größe wie 183 ist immer ganz sichtbar, ebenso 104,5 kg. Bei wenig Platz werden die Knöpfe kleiner, und zwei Felder nebeneinander rutschen auf schmalen Displays untereinander.
+- **Ranking-Zeitfenster: 4 Wochen statt 90 Tage.** Der aktuelle Rang zeigt jetzt, was du gerade wirklich drückst. Nach längerer Pause rutscht er zurück; der Allzeit-Rang bleibt gespeichert.
+- Neuer Layout-Test `e2e/layout.mjs` auf iPhone SE (320 px), iPhone 13 und Desktop. Er prüft die Abweichung zwischen Markierung und Knopf (< 1,5 px), ob Text abgeschnitten wird und ob sich Knöpfe überlappen.
+
 ## 2.2.0 – 2026-12-04 · Schritte-Tracker, evolvierende Serien-Flamme, Kino-Momente
 - **Schritte:**
   - Tagesziel wählbar (6k–15k oder eigenes), Ring auf der Startseite, Wochenbalken, Strecke und kcal geschätzt, Schritte-Serie.

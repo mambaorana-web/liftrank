@@ -70,7 +70,7 @@ export function ExerciseDetail({ exerciseId, onClose }: { exerciseId: string | n
             </div>
           )}
           <div className="mt small">
-            Bester Satz (90 Tage): <b>{fmtKg(r.best.weight)} kg × {r.best.reps}</b> · geschätztes 1RM <b>{fmtKg(r.best.e1rm)} kg</b>{unitNote} · {fmtDate(r.best.date, false)}
+            Bester Satz (4 Wochen): <b>{fmtKg(r.best.weight)} kg × {r.best.reps}</b> · geschätztes 1RM <b>{fmtKg(r.best.e1rm)} kg</b>{unitNote} · {fmtDate(r.best.date, false)}
           </div>
           {r.next && (
             <div className="banner mt" style={{ marginBottom: 0 }}>

@@ -163,7 +163,7 @@ export function RankingScreen() {
                 <RankBadge unranked size={34} />
                 <div className="grow">
                   <div className="title">{e.name}</div>
-                  <div className="meta">{hasStandard(e.standardsKey) ? 'Noch kein Arbeitssatz in den letzten 90 Tagen' : 'Keine Vergleichsdaten'}</div>
+                  <div className="meta">{hasStandard(e.standardsKey) ? 'Noch kein Arbeitssatz in den letzten 4 Wochen' : 'Keine Vergleichsdaten'}</div>
                 </div>
                 <Icon name="chevron" className="chev" />
               </button>
@@ -235,7 +235,7 @@ export function RankingInfo({ open, onClose }: { open: boolean; onClose: () => v
           Weniger Gewicht oder weniger Wiederholungen ergeben weniger Elo – 200 kg × 9 ist knapp unter 2000. Ziele änderst du unter Übungen → Geräte-Einstellungen.
         </p>
         <p style={{ margin: 0 }}>
-          <b>Aktueller Rang</b> = bester Satz der letzten 90 Tage. Aufwärmsätze und einarmige Sätze an beidarmigen Geräten zählen nie.
+          <b>Aktueller Rang</b> = bester Satz der letzten 4 Wochen. Wer länger pausiert, rutscht zurück; der Allzeit-Rang bleibt gespeichert. Aufwärmsätze und einarmige Sätze an beidarmigen Geräten zählen nie.
         </p>
         <p style={{ margin: 0 }}>
           <b>Vergleichsgruppen.</b> „Alle Männer“ nutzt die Strength-Level-Tabellen (selbst gemeldete Gym-Lifts, nach Körpergewicht). „Altersgruppe ({s.profile.ageGroup})“ skaliert diese

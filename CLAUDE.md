@@ -115,7 +115,7 @@ p wird vor der Formel auf [0,001; 0,9999] begrenzt. Die Funktion liegt in `src/r
    - Einarmige Sätze an beidarmigen Geräten (z. B. Iso-Lateral-Presse mit einem Arm) werden geloggt, aber nicht gerankt.
    - Danach × `calibrationFactor`.
    - Wird `maxStackKg` erreicht und steigen die Wiederholungen über 15, zeigt die App: „Gerät ausgereizt – Ranking über Wiederholungen begrenzt“.
-4. Maßgeblicher Wert pro Übung: **bestes e1RM der letzten 90 Tage** („aktueller Rang“). Zusätzlich wird „Allzeit-Rang“ gespeichert und angezeigt.
+4. Maßgeblicher Wert pro Übung: **bestes e1RM der letzten 4 Wochen (28 Tage)** („aktueller Rang“). Zusätzlich wird „Allzeit-Rang“ gespeichert und angezeigt.
 5. Vergleichsgröße: Referenzdaten sind meist **nach Körpergewicht** gestaffelt. Interpoliere linear zwischen den Körpergewichts-Zeilen; außerhalb des Tabellenbereichs Randwerte verwenden und Konfidenz senken.
 
 ### 5.3 Vom 1RM zum Perzentil
@@ -125,7 +125,7 @@ Referenzdaten liefern pro Übung, Körpergewicht und Vergleichsgruppe Ankerpunkt
 - Speichere μ und σ vorab berechnet in den Standards-Dateien (Build-Skript), damit zur Laufzeit nur noch gerechnet wird.
 
 ### 5.4 Muskelgruppen- und Gesamt-Elo
-- Muskelgruppe: gewichteter Mittelwert der Übungs-Elos (primäre Muskeln Gewicht 1,0, sekundäre 0,3), nur Übungen mit Daten der letzten 90 Tage.
+- Muskelgruppe: gewichteter Mittelwert der Übungs-Elos (primäre Muskeln Gewicht 1,0, sekundäre 0,3), nur Übungen mit Daten der letzten 4 Wochen.
 - Muskelgruppen: **Brust, Rücken, Schultern, Bizeps, Trizeps, Unterarme, Beine, Core** (Bizeps und Trizeps getrennt, weil der Nutzer viel Armtraining macht).
 - Gesamt-Elo: gleich gewichteter Mittelwert über die Gruppen **mit Daten**; fehlende Gruppen werden ausgewiesen („5/8 Gruppen bewertet – Beine fehlen“), nicht als 0 gezählt. Unterarme und Core gehen mit halbem Gewicht ein. Der aktuelle Geräteplan des Nutzers hat **keine Bein- und Core-Übungen** – die App zeigt das einmalig freundlich als Hinweis an, ohne zu nerven.
 - Rohwerte werden nicht im Nachhinein durch neue Referenzdaten überschrieben: Bei einem Datenupdate wird der Elo-Verlauf neu berechnet und ein Hinweis angezeigt.

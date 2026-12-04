@@ -101,3 +101,7 @@ Format: Datum · Entscheidung · Begründung · Alternativen
 - 7 Stufen mit Schwellen 1/3/7/14/30/100 Tage bzw. 1/2/4/8/16/52 Wochen. Die Abstände wachsen, damit jede Stufe etwas bedeutet.
 - Evolutions-Kino erst ab Stufe 2 („Glut“). Der erste Tag soll nicht sofort ein Vollbild auslösen. Beim ersten Start und nach einem Rückfall wird die Stufe still gemerkt, damit beim Update auf 2.2 kein Schwall alter Animationen kommt.
 - Reines SVG mit CSS-Animationen (kein Canvas, keine Bibliothek). Die Größe wird über eine äußere Gruppe gesetzt, weil eine CSS-`transform`-Animation das SVG-`transform`-Attribut überschreibt.
+
+## 2026-12-04 · Rang-Fenster 4 Wochen (statt 90 Tage)
+- Wunsch des Nutzers: Der aktuelle Rang soll die aktuelle Form zeigen. Mit 90 Tagen blieb ein einzelner Spitzensatz drei Monate lang stehen, auch nach Leistungsabfall oder Pause.
+- 28 Tage sind lang genug für Deload-Wochen oder eine Woche Krankheit, ohne dass der Rang sofort fällt. `WINDOW_DAYS` in `src/ranking/engine.ts`; der Allzeit-Rang ist unverändert.

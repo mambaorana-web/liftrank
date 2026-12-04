@@ -20,7 +20,7 @@ Siehe **[docs/DEPLOY.md](docs/DEPLOY.md)** – kurz: Ordner `dist/` kostenlos be
 Profil → **Backup exportieren**. Die App erinnert alle 14 Tage. Import auf dem anderen Gerät: Profil → **Backup importieren**.
 
 ## Wie das Ranking rechnet
-Bester Arbeitssatz der letzten 90 Tage → geschätztes 1RM (Epley/Brzycki, max. 15 Wdh.) → Perzentil gegenüber trainierenden Männern deines Körpergewichts (Strength Level) → `Elo = 1000 + 400 · log10(p / (1 − p))`. Details: [CLAUDE.md](CLAUDE.md) §5, [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md), [docs/DECISIONS.md](docs/DECISIONS.md).
+Bester Arbeitssatz der letzten 4 Wochen → geschätztes 1RM (Epley/Brzycki, max. 15 Wdh.) → Perzentil gegenüber trainierenden Männern deines Körpergewichts (Strength Level) → `Elo = 1000 + 400 · log10(p / (1 − p))`. Details: [CLAUDE.md](CLAUDE.md) §5, [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md), [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Entwicklung
 ```bash
