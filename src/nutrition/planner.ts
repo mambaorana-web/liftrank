@@ -72,20 +72,37 @@ export function templateNutrients(m: MealTemplate, foods: Map<string, Food>, sca
 }
 
 const round5 = (g: number) => Math.max(5, Math.round(g / 5) * 5);
+const MAX_ITEM_G = 450;
 
 /** Skaliert eine Vorlage auf ein Kalorienziel. */
 export function scaleTemplate(m: MealTemplate, foods: Map<string, Food>, targetKcal: number, slot: MealSlot): PlannedMeal {
   let fixed = 0;
-  let scalable = 0;
+  let protK = 0; // skalierbare Proteinquellen (≥ 35 % der kcal aus Protein)
+  let otherK = 0; // skalierbare Kohlenhydrat-/Fettquellen
+  const isProt = (f: Food) => f.kcal > 0 && (f.protein * 4) / f.kcal >= 0.35;
   for (const i of m.items) {
     const f = foods.get(i.foodId);
     if (!f) continue;
     const k = (f.kcal * i.g) / 100;
-    if (i.scalable) scalable += k;
-    else fixed += k;
+    if (!i.scalable) fixed += k;
+    else if (isProt(f)) protK += k;
+    else otherK += k;
   }
+  const scalable = protK + otherK;
   const s = scalable > 0 ? Math.min(2.5, Math.max(0.4, (targetKcal - fixed) / scalable)) : 1;
-  const items = m.items.map((i) => ({ foodId: i.foodId, g: i.scalable ? Math.min(MAX_ITEM_G, round5(i.g * s)) : i.g, scalable: i.scalable }));
+  // Bei großen Portionen Proteinquellen nur bis 1,5× vergrößern, den Rest über Beilagen/Fette decken –
+  // sonst landen hohe Kalorienziele bei 250 g Protein und mehr.
+  let sp = s;
+  let so = s;
+  if (s > 1.5 && protK > 0 && otherK > 0) {
+    sp = 1.5;
+    so = Math.min(3.5, Math.max(0.4, (targetKcal - fixed - protK * sp) / otherK));
+  }
+  const items = m.items.map((i) => {
+    const f = foods.get(i.foodId);
+    const k = i.scalable ? (f && isProt(f) ? sp : so) : 1;
+    return { foodId: i.foodId, g: i.scalable ? Math.min(MAX_ITEM_G, round5(i.g * k)) : i.g, scalable: i.scalable };
+  });
   const n = items.reduce((acc, i) => {
     const f = foods.get(i.foodId);
     return f ? add(acc, nutrientsFor(f, i.g)) : acc;
@@ -180,54 +197,83 @@ export function planWeek(
   return out;
 }
 
-const MAX_ITEM_G = 450;
-
-/** Feinjustierung: größte skalierbare Zutat anpassen, bis der Tag innerhalb ±3 % liegt. */
+/**
+ * Feinjustierung eines Tages: abwechselnd Protein in den Zielkorridor (90–120 %) bringen und die Kalorien auf ±3 %.
+ * Es werden nur skalierbare Zutaten verändert, höchstens bis MAX_ITEM_G.
+ */
 function balanceDay(meals: PlannedMeal[], foods: Map<string, Food>, target: number, proteinTarget = 0) {
-  for (let iter = 0; iter < 12; iter++) {
-    const total = meals.reduce((a, m) => a + m.n.kcal, 0);
-    const prot = meals.reduce((a, m) => a + m.n.protein, 0);
-    const diff = target - total;
-    const pOver = proteinTarget > 0 && prot > proteinTarget * 1.25;
-    const pUnder = proteinTarget > 0 && prot < proteinTarget * 0.9;
-    if (Math.abs(diff) <= target * 0.03 && !pOver) return;
-    // Bei Protein-Überschuss: proteinreichste Zutat verkleinern, Rest über Kohlenhydrat-/Fettquellen ausgleichen.
-    // Bei Protein-Mangel bevorzugt proteinreiche Zutaten vergrößern.
-    const wantProteinDown = pOver && iter % 2 === 0;
-    let best: { m: PlannedMeal; i: number; kcal: number } | null = null;
-    let bestScore = -Infinity;
+  type Ref = { m: PlannedMeal; i: number; f: Food };
+  const items = (): Ref[] => {
+    const out: Ref[] = [];
     for (const m of meals)
       m.items.forEach((it, i) => {
         const f = foods.get(it.foodId);
-        if (!f || f.kcal < 50 || !it.scalable) return;
-        // Obergrenze: keine absurden Mengen (z. B. 900 g Nudeln)
-        if (diff > 0 && !wantProteinDown && it.g >= MAX_ITEM_G) return;
-        const k = (f.kcal * it.g) / 100;
-        const pd = (f.protein * 4) / f.kcal; // Protein-Anteil an den Kalorien
-        let sc = k;
-        if (wantProteinDown) sc = pd * 1000 + k * 0.01;
-        else if (pOver) sc = k * (1 - pd);
-        else if (pUnder && diff > 0) sc = k * (0.3 + pd * 2);
-        if (sc > bestScore) {
-          bestScore = sc;
-          best = { m, i, kcal: k };
-        }
+        if (f && it.scalable && f.kcal >= 20) out.push({ m, i, f });
       });
-    if (!best) return;
-    const b = best as { m: PlannedMeal; i: number; kcal: number };
-    const f = foods.get(b.m.items[b.i].foodId)!;
-    let delta = (diff / f.kcal) * 100;
-    if (wantProteinDown) {
-      // So viel Protein herausnehmen, dass ~110 % des Ziels bleiben (höchstens die halbe Menge der Zutat)
-      const excessP = prot - proteinTarget * 1.1;
-      delta = -Math.min(b.m.items[b.i].g * 0.5, (excessP / Math.max(1, f.protein)) * 100);
-    }
-    const newG = Math.min(MAX_ITEM_G, Math.max(10, round5(b.m.items[b.i].g + delta)));
-    b.m.items[b.i] = { ...b.m.items[b.i], g: newG };
-    b.m.n = b.m.items.reduce((acc, it) => {
+    return out;
+  };
+  const pd = (f: Food) => (f.protein * 4) / f.kcal;
+  const setG = (r: Ref, g: number) => {
+    r.m.items[r.i] = { ...r.m.items[r.i], g: Math.min(MAX_ITEM_G, Math.max(10, round5(g))) };
+    r.m.n = r.m.items.reduce((acc, it) => {
       const ff = foods.get(it.foodId);
       return ff ? add(acc, nutrientsFor(ff, it.g)) : acc;
     }, ZERO);
+  };
+  let lastWasProtein = false;
+  for (let iter = 0; iter < 24; iter++) {
+    const kcal = meals.reduce((a, m) => a + m.n.kcal, 0);
+    const prot = meals.reduce((a, m) => a + m.n.protein, 0);
+    const diff = target - kcal;
+    const kcalOk = Math.abs(diff) <= target * 0.03;
+    const pHigh = proteinTarget > 0 && prot > proteinTarget * 1.2;
+    const pLow = proteinTarget > 0 && prot < proteinTarget * 0.9;
+    if (kcalOk && ((!pHigh && !pLow) || iter >= 18)) return;
+    const list = items();
+    if (!list.length) return;
+    // In den letzten Runden zählen nur noch die Kalorien
+    if ((pHigh || pLow) && (!lastWasProtein || kcalOk) && iter < 18) {
+      lastWasProtein = true;
+      if (pHigh) {
+        // Zutat mit den meisten Gramm Protein kürzen (bis ~110 %, höchstens halbieren)
+        const cand = list.filter((r) => pd(r.f) >= 0.25 && r.m.items[r.i].g > 15).sort((a, b) => b.f.protein * b.m.items[b.i].g - a.f.protein * a.m.items[a.i].g)[0];
+        if (cand) {
+          const g = cand.m.items[cand.i].g;
+          const cut = Math.min(g * 0.5, ((prot - proteinTarget * 1.1) / Math.max(1, cand.f.protein)) * 100);
+          setG(cand, g - cut);
+          continue;
+        }
+      } else {
+        // proteinreichste Zutat vergrößern (bis ~100 %, höchstens verdoppeln)
+        const cand = list.filter((r) => pd(r.f) >= 0.25 && r.m.items[r.i].g < MAX_ITEM_G).sort((a, b) => pd(b.f) - pd(a.f))[0];
+        if (cand) {
+          const g = cand.m.items[cand.i].g;
+          const add_ = Math.min(g, ((proteinTarget - prot) / Math.max(1, cand.f.protein)) * 100);
+          setG(cand, g + add_);
+          continue;
+        }
+      }
+    }
+    lastWasProtein = false;
+    if (kcalOk) return;
+    // Kalorien ausgleichen – bevorzugt über Zutaten, die das Protein nicht in die falsche Richtung schieben
+    const score = (r: Ref) => {
+      const k = (r.f.kcal * r.m.items[r.i].g) / 100;
+      const g = r.m.items[r.i].g;
+      if (diff > 0 && g >= MAX_ITEM_G) return -1;
+      if (diff < 0 && g <= 10) return -1;
+      const p = pd(r.f);
+      if (pHigh || prot > proteinTarget * 1.05) return diff > 0 ? k * (1 - p) ** 2 : k * p; // mehr KH/Fett dazu bzw. Protein weg
+      if (pLow || prot < proteinTarget * 0.95) return diff > 0 ? k * (0.2 + p) : k * (1 - p) ** 2;
+      return k;
+    };
+    const best = list.reduce<{ r: Ref; s: number } | null>((acc, r) => {
+      const sc = score(r);
+      return sc > 0 && (!acc || sc > acc.s) ? { r, s: sc } : acc;
+    }, null);
+    if (!best) return;
+    const g = best.r.m.items[best.r.i].g;
+    setG(best.r, g + (diff / best.r.f.kcal) * 100);
   }
 }
 

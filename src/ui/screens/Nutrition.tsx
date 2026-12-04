@@ -6,7 +6,8 @@ import { ageAt, bodyweightAt } from '../../ranking/engine';
 import { adaptiveTdee, weightTrend } from '../../nutrition/adaptive';
 import { ACTIVITY_LEVELS, computeTargets, defaultNutritionProfile, DEFAULT_PROTEIN_PER_KG, etaWeeks, formulaTdee, isMinor, minHealthyWeight, type Body, type Targets } from '../../nutrition/energy';
 import { entryNutrients, nutrientsFor, proteinDensity, sumEntries, type Nutrients } from '../../nutrition/foodmath';
-import { barcodeScanSupported, offByBarcode, offSearch } from '../../nutrition/off';
+import { offByBarcode, offSearch } from '../../nutrition/off';
+import { cameraSupported, decodeImageFile, startScanner, type ScannerHandle } from '../../nutrition/scanner';
 import { planWeek, shoppingList, slotShares, templateAllowed, type PlannedDay } from '../../nutrition/planner';
 import { searchFoods } from '../../nutrition/search';
 import { FOOD_CATEGORY_LABEL, MEAL_SLOTS, type DietType, type Food, type FoodCategory, type FoodTag, type Goal, type LogEntry, type MealSlot, type NutritionProfile } from '../../nutrition/types';
@@ -152,7 +153,14 @@ export function NutritionScreen() {
       </div>
     );
   }
-  const goal = t.targets;
+  // Tagesziel nach Tagesart: an Trainingstagen mehr (Kohlenhydrate), an vergangenen Tagen ohne Training etwas weniger.
+  // Heute ohne (bisheriges) Training gilt der Wochenschnitt – wer später trainiert, bekommt den Aufschlag automatisch.
+  const trained = s.workouts.some((w) => !w.deletedAt && w.endedAt && todayStr(new Date(w.startedAt)) === date);
+  const tdk = t.targets.trainingDayKcal;
+  const rdk = t.targets.restDayKcal;
+  const dayKcal = trained ? tdk : date < today && tdk !== rdk ? rdk : t.targets.kcal;
+  const dayType = trained && tdk !== t.targets.kcal ? 'Trainingstag' : dayKcal === rdk && rdk !== t.targets.kcal ? 'Ruhetag' : 'Tagesziel';
+  const goal = { ...t.targets, kcal: dayKcal, carbs: Math.max(0, Math.round(t.targets.carbs + (dayKcal - t.targets.kcal) / 4)) };
   const remaining = Math.round(goal.kcal - total.kcal);
 
   return (
@@ -180,7 +188,7 @@ export function NutritionScreen() {
               <div className="num" style={{ fontWeight: 700, fontSize: 20 }}><AnimatedNumber value={total.kcal} /> <span className="muted small" style={{ fontWeight: 500 }}>kcal</span></div>
             </div>
             <div>
-              <div className="muted tiny">Tagesziel</div>
+              <div className="muted tiny" data-testid="day-type">{dayType}{dayType !== 'Tagesziel' ? ` (${dayKcal > t.targets.kcal ? '+' : '−'}${fmtInt(Math.abs(dayKcal - t.targets.kcal))})` : ''}</div>
               <div className="num" style={{ fontWeight: 700, fontSize: 20 }}>{fmtInt(goal.kcal)} <span className="muted small" style={{ fontWeight: 500 }}>kcal</span></div>
             </div>
           </div>
@@ -594,66 +602,97 @@ function BarcodeEntry({ onFound, onBack }: { onFound: (f: Food) => void; onBack:
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [scan, setScan] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
+  const [handle, setHandle] = useState<ScannerHandle | null>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const photo = useRef<HTMLInputElement>(null);
   const lookup = async (c: string) => {
     setErr(null);
-    if (!navigator.onLine) return setErr('Du bist offline. Die Barcode-Suche braucht Internet.');
+    if (!navigator.onLine) return setErr(`Code ${c} erkannt – aber du bist offline. Die Produktsuche braucht Internet; leg es sonst als eigenes Lebensmittel an.`);
     setBusy(true);
     try {
       const f = await offByBarcode(c);
       if (f) onFound(f);
-      else setErr('Dieses Produkt kennt Open Food Facts noch nicht. Leg es als eigenes Lebensmittel an.');
+      else setErr(`Code ${c} erkannt, aber Open Food Facts kennt das Produkt noch nicht. Leg es als eigenes Lebensmittel an.`);
     } catch (e) {
       setErr((e as Error).message.includes('Ziffern') ? (e as Error).message : 'Open Food Facts ist gerade nicht erreichbar.');
     } finally {
       setBusy(false);
     }
   };
+  const found = (c: string) => {
+    haptic('success');
+    setCode(c);
+    setScan(false);
+    lookup(c);
+  };
   useEffect(() => {
-    if (!scan) return;
-    let stream: MediaStream | null = null;
-    let stop = false;
-    (async () => {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-        if (!video.current) return;
-        video.current.srcObject = stream;
-        await video.current.play();
-        const Detector = (window as unknown as { BarcodeDetector: new (o: object) => { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
-        const det = new Detector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] });
-        while (!stop) {
-          const r = await det.detect(video.current!).catch(() => []);
-          if (r[0]?.rawValue) {
-            setCode(r[0].rawValue);
-            setScan(false);
-            lookup(r[0].rawValue);
-            break;
-          }
-          await new Promise((res) => setTimeout(res, 250));
-        }
-      } catch {
-        setErr('Kamera nicht verfügbar. Gib die Nummer unter dem Barcode ein.');
+    if (!scan || !video.current) return;
+    let h: ScannerHandle | null = null;
+    let cancelled = false;
+    startScanner(
+      video.current,
+      (r) => found(r.code),
+      (msg) => {
+        setErr(msg);
         setScan(false);
+      },
+    ).then((x) => {
+      if (cancelled) x?.stop();
+      else {
+        h = x;
+        setHandle(x);
       }
-    })();
+    });
     return () => {
-      stop = true;
-      stream?.getTracks().forEach((t) => t.stop());
+      cancelled = true;
+      h?.stop();
+      setHandle(null);
+      setTorchOn(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scan]);
+  const fromPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setErr(null);
+    setBusy(true);
+    try {
+      const r = await decodeImageFile(file);
+      if (r) found(r.code);
+      else setErr('Auf dem Foto wurde kein Barcode erkannt. Fotografiere ihn gerade, scharf und füllend – oder tippe die Nummer ein.');
+    } finally {
+      setBusy(false);
+      if (photo.current) photo.current.value = '';
+    }
+  };
   return (
     <div className="stack">
       <button className="btn ghost sm" style={{ alignSelf: 'flex-start' }} onClick={onBack}><Icon name="back" /> Zurück</button>
-      {barcodeScanSupported() ? (
-        scan ? <video ref={video} playsInline muted style={{ width: '100%', borderRadius: 16, background: '#000' }} /> : <button className="btn block" onClick={() => setScan(true)}>Mit der Kamera scannen</button>
+      {scan ? (
+        <div className="scan-view" data-testid="scan-view">
+          <video ref={video} playsInline muted autoPlay />
+          <div className="scan-frame" aria-hidden="true"><i /></div>
+          <div className="scan-hint">Barcode waagerecht in den Rahmen halten</div>
+          <div className="row scan-actions">
+            {handle?.torch && (
+              <button className="btn sm" onClick={() => { const v = !torchOn; setTorchOn(v); handle.torch!(v).catch(() => undefined); }} aria-pressed={torchOn}>
+                <Icon name="spark" /> Licht {torchOn ? 'aus' : 'an'}
+              </button>
+            )}
+            <button className="btn sm" onClick={() => setScan(false)}>Abbrechen</button>
+          </div>
+        </div>
       ) : (
-        <div className="muted small">Dein Browser kann Barcodes nicht direkt scannen (iPhone-Safari). Gib die Ziffern unter dem Strichcode ein.</div>
+        <div className="grid2">
+          <button className="btn primary" disabled={!cameraSupported()} onClick={() => { setErr(null); setScan(true); }} data-testid="scan-start"><Icon name="search" /> Kamera</button>
+          <button className="btn" onClick={() => photo.current?.click()} data-testid="scan-photo"><Icon name="plus" /> Foto</button>
+        </div>
       )}
-      <label className="field"><span>Barcode-Nummer</span><input className="input num" inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="z. B. 4008400401621" data-testid="barcode-input" /></label>
-      <button className="btn primary block" disabled={busy || code.length < 8} onClick={() => lookup(code)}>{busy ? 'Suche …' : 'Produkt suchen'}</button>
+      <input ref={photo} type="file" accept="image/*" capture="environment" hidden onChange={(e) => fromPhoto(e.target.files?.[0])} data-testid="scan-file" />
+      <label className="field"><span>Oder Nummer eintippen</span><input className="input num" inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="z. B. 4008400401621" data-testid="barcode-input" /></label>
+      <button className="btn block" disabled={busy || code.length < 8} onClick={() => lookup(code)}>{busy ? 'Suche …' : 'Produkt suchen'}</button>
       {err && <div className="banner warn"><Icon name="alert" /><div className="grow small">{err}</div></div>}
-      <div className="tiny faint">Produktdaten: Open Food Facts (Open Database License).</div>
+      <div className="tiny faint">Scannt EAN-13, EAN-8, UPC-A und UPC-E – auch auf dem iPhone. Produktdaten: Open Food Facts (Open Database License).</div>
     </div>
   );
 }
@@ -847,7 +886,12 @@ export function usePlan() {
     if (!t || !db.ready || !db.meals.length) return null;
     const p = t.profile;
     const prefs = { diet: p.diet, exclude: p.exclude, lactoseFree: p.lactoseFree, glutenFree: p.glutenFree, mealsPerDay: p.mealsPerDay };
-    const days = Array.from({ length: 7 }, (_, i) => ({ date: shiftDate(ws, i), kcal: t.targets.kcal, protein: t.targets.protein }));
+    // Tage mit Training bekommen das Trainingstag-Ziel (Mengen werden nur skaliert, die Gerichte bleiben)
+    const trainedOn = new Set(s.workouts.filter((w) => !w.deletedAt && w.endedAt).map((w) => todayStr(new Date(w.startedAt))));
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const date = shiftDate(ws, i);
+      return { date, kcal: trainedOn.has(date) ? t.targets.trainingDayKcal : t.targets.kcal, protein: t.targets.protein };
+    });
     const locked = s.nutri.plan?.weekStart === ws ? s.nutri.plan.locked : {};
     const week = planWeek(db.meals, db.map, days, prefs, ws, locked);
     const allowed = db.meals.filter((m) => templateAllowed(m, db.map, prefs));
@@ -856,7 +900,7 @@ export function usePlan() {
     week.forEach((d) => d.meals.forEach((m, i) => (picks[`${d.date}|${i}`] = m.templateId)));
     const stale = Object.keys(picks).some((k) => locked[k] !== picks[k]);
     return { week, ws, prefs, allowed, locked: stale ? { ...locked, ...picks } : locked, stale };
-  }, [t, db.ready, db.meals, db.map, ws, s.nutri.plan]);
+  }, [t, db.ready, db.meals, db.map, ws, s.nutri.plan, s.workouts]);
   const plan = r;
   useEffect(() => {
     if (plan?.stale) setPlanState({ weekStart: plan.ws, locked: plan.locked, checked: s.nutri.plan?.weekStart === plan.ws ? s.nutri.plan.checked : [] });

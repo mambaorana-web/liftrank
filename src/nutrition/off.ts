@@ -100,7 +100,3 @@ export async function offSearch(q: string): Promise<Food[]> {
   return (data.products ?? []).map(offToFood).filter((f): f is Food => !!f);
 }
 
-/** Kamera-Barcode-Erkennung, wo der Browser sie anbietet (Chrome/Edge; iOS Safari derzeit nicht). */
-export function barcodeScanSupported(): boolean {
-  return typeof window !== 'undefined' && 'BarcodeDetector' in window && !!navigator.mediaDevices?.getUserMedia;
-}

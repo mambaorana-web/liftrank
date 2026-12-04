@@ -3,13 +3,17 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { initStore } from './app/store';
 import { restoreAppearanceEarly } from './app/appearance';
+import { isNative, platform } from './native/bridge';
 
 restoreAppearanceEarly();
+if (isNative()) document.documentElement.dataset.native = platform();
 
 let waiting: ServiceWorker | null = null;
 
 function registerSW() {
   if (!('serviceWorker' in navigator)) return;
+  // In der nativen App liefert Capacitor die Dateien lokal aus – kein Service Worker nötig (und keine veralteten Caches)
+  if (isNative()) return;
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   if (location.protocol !== 'https:' && !local) return;
   navigator.serviceWorker

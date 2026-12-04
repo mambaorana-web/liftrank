@@ -1,3 +1,4 @@
+import { nativeHaptic } from '../../native/bridge';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Confidence } from '../../data/types';
@@ -6,6 +7,8 @@ import { Icon } from '../icons';
 // ---------------------------------------------------------------- Haptik
 /** Vibration nur, wo verfügbar (iOS Safari unterstützt die Vibration-API nicht). */
 export function haptic(kind: 'tap' | 'success' | 'warn' = 'tap') {
+  // In der App-Store-Version: echte Taptic Engine
+  if (nativeHaptic(kind)) return;
   try {
     const nav = navigator as Navigator & { vibrate?: (p: number | number[]) => boolean };
     if (typeof nav.vibrate === 'function') nav.vibrate(kind === 'tap' ? 8 : kind === 'success' ? [12, 40, 18] : [30, 30, 30]);

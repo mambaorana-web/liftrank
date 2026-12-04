@@ -29,10 +29,17 @@
 - [ ] Freunde-Vergleich.
 
 ## Nach 2.0 (aus der Wettbewerbsanalyse)
-- [ ] Barcode-Scan auch auf dem iPhone: WASM-Decoder (z. B. ZXing) bündeln, sobald Paket-Installation möglich ist.
+- [x] Barcode-Scan auch auf dem iPhone (2.1: eigener Leser).
 - [ ] Bundeslebensmittelschlüssel 4.0 einbinden (Lizenzbedingungen auf blsdb.de prüfen) → >7.000 Lebensmittel.
 - [ ] Supersätze/Zirkel im Training.
 - [ ] Übungsanleitungen mit Technik-Hinweisen und Animation.
-- [ ] Planer: bei sehr hohen Zielen (> 3.500 kcal) mit glutenfreier Kost bleibt das Protein teils > 125 % des Ziels – mehr kohlenhydratreiche glutenfreie Vorlagen ergänzen.
-- [ ] Ziel-kcal an Trainings- und Ruhetagen unterscheiden (Werte werden schon berechnet: `trainingDayKcal` / `restDayKcal`).
-- [ ] UI-Code typprüfen (siehe Technik) – die neue Ernährungs-UI ist bisher nur per esbuild und E2E abgesichert.
+- [x] Planer: Protein bei hohen Zielen (2.1: Korridor 90–120 %).
+- [x] Trainings-/Ruhetag-Ziel (2.1).
+- [x] UI-Code typprüfen (2.0: `tsconfig.ui.json` mit React-Shim).
+
+## App Store (siehe docs/APPSTORE.md)
+- [ ] `npm install` + `npm run native:add:ios` auf einem Mac ausführen, auf dem iPhone testen.
+- [ ] Apple-Developer-Konto (Elternteil), Bundle-ID festlegen, Datenschutzerklärung veröffentlichen.
+- [ ] Homescreen-Widget (WidgetKit, Swift) – stärkt die Prüfung nach Richtlinie 4.2.
+- [ ] Apple Health: Körpergewicht und Trainings schreiben.
+- [ ] Live Activity für den Pausentimer.

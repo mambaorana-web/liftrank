@@ -177,3 +177,22 @@ test('Adaptiver Verbrauch: Regression trifft den echten Verbrauch auch bei Wiege
   const r2 = ad(w.filter((_, i) => i % 3 === 0), intake, 2500, iso(29), 2000);
   assert.equal(r2.observed, null);
 });
+
+// ---- 2.1: Planer mit echten Daten (data/foods, data/meals)
+import { readdirSync, readFileSync } from 'node:fs';
+import { planWeek as pw } from '../src/nutrition/planner.ts';
+const loadDir = (d: string) => readdirSync(d).filter((f) => f.endsWith('.json')).flatMap((f) => JSON.parse(readFileSync(`${d}/${f}`, 'utf8')));
+
+test('Echte Rezepte: Kalorien ±3 %, Protein 75–125 % – auch bei 3.800 kcal glutenfrei und 1.900 kcal vegan', () => {
+  const foods = new Map<string, Food>(loadDir('data/foods').map((f: Food) => [f.id, f]));
+  const meals = loadDir('data/meals') as MealTemplate[];
+  for (const [kcal, protein, diet, gf] of [[3800, 170, 'alles', true], [3800, 170, 'vegan', true], [1900, 130, 'vegan', false], [3200, 144, 'vegetarisch', false]] as const) {
+    const days = Array.from({ length: 7 }, (_, i) => ({ date: `2026-12-0${i + 1}`, kcal, protein }));
+    const w = pw(meals, foods, days, { diet, exclude: [], lactoseFree: false, glutenFree: gf, mealsPerDay: 4 }, 'x', {});
+    for (const d of w) {
+      assert.ok(Math.abs(d.n.kcal - kcal) / kcal <= 0.031, `${diet}/${kcal}: ${Math.round(d.n.kcal)} kcal`);
+      assert.ok(d.n.protein <= protein * 1.25 && d.n.protein >= protein * 0.75, `${diet}/${kcal}: ${Math.round(d.n.protein)} g Protein`);
+      for (const m of d.meals) for (const it of m.items) assert.ok(it.g <= 450, `${it.foodId} ${it.g} g`);
+    }
+  }
+});

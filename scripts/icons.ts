@@ -16,4 +16,14 @@ for (const id of LOGO_IDS) {
   await sharp(full).resize(192).png().toFile(`public/icons/logo-${id}-192.png`);
   await sharp(mask).resize(180).png().toFile(`public/icons/logo-${id}-apple.png`);
 }
-console.log(`✓ Icons für ${LOGO_IDS.join(', ')} erzeugt`);
+// App-Store-/Play-Store-Quellen für @capacitor/assets: 1024er-Icon OHNE Transparenz (Pflicht bei Apple) und Splash
+import { mkdirSync } from 'node:fs';
+mkdirSync('assets', { recursive: true });
+const BG = { r: 11, g: 14, b: 34, alpha: 1 };
+await sharp(Buffer.from(logoSvg('klassik', true))).resize(1024, 1024).flatten({ background: BG }).png().toFile('assets/icon-only.png');
+await sharp(Buffer.from(logoSvg('klassik', true))).resize(1024, 1024).flatten({ background: BG }).png().toFile('assets/icon-foreground.png');
+await sharp({ create: { width: 1024, height: 1024, channels: 4, background: BG } }).png().toFile('assets/icon-background.png');
+const logo = await sharp(Buffer.from(logoSvg('klassik'))).resize(560, 560).png().toBuffer();
+for (const [name, bg] of [['splash.png', BG], ['splash-dark.png', BG]] as const)
+  await sharp({ create: { width: 2732, height: 2732, channels: 4, background: bg } }).composite([{ input: logo, gravity: 'center' }]).png().toFile(`assets/${name}`);
+console.log(`✓ Icons für ${LOGO_IDS.join(', ')} erzeugt + App-Store-Quellen in assets/`);

@@ -5,6 +5,7 @@ import type { BodyweightEntry, Equipment, Exercise, Profile, Template, Workout, 
 import { applyClaim, MAX_FREEZES, type Reward, type StreakState } from '../rewards/schedule';
 import { DEFAULT_LOGO, DEFAULT_THEME, item } from '../rewards/catalog';
 import { todayStr } from '../ui/format';
+import { scheduleRestEnd } from '../native/bridge';
 import type { Food, LogEntry, MealSlot, NutritionProfile } from '../nutrition/types';
 
 export interface Measurement {
@@ -560,6 +561,7 @@ export function awardTrainingCoins(today: string, ups: { exerciseId: string; tie
 // ---------------------------------------------------------------- Pausentimer
 export function setRest(timer: RestTimer | null) {
   emit({ rest: timer });
+  scheduleRestEnd(timer?.endsAt ?? null);
   db.put('meta', { id: 'rest', timer }).catch(() => undefined);
 }
 

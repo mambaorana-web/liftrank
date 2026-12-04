@@ -77,7 +77,7 @@ Format: Datum · Entscheidung · Begründung · Alternativen
 - **Adaptiver Verbrauch** nach MacroFactor-Prinzip: Energiebilanz über 28 Tage, Gewichtsänderung als Steigung der Ausgleichsgeraden aller Wiegungen (mind. 8 über ≥ 14 Tage). Ein reiner EWMA-Trend hinkt bei seltenem Wiegen hinterher und hat im Review den Verbrauch um bis zu 17 % unterschätzt. Das Vertrauen ergibt sich aus geloggten Tagen, das Ergebnis wird mit der Formel gemischt und auf 75–130 % begrenzt. Bei Jugendlichen bezieht sich die 85-%-Untergrenze immer auf den höheren Wert aus Formel und Messung.
 - **Wochenplan-Stabilität:** Die beim ersten Erzeugen gewählten Gerichte werden in `nutri.plan.locked` festgeschrieben. Spätere Zieländerungen skalieren nur die Mengen. Jede Mahlzeit hat ihren eigenen Zufalls-Seed (Woche|Datum|Index).
 - **Lebensmittel:** eigene, geprüfte Offline-DB (Mittelwerte aus USDA/Nährwerttabellen, Prüfskript gegen 4P+4C+9F+2Ballaststoffe) plus Open Food Facts online (ODbL, Namensnennung). BLS 4.0 als spätere Erweiterung vorgemerkt (Lizenzbedingungen prüfen).
-- **Barcode:** `BarcodeDetector` wo vorhanden (Chrome/Android/Windows); auf dem iPhone Eingabe der Ziffern. Ein WASM-Decoder (ZXing) bleibt Folgeaufgabe, weil er ohne Netzwerk nicht installierbar war.
+- **Barcode (2.1):** Eigener Leser in TypeScript statt ZXing/WASM. Er war ohne Paket-Installation umsetzbar, ist klein (wenige KB) und läuft in jedem Browser und in WKWebView. `BarcodeDetector` wird bevorzugt, wo es ihn gibt. Chrome auf dem iPhone nutzt in der Regel ebenfalls WebKit, deshalb wäre ein „Chrome statt Safari“-Umweg keine Lösung gewesen.
 - **Navigation:** Training · Ernährung · Ranking · Verlauf · Profil. „Übungen“ bleibt Route (`#/uebungen`) und ist von Training und Profil erreichbar.
 
 ## 2026-12-03 · Trainings-Coach
@@ -85,3 +85,8 @@ Format: Datum · Entscheidung · Begründung · Alternativen
 - **Scheibenrechner** für Multipresse, Plate-Loaded und Langhantel (Greedy über 25/20/15/10/5/2,5/1,25).
 - **Muskel-Woche:** harte Sätze pro Muskelgruppe (sekundär halb), Zielkorridor nach Schoenfeld 2017/Pelland 2024; Erholungspunkt 48 h (kleine) bzw. 72 h (große Gruppen), +bis zu 33 % bei vielen Sätzen.
 - **Coins fürs Training:** +5 pro Trainingstag, +15 pro echtem Rang-Aufstieg (erste Einstufung zählt nicht).
+
+## 2026-12-04 · Native App über Capacitor statt Neuschreiben
+- Ein Code für PWA, iOS und Android. Native Funktionen laufen über `window.Capacitor.Plugins`, nicht über gebündelte npm-Module, damit der Web-Build unverändert bleibt und ohne Capacitor funktioniert (`src/native/bridge.ts`).
+- Richtlinie 4.2 (Mindestfunktionalität): Offline-Betrieb, Taptic Engine, Pausen-Benachrichtigung und Kamera-Scanner sind eingebaut. Ein Homescreen-Widget (WidgetKit) und Apple Health sind als nächste native Ausbaustufe geplant (`docs/APPSTORE.md`).
+- Apple-Developer-Konto: Es braucht Volljährigkeit. Mit 17 legt ein Elternteil das Konto an, eine Übertragung ist später möglich.

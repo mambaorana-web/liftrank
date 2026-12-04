@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.1.0 – 2026-12-04 · Barcode-Scanner überall + App-Store-Vorbereitung
+- **Eigener Barcode-Leser** (`src/nutrition/barcode.ts`) für EAN-13, EAN-8, UPC-A und UPC-E. Er braucht keine Browser-Schnittstelle und läuft deshalb **auch in Safari und Chrome auf dem iPhone** sowie in der späteren App-Store-Version.
+  - Technik: adaptive Schwelle aus lokalem Min/Max, Kanten mit Subpixel-Genauigkeit, je 28 Zeilen und Spalten, beide Leserichtungen, Prüfziffer, Bestätigung über zwei Kamerabilder.
+  - Liest Codes ab etwa 1,6 px pro Strich, schräg bis 8°, kopfüber, hochkant, unscharf, verrauscht und bei Licht-Verlauf. Braucht etwa 4 ms pro Kamerabild.
+  - Wo der Browser einen eingebauten Detektor hat (Chrome auf Android, Windows, macOS), wird dieser genutzt.
+- **Scanner-Oberfläche:** Live-Kamera mit Rahmen und Scanlinie, Licht-Schalter (wo die Kamera eine Lampe hat), **Foto-Fallback** (Barcode aus Foto lesen) und Nummer eintippen.
+- **Wochenplan:** Proteinquellen werden bei großen Portionen höchstens 1,5-fach vergrößert, die Feinjustierung bringt das Protein in den Korridor 90–120 %.
+  - Ergebnis über alle Profile: Kalorien ±3 %, Protein höchstens 120 % des Ziels (vorher bis 160 %), keine Zutat über 450 g.
+- **Trainings- und Ruhetag:** Nach einem Training gilt automatisch das höhere Trainingstag-Ziel, mit zusätzlichen Kohlenhydraten, auch im Plan. An vergangenen Tagen ohne Training gilt das Ruhetag-Ziel.
+- **App-Store-Vorbereitung mit Capacitor 8:**
+  - `capacitor.config.json` und die native Brücke `src/native/bridge.ts`: Taptic-Engine-Haptik und Benachrichtigung bei Pausenende, im Browser mit automatischem Fallback.
+  - Kein Service Worker in der App.
+  - `scripts/native-setup.mjs` trägt Kamera- und Foto-Begründungen ein und setzt Hochformat und Verschlüsselungsangabe (iOS) bzw. die Berechtigungen (Android).
+  - App-Icon 1024 px ohne Transparenz und Splash in `assets/`, Store-Screenshots mit 1320 × 2868 px (`e2e/store-screenshots.mjs`).
+  - Anleitung `docs/APPSTORE.md` und Datenschutzerklärung `docs/DATENSCHUTZ.md`.
+- Tests: 70 Unit-Tests (neu: Barcode, native Brücke, Planer mit echten Rezepten). Neuer E2E-Test `e2e/barcode.mjs` mit künstlicher Kamera in Chrome, also dem echten Kamera-Ablauf und dem eigenen Leser.
+
 ## 2.0.0 – 2026-12-04 · Ernährung & Trainings-Coach (Auftrag: docs/prompts/2026-12-03-liftrank-2.0.md, Analyse: docs/research/wettbewerb.md)
 - **Neuer Tab „Ernährung“:** Kalorien-Ring, Makros, Ballaststoffe, Zucker, Wasser. Tage vor- und zurückblättern. Einträge bearbeiten und löschen (mit Rückgängig). „Gestern wiederholen“, Schnell-Eintrag nur mit kcal, eigene Lebensmittel, Favoriten und Zuletzt-Liste.
 - **Ziel-Assistent:** Ziel (Aufbau, Halten, Abnehmen), Größe, Gewicht, **Körperfettanteil (KFA)**, Zielgewicht mit Prognose, Tempo, Alltag, Trainingstage, Ernährungsform (alles, pescetarisch, vegetarisch, vegan), laktose- und glutenfrei, Ausschlüsse (Nüsse, Schwein, Fisch, Ei, Soja), 3–5 Mahlzeiten.

@@ -165,6 +165,11 @@ async function run(name, ctxOpts) {
   const pt = await page.locator('.sheet').last().innerText();
   check(/25 \+ 5 \+ 1,25/.test(pt), 'Scheibenrechner: 62,5 kg → 25 + 5 + 1,25 je Seite');
   await shot('09-scheiben');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  await page.getByTestId('tab-ernaehrung').click();
+  const dt = await page.getByTestId('day-type').innerText();
+  check(/Trainingstag \(\+\d+\)/.test(dt), `Nach dem Training gilt das Trainingstag-Ziel (${dt})`);
   await ctx.close();
 }
 

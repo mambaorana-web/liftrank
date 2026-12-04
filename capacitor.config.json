@@ -1,0 +1,19 @@
+{
+  "appId": "de.liftrank.app",
+  "appName": "LiftRank",
+  "webDir": "dist",
+  "backgroundColor": "#0b0e22",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0b0e22",
+    "scheme": "LiftRank"
+  },
+  "android": {
+    "backgroundColor": "#0b0e22"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#E6C27A"
+    }
+  }
+}
