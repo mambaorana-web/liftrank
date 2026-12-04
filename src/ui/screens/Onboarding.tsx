@@ -5,12 +5,18 @@ import { todayStr } from '../format';
 import { Icon } from '../icons';
 import { Field, NumberField } from '../components/kit';
 import { DeviceCheck } from './Profile';
+import { isNative } from '../../native/bridge';
 
 export function isIOS() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 export function isStandalone() {
   return window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
+/** Läuft LiftRank schon als App (iPhone-App aus AltStore/App Store oder installierte Web-App)? Dann braucht es keine Installationsanleitung. */
+export function isInstalled() {
+  return isNative() || isStandalone();
 }
 
 export function InstallGuide() {
@@ -45,7 +51,9 @@ export function Onboarding() {
   const [birth, setBirth] = useState(s.profile.birthDate ?? '');
   const [bw, setBw] = useState<number | null>(s.profile.bodyweightKg ?? null);
   const [height, setHeight] = useState<number | null>(s.profile.heightCm ?? null);
-  const steps = 4;
+  const installed = isInstalled();
+  const steps = installed ? 3 : 4;
+  const last = steps - 1;
   const next = () => setStep((x) => Math.min(steps - 1, x + 1));
   const finish = () => updateProfile({ onboarded: true });
   const age = ageAt(birth || undefined, Date.now());
@@ -92,10 +100,10 @@ export function Onboarding() {
         {step === 2 && (
           <>
             <h1>Geräte prüfen</h1>
-            <DeviceCheck onDone={next} />
+            <DeviceCheck onDone={step === last ? finish : next} />
           </>
         )}
-        {step === 3 && (
+        {step === 3 && !installed && (
           <>
             <h1>Fast fertig</h1>
             <p className="muted">Installiere LiftRank, damit es wie eine echte App startet und deine Daten sicher gespeichert bleiben.</p>
@@ -119,7 +127,8 @@ export function Onboarding() {
             Weiter
           </button>
         )}
-        {step === 2 && <button className="btn ghost" onClick={next} data-testid="onb-next">Später prüfen</button>}
+        {step === 2 && step < last && <button className="btn ghost" onClick={next} data-testid="onb-next">Später prüfen</button>}
+        {step === 2 && step === last && <button className="btn primary" onClick={finish} data-testid="onb-finish">Zur App</button>}
         {step === 3 && <button className="btn primary" onClick={finish} data-testid="onb-finish">Zur App</button>}
       </div>
     </div>

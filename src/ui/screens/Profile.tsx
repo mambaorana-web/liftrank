@@ -8,7 +8,7 @@ import { Field, NumberField, Sheet, Switch, toast } from '../components/kit';
 import { LineChart } from '../components/LineChart';
 import { ComparisonToggle, RankingInfo } from './Ranking';
 import { EquipmentSettings } from './ExerciseDetail';
-import { InstallGuide } from './Onboarding';
+import { InstallGuide, isInstalled } from './Onboarding';
 import { CoinPill, openShop } from '../components/Coins';
 import { Flame, flameStage } from '../components/Flame';
 import { navigate } from '../../app/router';
@@ -194,7 +194,7 @@ export function ProfileScreen() {
 
       <div className="section-title">App</div>
       <div className="card flush list">
-        <button className="list-item" onClick={() => setInstall(true)}><div className="grow"><div className="title">Auf dem Gerät installieren</div><div className="meta">iPhone: Zum Home-Bildschirm · Windows: App installieren</div></div><Icon name="chevron" className="chev" /></button>
+        {!isInstalled() && <button className="list-item" onClick={() => setInstall(true)}><div className="grow"><div className="title">Auf dem Gerät installieren</div><div className="meta">iPhone: Zum Home-Bildschirm · Windows: App installieren</div></div><Icon name="chevron" className="chev" /></button>}
         <button className="list-item" onClick={() => updateProfile({ onboarded: false })}><div className="grow"><div className="title">Einführung erneut zeigen</div></div><Icon name="chevron" className="chev" /></button>
         <button className="list-item" onClick={() => setInfo(true)}><div className="grow"><div className="title">Datenquellen & Methode</div><div className="meta">Strength Level, Symmetric Strength · Stand {STANDARDS_VERSION}</div></div><Icon name="chevron" className="chev" /></button>
       </div>

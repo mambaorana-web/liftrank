@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.1 – Keine Installationshinweise mehr, wenn LiftRank schon als App läuft
+- In der iPhone-App (AltStore) und in der installierten Web-App entfällt der Einführungsschritt „Fast fertig“ (Installationsanleitung) und der Profil-Eintrag „Auf dem Gerät installieren“. Im normalen Browser bleiben beide.
+- Neuer E2E-Test `e2e/installed.mjs`.
+
 ## 2.3.0 – Eigene iPhone-App für den Eigengebrauch (AltStore)
 - **Widgets** für den Home-Bildschirm (WidgetKit): *Rang* (klein/mittel, mit Serie, Schritten, Coins) und *Schritte* (klein + Sperrbildschirm-Ring).
 - **Home-Symbol wechselt** mit dem Shop-Logo (Blitz, Krone, Lorbeer; Klassik = Standard) über ein eigenes Capacitor-Plugin „LiftRankNative“.
