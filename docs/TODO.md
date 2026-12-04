@@ -40,7 +40,7 @@
 ## App Store (siehe docs/APPSTORE.md)
 - [ ] `npm install` + `npm run native:add:ios` auf einem Mac ausführen, auf dem iPhone testen.
 - [ ] Apple-Developer-Konto (Elternteil), Bundle-ID festlegen, Datenschutzerklärung veröffentlichen.
-- [ ] Homescreen-Widget (WidgetKit, Swift) – stärkt die Prüfung nach Richtlinie 4.2.
+- [x] Homescreen-Widget (WidgetKit) + Symbol-Wechsel – 2.3.0, noch nicht auf echtem iPhone getestet (docs/ALTSTORE.md)
 - [x] Apple Health: Schritte lesen (2.2).
 - [ ] Apple Health: Körpergewicht und Trainings schreiben.
 - [ ] Live Activity für den Pausentimer.

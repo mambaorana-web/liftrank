@@ -105,3 +105,6 @@ Format: Datum · Entscheidung · Begründung · Alternativen
 ## 2026-12-04 · Rang-Fenster 4 Wochen (statt 90 Tage)
 - Wunsch des Nutzers: Der aktuelle Rang soll die aktuelle Form zeigen. Mit 90 Tagen blieb ein einzelner Spitzensatz drei Monate lang stehen, auch nach Leistungsabfall oder Pause.
 - 28 Tage sind lang genug für Deload-Wochen oder eine Woche Krankheit, ohne dass der Rang sofort fällt. `WINDOW_DAYS` in `src/ranking/engine.ts`; der Allzeit-Rang ist unverändert.
+
+## Eigene native iOS-App für den Eigengebrauch (2.3.0)
+Web-Apps (PWA) können weder Widgets noch das Home-Symbol ändern – das ist eine iOS-Grenze. Deshalb: Capacitor-App + WidgetKit, gebaut per GitHub Actions (kein Mac), installiert über AltStore. Datenübernahme per Backup-Datei, da die native App eine eigene Datenbank hat. App-Group-Kennung wird zur Laufzeit aus `ALTAppGroups` gelesen, weil AltStore sie anpasst. HealthKit ist im Workflow abschaltbar, falls die kostenlose Apple-ID es ablehnt.

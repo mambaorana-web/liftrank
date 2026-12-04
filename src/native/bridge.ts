@@ -172,3 +172,46 @@ export async function readDailySteps(days = 14, now = new Date()): Promise<Recor
     return null;
   }
 }
+
+// ---------------------------------------------------------------- Eigenes Plugin „LiftRankNative“ (nur iOS-App): Widgets + Home-Symbol
+// Swift-Quelltext: native/ios/App/LiftRankNativePlugin.swift
+interface LiftRankNativePlugin {
+  setWidgetData(o: { json: string }): Promise<unknown>;
+  setAppIcon(o: { name: string }): Promise<{ changed: boolean }>;
+}
+
+let lastWidgetJson = '';
+/** Schickt die Widget-Daten an die iOS-App (App Group). Gleiche Daten werden nicht erneut gesendet. */
+export function pushWidgetData(json: string): void {
+  if (json === lastWidgetJson) return;
+  const p = plugin<LiftRankNativePlugin>('LiftRankNative');
+  if (!p || platform() !== 'ios') return;
+  lastWidgetJson = json;
+  p.setWidgetData({ json })?.catch?.(() => {
+    lastWidgetJson = ''; // beim nächsten Mal erneut versuchen
+  });
+}
+
+/** Zuordnung Shop-Logo → alternatives App-Symbol. Klassik ist das Standard-Symbol (leerer Name). */
+export function iconNameFor(logo: string): string {
+  return logo === 'klassik' || !/^[a-z]+$/.test(logo) ? '' : logo;
+}
+
+let lastIcon: string | null = null;
+/** Wechselt das Home-Symbol passend zum gewählten Logo (iOS zeigt dabei einmal einen Hinweis). */
+export function setAppIcon(logo: string): void {
+  const name = iconNameFor(logo);
+  if (name === lastIcon) return;
+  const p = plugin<LiftRankNativePlugin>('LiftRankNative');
+  if (!p || platform() !== 'ios') return;
+  lastIcon = name;
+  p.setAppIcon({ name })?.catch?.(() => {
+    lastIcon = null;
+  });
+}
+
+/** Nur für Tests */
+export function _resetNativeExtras() {
+  lastWidgetJson = '';
+  lastIcon = null;
+}

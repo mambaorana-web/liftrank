@@ -1,6 +1,7 @@
 /** Erzeugt alle App-Icons aus src/rewards/logos.ts (benötigt sharp). Aufruf: npm run icons */
 import sharp from 'sharp';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+mkdirSync('native/ios/icons', { recursive: true });
 import { LOGO_IDS, logoSvg } from '../src/rewards/logos.ts';
 
 for (const id of LOGO_IDS) {
@@ -15,6 +16,11 @@ for (const id of LOGO_IDS) {
   }
   await sharp(full).resize(192).png().toFile(`public/icons/logo-${id}-192.png`);
   await sharp(mask).resize(180).png().toFile(`public/icons/logo-${id}-apple.png`);
+  // Alternative App-Symbole der nativen iOS-App (Klassik ist das Standard-Symbol)
+  if (id !== 'klassik') {
+    await sharp(mask).resize(120).png().toFile(`native/ios/icons/icon-${id}@2x.png`);
+    await sharp(mask).resize(180).png().toFile(`native/ios/icons/icon-${id}@3x.png`);
+  }
 }
 // App-Store-/Play-Store-Quellen für @capacitor/assets: 1024er-Icon OHNE Transparenz (Pflicht bei Apple) und Splash
 import { mkdirSync } from 'node:fs';

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0 – Eigene iPhone-App für den Eigengebrauch (AltStore)
+- **Widgets** für den Home-Bildschirm (WidgetKit): *Rang* (klein/mittel, mit Serie, Schritten, Coins) und *Schritte* (klein + Sperrbildschirm-Ring).
+- **Home-Symbol wechselt** mit dem Shop-Logo (Blitz, Krone, Lorbeer; Klassik = Standard) über ein eigenes Capacitor-Plugin „LiftRankNative“.
+- **Cloud-Build ohne Mac:** `.github/workflows/ios.yml` baut eine ungesignierte `.ipa` (macOS-Runner), die AltStore mit der eigenen Apple-ID signiert; Berechtigungen (App Group, optional HealthKit) werden mit `ldid` eingebettet.
+- `scripts/native-setup.mjs` kopiert Swift-Dateien/Symbole, patcht Storyboard und Info.plist; `scripts/ios-patch.rb` legt das Widget-Ziel im Xcode-Projekt an.
+- Anleitung: `docs/ALTSTORE.md`. Nicht auf echtem iPhone getestet (Swift lässt sich unter Linux nicht kompilieren).
+
 ## 2.2.1 – 2026-12-04 · Feinschliff nach iPhone-Test
 - **Umschalter** (z. B. Ernährungsform, Mahlzeiten, Tempo): Die Markierung misst jetzt den tatsächlich gewählten Knopf aus. Sie sitzt exakt auf dem Wort, auch wenn die Wörter unterschiedlich lang sind („Alles“ und „Vegetarisch“). Vorher ging sie von gleich breiten Spalten aus und überdeckte Nachbarwörter. Auf sehr schmalen Displays wird die Schrift automatisch etwas kleiner.
 - **Zahlenfelder:** Die Zahl hat Vorrang vor den +/−-Knöpfen. Eine dreistellige Größe wie 183 ist immer ganz sichtbar, ebenso 104,5 kg. Bei wenig Platz werden die Knöpfe kleiner, und zwei Felder nebeneinander rutschen auf schmalen Displays untereinander.

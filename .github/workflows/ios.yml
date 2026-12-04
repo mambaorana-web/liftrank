@@ -1,0 +1,59 @@
+name: iPhone-App bauen (.ipa für AltStore)
+
+# Manuell starten: GitHub → Actions → „iPhone-App bauen“ → Run workflow.
+# Ergebnis: Artefakt „LiftRank-ipa“ (ungesignierte .ipa – AltStore signiert sie mit deiner Apple-ID).
+on:
+  workflow_dispatch:
+    inputs:
+      healthkit:
+        description: 'Apple Health (Schritte) einbauen. Bei Fehler in AltStore: ausschalten und neu bauen.'
+        type: boolean
+        default: true
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      LR_HEALTHKIT: ${{ inputs.healthkit && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Abhängigkeiten
+        run: npm install --no-audit --no-fund
+      - name: Web-App bauen
+        run: npm run build
+      - name: iOS-Projekt erzeugen
+        run: |
+          npx cap add ios
+          npx cap sync ios
+      - name: LiftRank-Ergänzungen (Plugin, Widgets, Symbole, Berechtigungen)
+        run: |
+          node scripts/native-setup.mjs
+          npx @capacitor/assets generate --ios
+          ruby scripts/ios-patch.rb
+      - name: Kompilieren (ohne Signatur)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tail -n 40
+          test -d build/Build/Products/Release-iphoneos/App.app
+      - name: .ipa verpacken (Berechtigungen einbetten)
+        run: |
+          brew install ldid
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          ldid -Sios/App/App/App.entitlements Payload/App.app/App
+          for ex in Payload/App.app/PlugIns/*.appex; do
+            ldid -Sios/App/LiftRankWidget/LiftRankWidget.entitlements "$ex/$(basename "$ex" .appex)"
+          done
+          zip -qry LiftRank.ipa Payload
+          ls -lh LiftRank.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiftRank-ipa
+          path: LiftRank.ipa
+          retention-days: 30

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { activeWorkout, useAppState } from './store';
+import { activeWorkout, getState, useAppState } from './store';
 import { TABS, navigate, useTab } from './router';
 import { Icon } from '../ui/icons';
 import { haptic, ToastHost } from '../ui/components/kit';
@@ -12,7 +12,8 @@ import { ProfileScreen } from '../ui/screens/Profile';
 import { NutritionScreen } from '../ui/screens/Nutrition';
 import { CinematicsHost } from '../ui/components/Cinematics';
 import { startHealthAutoSync } from '../steps/sync';
-import { isNative } from '../native/bridge';
+import { isNative, pushWidgetData, setAppIcon } from '../native/bridge';
+import { buildWidgetSnapshot } from '../native/widgets';
 import { Onboarding } from '../ui/screens/Onboarding';
 import { CineBackground, Intro } from '../ui/components/Cinema';
 import { DailyReward } from '../ui/components/DailyReward';
@@ -26,6 +27,15 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
   useEffect(() => {
     if (s.ready) applyAppearance(s.wallet.theme, s.wallet.logo);
   }, [s.ready, s.wallet.theme, s.wallet.logo]);
+  // Native iOS-App: Home-Symbol passend zum Logo, Daten für die Widgets (leicht verzögert, damit schnelle Eingaben nicht jedes Mal rechnen)
+  useEffect(() => {
+    if (s.ready && isNative()) setAppIcon(s.wallet.logo);
+  }, [s.ready, s.wallet.logo]);
+  useEffect(() => {
+    if (!s.ready || !isNative()) return;
+    const t = setTimeout(() => pushWidgetData(JSON.stringify(buildWidgetSnapshot(getState()))), 1500);
+    return () => clearTimeout(t);
+  }, [s.ready, s.version]);
   // App-Store-Version: Schritte aus Apple Health / Health Connect automatisch übernehmen
   useEffect(() => {
     if (s.ready && isNative()) startHealthAutoSync();

@@ -99,3 +99,39 @@ test('Apple Health: Verfügbarkeit, Zugriff und Tagessummen nach lokalem Datum',
   _resetBridge();
   assert.equal(await healthAvailable(), false);
 });
+
+test('Widgets und Home-Symbol: nur in der iOS-App, ohne doppelte Aufrufe', async () => {
+  const { pushWidgetData, setAppIcon, iconNameFor, _resetBridge, _resetNativeExtras } = await import('../src/native/bridge.ts');
+  _resetBridge();
+  _resetNativeExtras();
+  assert.equal(iconNameFor('klassik'), '');
+  assert.equal(iconNameFor('krone'), 'krone');
+  assert.equal(iconNameFor('../evil'), '');
+  const calls: string[] = [];
+  g.Capacitor = {
+    isNativePlatform: () => true,
+    getPlatform: () => 'ios',
+    Plugins: {
+      LiftRankNative: {
+        setWidgetData: async (o: { json: string }) => { calls.push(`w:${o.json}`); },
+        setAppIcon: async (o: { name: string }) => { calls.push(`i:${o.name}`); return { changed: true }; },
+      },
+    },
+  };
+  pushWidgetData('{"a":1}');
+  pushWidgetData('{"a":1}');
+  pushWidgetData('{"a":2}');
+  setAppIcon('krone');
+  setAppIcon('krone');
+  setAppIcon('klassik');
+  assert.deepEqual(calls, ['w:{"a":1}', 'w:{"a":2}', 'i:krone', 'i:']);
+  // Android / Browser: nichts passiert
+  g.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { LiftRankNative: { setWidgetData: async () => { calls.push('x'); } } } };
+  _resetBridge();
+  _resetNativeExtras();
+  pushWidgetData('{"b":1}');
+  assert.equal(calls.length, 4);
+  delete g.Capacitor;
+  _resetBridge();
+  _resetNativeExtras();
+});
