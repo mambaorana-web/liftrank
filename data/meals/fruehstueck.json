@@ -1,0 +1,1322 @@
+[
+  {
+    "id": "fr-skyr-beeren-hafer",
+    "name": "Skyr-Bowl mit Beeren & Haferflocken",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "skyr-natur",
+        "g": 300,
+        "scalable": true
+      },
+      {
+        "foodId": "haferflocken",
+        "g": 60,
+        "scalable": true
+      },
+      {
+        "foodId": "beerenmischung-tk",
+        "g": 100
+      },
+      {
+        "foodId": "honig",
+        "g": 10
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Skyr in eine Schüssel geben.",
+      "Beeren (TK kurz antauen lassen) und Haferflocken darauf verteilen.",
+      "Mit Honig beträufeln."
+    ]
+  },
+  {
+    "id": "fr-overnight-oats-banane-quark",
+    "name": "Overnight Oats mit Banane & Quark",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "haferflocken",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "fettarme-milch-1-5",
+        "g": 200
+      },
+      {
+        "foodId": "magerquark",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "banane",
+        "g": 100
+      },
+      {
+        "foodId": "zimt",
+        "g": 2
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Haferflocken, Milch, Quark und Zimt in einem Glas verrühren.",
+      "Über Nacht im Kühlschrank quellen lassen.",
+      "Morgens mit Bananenscheiben toppen."
+    ]
+  },
+  {
+    "id": "fr-ruehrei-vollkornbrot",
+    "name": "Rührei mit Vollkornbrot & Tomaten",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "huehnerei-roh",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "vollkornbrot",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      },
+      {
+        "foodId": "tomaten-roh",
+        "g": 120
+      },
+      {
+        "foodId": "schnittlauch",
+        "g": 5
+      }
+    ],
+    "prepMin": 10,
+    "steps": [
+      "Eier verquirlen, salzen und pfeffern.",
+      "In einer Pfanne mit Öl bei mittlerer Hitze stocken lassen.",
+      "Mit Schnittlauch bestreuen, mit Brot und Tomaten servieren."
+    ]
+  },
+  {
+    "id": "fr-protein-pancakes-banane",
+    "name": "Protein-Pancakes mit Banane",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "protein-pancake-mix",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "fettarme-milch-1-5",
+        "g": 150
+      },
+      {
+        "foodId": "banane",
+        "g": 100
+      },
+      {
+        "foodId": "ahornsirup",
+        "g": 15
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Pancake-Mix mit Milch glatt rühren.",
+      "Kleine Pancakes in wenig Öl von beiden Seiten goldbraun backen.",
+      "Mit Bananenscheiben und Ahornsirup servieren."
+    ]
+  },
+  {
+    "id": "fr-quark-apfel-zimt-walnuss",
+    "name": "Apfel-Zimt-Quark mit Haferflocken & Walnüssen",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "magerquark",
+        "g": 250,
+        "scalable": true
+      },
+      {
+        "foodId": "haferflocken",
+        "g": 50,
+        "scalable": true
+      },
+      {
+        "foodId": "apfel",
+        "g": 150
+      },
+      {
+        "foodId": "walnuesse",
+        "g": 15
+      },
+      {
+        "foodId": "zimt",
+        "g": 2
+      },
+      {
+        "foodId": "wasser",
+        "g": 30
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Quark mit etwas Wasser cremig rühren.",
+      "Apfel klein schneiden und mit Zimt unterheben.",
+      "Haferflocken und gehackte Walnüsse darüberstreuen."
+    ]
+  },
+  {
+    "id": "fr-tofu-scramble-toast",
+    "name": "Tofu-Scramble mit Vollkornbrot",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "tofu-natur",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "vollkornbrot",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 80
+      },
+      {
+        "foodId": "spinat-roh",
+        "g": 50
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      },
+      {
+        "foodId": "currypulver",
+        "g": 2
+      }
+    ],
+    "prepMin": 12,
+    "steps": [
+      "Tofu mit der Gabel zerbröseln, Paprika würfeln.",
+      "Paprika in Öl anbraten, Tofu und Curry dazugeben und 5 Minuten braten.",
+      "Spinat unterheben, mit Salz und Pfeffer abschmecken und mit Brot servieren."
+    ]
+  },
+  {
+    "id": "fr-erdnuss-oats-vegan",
+    "name": "Erdnuss-Bananen-Oats mit Sojadrink",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "haferflocken",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "sojadrink-ungesuesst",
+        "g": 250
+      },
+      {
+        "foodId": "veganes-proteinpulver",
+        "g": 20,
+        "scalable": true
+      },
+      {
+        "foodId": "erdnussbutter-100",
+        "g": 15,
+        "scalable": true
+      },
+      {
+        "foodId": "banane",
+        "g": 100
+      }
+    ],
+    "prepMin": 8,
+    "steps": [
+      "Haferflocken mit Sojadrink aufkochen und 3 Minuten quellen lassen.",
+      "Proteinpulver einrühren (ggf. etwas Wasser zugeben).",
+      "Mit Banane und Erdnussmus toppen."
+    ]
+  },
+  {
+    "id": "fr-bagel-lachs-frischkaese",
+    "name": "Bagel mit Räucherlachs & Frischkäse",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "bagel",
+        "g": 110,
+        "scalable": true
+      },
+      {
+        "foodId": "raeucherlachs",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "frischkaese-leicht",
+        "g": 30
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 50
+      },
+      {
+        "foodId": "zitrone",
+        "g": 5
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Bagel aufschneiden und toasten.",
+      "Mit Frischkäse bestreichen.",
+      "Mit Lachs und Gurkenscheiben belegen, mit Zitrone beträufeln."
+    ]
+  },
+  {
+    "id": "fr-eiweissbrot-avocado-ei",
+    "name": "Eiweißbrot mit Avocado & Ei",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "eiweissbrot",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "ei-gekocht",
+        "g": 120,
+        "scalable": true
+      },
+      {
+        "foodId": "avocado",
+        "g": 50
+      },
+      {
+        "foodId": "tomaten-roh",
+        "g": 80
+      }
+    ],
+    "prepMin": 12,
+    "steps": [
+      "Eier 8–9 Minuten kochen, abschrecken und pellen.",
+      "Avocado mit der Gabel zerdrücken und aufs Brot streichen.",
+      "Mit Ei- und Tomatenscheiben belegen, salzen und pfeffern."
+    ]
+  },
+  {
+    "id": "fr-huettenkaese-brot-tomate",
+    "name": "Vollkornbrot mit Hüttenkäse & Tomate",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "vollkornbrot",
+        "g": 120,
+        "scalable": true
+      },
+      {
+        "foodId": "huettenkaese",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "tomaten-roh",
+        "g": 100
+      },
+      {
+        "foodId": "schnittlauch",
+        "g": 5
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Brot in Scheiben schneiden.",
+      "Hüttenkäse daraufstreichen.",
+      "Mit Tomatenscheiben und Schnittlauch belegen, pfeffern."
+    ]
+  },
+  {
+    "id": "fr-gemuese-omelett-kaese",
+    "name": "Gemüse-Omelett mit Käse & Toast",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "huehnerei-roh",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "gouda-leicht",
+        "g": 30
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 80
+      },
+      {
+        "foodId": "champignons-roh",
+        "g": 80
+      },
+      {
+        "foodId": "vollkorntoast",
+        "g": 60,
+        "scalable": true
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      }
+    ],
+    "prepMin": 12,
+    "steps": [
+      "Paprika und Pilze klein schneiden und in Öl anbraten.",
+      "Verquirlte Eier darübergießen, Käse darüberstreuen.",
+      "Bei kleiner Hitze mit Deckel stocken lassen, mit Toast servieren."
+    ]
+  },
+  {
+    "id": "fr-griechischer-joghurt-granola",
+    "name": "Griechischer Joghurt mit Knuspermüsli & Erdbeeren",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "griechischer-joghurt-2",
+        "g": 300,
+        "scalable": true
+      },
+      {
+        "foodId": "knuspermuesli-beeren",
+        "g": 50,
+        "scalable": true
+      },
+      {
+        "foodId": "erdbeeren",
+        "g": 100
+      }
+    ],
+    "prepMin": 3,
+    "steps": [
+      "Joghurt in eine Schale geben.",
+      "Erdbeeren schneiden und mit dem Müsli darauf verteilen."
+    ]
+  },
+  {
+    "id": "fr-protein-porridge-banane",
+    "name": "Protein-Porridge mit Banane",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "protein-porridge-mischung",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "fettarme-milch-1-5",
+        "g": 250
+      },
+      {
+        "foodId": "banane",
+        "g": 80
+      },
+      {
+        "foodId": "zimt",
+        "g": 2
+      }
+    ],
+    "prepMin": 6,
+    "steps": [
+      "Porridge-Mischung mit Milch aufkochen.",
+      "2–3 Minuten unter Rühren quellen lassen.",
+      "Mit Banane und Zimt servieren."
+    ]
+  },
+  {
+    "id": "fr-skyr-chia-mango",
+    "name": "Skyr-Chia-Bowl mit Mango",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "skyr-natur",
+        "g": 250,
+        "scalable": true
+      },
+      {
+        "foodId": "chiasamen",
+        "g": 20
+      },
+      {
+        "foodId": "haferflocken",
+        "g": 40,
+        "scalable": true
+      },
+      {
+        "foodId": "mango",
+        "g": 120
+      },
+      {
+        "foodId": "wasser",
+        "g": 50
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Skyr mit Chiasamen und etwas Wasser verrühren (am besten 10 Minuten oder über Nacht quellen lassen).",
+      "Mango würfeln.",
+      "Mit Haferflocken und Mango toppen."
+    ]
+  },
+  {
+    "id": "fr-schinken-kaese-broetchen",
+    "name": "Vollkornbrötchen mit Schinken & Käse",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "vollkornbroetchen",
+        "g": 120,
+        "scalable": true
+      },
+      {
+        "foodId": "kochschinken",
+        "g": 60,
+        "scalable": true
+      },
+      {
+        "foodId": "gouda-leicht",
+        "g": 30
+      },
+      {
+        "foodId": "frischkaese-leicht",
+        "g": 20
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 60
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Brötchen aufschneiden und dünn mit Frischkäse bestreichen.",
+      "Mit Schinken, Käse und Gurkenscheiben belegen."
+    ]
+  },
+  {
+    "id": "fr-putenbrust-sandwich",
+    "name": "Putenbrust-Sandwich mit Käse",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "vollkorntoast",
+        "g": 120,
+        "scalable": true
+      },
+      {
+        "foodId": "putenbrust-aufschnitt",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "frischkaese-leicht",
+        "g": 30
+      },
+      {
+        "foodId": "gouda-leicht",
+        "g": 20
+      },
+      {
+        "foodId": "tomaten-roh",
+        "g": 60
+      },
+      {
+        "foodId": "kopfsalat",
+        "g": 20
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Toast rösten und mit Frischkäse bestreichen.",
+      "Mit Putenbrust, Käse, Tomate und Salat belegen und zusammenklappen."
+    ]
+  },
+  {
+    "id": "fr-shakshuka-feta",
+    "name": "Shakshuka mit Feta & Fladenbrot",
+    "slots": [
+      "fruehstueck",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "huehnerei-roh",
+        "g": 120,
+        "scalable": true
+      },
+      {
+        "foodId": "tomaten-gehackt-dose",
+        "g": 250
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 100
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 50
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 8
+      },
+      {
+        "foodId": "fladenbrot",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "feta",
+        "g": 25
+      },
+      {
+        "foodId": "paprikapulver",
+        "g": 2
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Zwiebel und Paprika würfeln und in Olivenöl 5 Minuten anbraten.",
+      "Tomaten und Paprikapulver dazugeben, 5 Minuten köcheln lassen.",
+      "Mulden formen, Eier hineingleiten lassen und zugedeckt 6–8 Minuten stocken lassen.",
+      "Feta darüberbröseln, mit Fladenbrot servieren."
+    ]
+  },
+  {
+    "id": "fr-bircher-muesli-quark",
+    "name": "Bircher-Müsli mit Quark",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "haferflocken",
+        "g": 60,
+        "scalable": true
+      },
+      {
+        "foodId": "magerquark",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "fettarme-milch-1-5",
+        "g": 100
+      },
+      {
+        "foodId": "apfel",
+        "g": 100
+      },
+      {
+        "foodId": "rosinen",
+        "g": 15
+      },
+      {
+        "foodId": "haselnuesse",
+        "g": 10
+      }
+    ],
+    "prepMin": 8,
+    "steps": [
+      "Haferflocken mit Milch verrühren und 10 Minuten (oder über Nacht) quellen lassen.",
+      "Apfel grob reiben und mit dem Quark unterrühren.",
+      "Mit Rosinen und gehackten Haselnüssen bestreuen."
+    ]
+  },
+  {
+    "id": "fr-kichererbsen-omelett",
+    "name": "Kichererbsen-Omelett mit Tofu & Spinat",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "kichererbsenmehl",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "tofu-natur",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "wasser",
+        "g": 120
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 80
+      },
+      {
+        "foodId": "spinat-roh",
+        "g": 60
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 8
+      },
+      {
+        "foodId": "currypulver",
+        "g": 2
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Kichererbsenmehl mit Wasser, Curry und Salz zu einem glatten Teig verrühren.",
+      "Paprika und zerbröselten Tofu in Öl anbraten.",
+      "Teig darübergießen, Spinat darauf verteilen und bei mittlerer Hitze 4–5 Minuten pro Seite backen."
+    ]
+  },
+  {
+    "id": "fr-raeuchertofu-hummus-brot",
+    "name": "Hummus-Brot mit Räuchertofu",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "vollkornbrot",
+        "g": 120,
+        "scalable": true
+      },
+      {
+        "foodId": "hummus",
+        "g": 40
+      },
+      {
+        "foodId": "raeuchertofu",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 60
+      },
+      {
+        "foodId": "tomaten-roh",
+        "g": 60
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Brot mit Hummus bestreichen.",
+      "Räuchertofu in dünne Scheiben schneiden und auflegen.",
+      "Mit Gurke und Tomate belegen, pfeffern."
+    ]
+  },
+  {
+    "id": "fr-seidentofu-erdnuss-porridge",
+    "name": "Cremiges Erdnuss-Porridge mit Seidentofu",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "haferflocken",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "seidentofu",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "sojadrink-ungesuesst",
+        "g": 150
+      },
+      {
+        "foodId": "erdnussbutter-100",
+        "g": 15,
+        "scalable": true
+      },
+      {
+        "foodId": "heidelbeeren",
+        "g": 80
+      }
+    ],
+    "prepMin": 8,
+    "steps": [
+      "Seidentofu mit Sojadrink glatt pürieren.",
+      "Mit den Haferflocken in einem Topf aufkochen und 3 Minuten quellen lassen.",
+      "Mit Erdnussmus und Heidelbeeren toppen."
+    ]
+  },
+  {
+    "id": "fr-french-toast-skyr",
+    "name": "French Toast mit Skyr & Beeren",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "vollkorntoast",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "huehnerei-roh",
+        "g": 120,
+        "scalable": true
+      },
+      {
+        "foodId": "fettarme-milch-1-5",
+        "g": 80
+      },
+      {
+        "foodId": "zimt",
+        "g": 2
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      },
+      {
+        "foodId": "skyr-natur",
+        "g": 150
+      },
+      {
+        "foodId": "beerenmischung-tk",
+        "g": 100
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Eier mit Milch und Zimt verquirlen.",
+      "Toastscheiben darin wenden und in Öl goldbraun braten.",
+      "Mit Skyr und Beeren servieren."
+    ]
+  },
+  {
+    "id": "fr-lachs-ruehrei-glutenfrei",
+    "name": "Rührei mit Räucherlachs auf glutenfreiem Brot",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "huehnerei-roh",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "raeucherlachs",
+        "g": 50
+      },
+      {
+        "foodId": "glutenfreies-brot",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      },
+      {
+        "foodId": "schnittlauch",
+        "g": 5
+      }
+    ],
+    "prepMin": 10,
+    "steps": [
+      "Eier verquirlen und in Öl cremig stocken lassen.",
+      "Lachs in Streifen schneiden und kurz vor Ende unterheben.",
+      "Mit Schnittlauch auf dem Brot servieren."
+    ]
+  },
+  {
+    "id": "fr-quark-hafer-pfannkuchen",
+    "name": "Quark-Hafer-Pfannkuchen mit Apfelmus",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "haferflocken",
+        "g": 60,
+        "scalable": true
+      },
+      {
+        "foodId": "magerquark",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "huehnerei-roh",
+        "g": 100
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      },
+      {
+        "foodId": "apfelmus",
+        "g": 100
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Haferflocken, Quark und Eier zu einem Teig pürieren oder verrühren.",
+      "Kleine Pfannkuchen in wenig Öl bei mittlerer Hitze ausbacken.",
+      "Mit Apfelmus servieren."
+    ]
+  },
+  {
+    "id": "fr-bananen-hafer-shake",
+    "name": "Bananen-Hafer-Shake mit Skyr",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "skyr-natur",
+        "g": 250,
+        "scalable": true
+      },
+      {
+        "foodId": "banane",
+        "g": 120
+      },
+      {
+        "foodId": "haferflocken",
+        "g": 40,
+        "scalable": true
+      },
+      {
+        "foodId": "fettarme-milch-1-5",
+        "g": 200
+      },
+      {
+        "foodId": "erdnussbutter-100",
+        "g": 15
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Alle Zutaten in einen Mixer geben.",
+      "Cremig mixen und sofort trinken."
+    ]
+  },
+  {
+    "id": "fr-avocado-toast-pochiertes-ei",
+    "name": "Avocado-Toast mit pochierten Eiern",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "vollkorntoast",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "avocado",
+        "g": 60
+      },
+      {
+        "foodId": "ei-pochiert",
+        "g": 120,
+        "scalable": true
+      },
+      {
+        "foodId": "chili-rot",
+        "g": 3
+      },
+      {
+        "foodId": "zitrone",
+        "g": 5
+      }
+    ],
+    "prepMin": 12,
+    "steps": [
+      "Wasser mit einem Schuss Essig zum Sieden bringen, Eier 3–4 Minuten pochieren.",
+      "Toast rösten, Avocado mit Zitrone und Salz zerdrücken und aufstreichen.",
+      "Eier darauflegen und mit Chili bestreuen."
+    ]
+  },
+  {
+    "id": "fr-hirse-porridge-beeren",
+    "name": "Hirse-Porridge mit Beeren (glutenfrei)",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "hirse-roh",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "laktosefreie-milch-1-5",
+        "g": 250
+      },
+      {
+        "foodId": "magerquark-laktosefrei",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "beerenmischung-tk",
+        "g": 100
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Hirse heiß abspülen und mit der Milch 10–12 Minuten leise köcheln lassen.",
+      "Etwas abkühlen lassen und den Quark unterrühren.",
+      "Mit Beeren servieren."
+    ]
+  },
+  {
+    "id": "fr-gf-oats-himbeer",
+    "name": "Glutenfreie Joghurt-Oats mit Himbeeren",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "haferflocken-glutenfrei",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "laktosefreier-joghurt",
+        "g": 200
+      },
+      {
+        "foodId": "magerquark-laktosefrei",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "himbeeren",
+        "g": 100
+      },
+      {
+        "foodId": "honig",
+        "g": 10
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Haferflocken mit Joghurt und Quark verrühren.",
+      "10 Minuten quellen lassen oder über Nacht kalt stellen.",
+      "Mit Himbeeren und Honig toppen."
+    ]
+  },
+  {
+    "id": "fr-bauernfruehstueck",
+    "name": "Bauernfrühstück mit Schinken",
+    "slots": [
+      "fruehstueck",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "kartoffeln-roh",
+        "g": 250,
+        "scalable": true
+      },
+      {
+        "foodId": "huehnerei-roh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "kochschinken",
+        "g": 50
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 40
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 8
+      },
+      {
+        "foodId": "schnittlauch",
+        "g": 5
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Kartoffeln würfeln und in Öl 10–12 Minuten knusprig braten.",
+      "Zwiebel und Schinken dazugeben und 2 Minuten mitbraten.",
+      "Verquirlte Eier darübergießen, stocken lassen und mit Schnittlauch bestreuen."
+    ]
+  },
+  {
+    "id": "fr-protein-muesli-milch",
+    "name": "Protein-Müsli mit Milch & Banane",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "protein-muesli",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "fettarme-milch-1-5",
+        "g": 250
+      },
+      {
+        "foodId": "banane",
+        "g": 80
+      }
+    ],
+    "prepMin": 2,
+    "steps": [
+      "Müsli in eine Schüssel geben.",
+      "Milch darübergießen und mit Bananenscheiben toppen."
+    ]
+  },
+  {
+    "id": "fr-vegane-pancakes",
+    "name": "Vegane Protein-Pancakes",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "haferflocken",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "veganes-proteinpulver",
+        "g": 25,
+        "scalable": true
+      },
+      {
+        "foodId": "banane",
+        "g": 100
+      },
+      {
+        "foodId": "sojadrink-ungesuesst",
+        "g": 150
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      },
+      {
+        "foodId": "ahornsirup",
+        "g": 10
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Haferflocken, Proteinpulver, halbe Banane und Sojadrink zu einem Teig pürieren.",
+      "Kleine Pancakes in wenig Öl von beiden Seiten backen.",
+      "Mit restlicher Banane und Ahornsirup servieren."
+    ]
+  },
+  {
+    "id": "fr-raeuchertofu-broetchen-ajvar",
+    "name": "Vollkornbrötchen mit Räuchertofu & Ajvar",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "vollkornbroetchen",
+        "g": 120,
+        "scalable": true
+      },
+      {
+        "foodId": "raeuchertofu",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "ajvar",
+        "g": 30
+      },
+      {
+        "foodId": "kopfsalat",
+        "g": 20
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 50
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Brötchen aufschneiden und mit Ajvar bestreichen.",
+      "Räuchertofu in Scheiben schneiden und kurz anbraten oder kalt auflegen.",
+      "Mit Salat und Gurke belegen."
+    ]
+  },
+  {
+    "id": "fr-tofu-fruehstuecks-burrito",
+    "name": "Veganer Frühstücks-Burrito",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "weizentortilla-wrap",
+        "g": 65,
+        "scalable": true
+      },
+      {
+        "foodId": "tofu-natur",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "schwarze-bohnen-dose",
+        "g": 60
+      },
+      {
+        "foodId": "salsa-dip",
+        "g": 40
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 60
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      }
+    ],
+    "prepMin": 12,
+    "steps": [
+      "Tofu zerbröseln und mit Paprika in Öl anbraten, würzen.",
+      "Bohnen abspülen und kurz mit erwärmen.",
+      "Alles mit Salsa auf den Wrap geben und einrollen."
+    ]
+  },
+  {
+    "id": "fr-ei-burrito",
+    "name": "Frühstücks-Burrito mit Ei & Bohnen",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "weizentortilla-wrap",
+        "g": 65,
+        "scalable": true
+      },
+      {
+        "foodId": "huehnerei-roh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "schwarze-bohnen-dose",
+        "g": 60
+      },
+      {
+        "foodId": "gouda-leicht",
+        "g": 20
+      },
+      {
+        "foodId": "salsa-dip",
+        "g": 40
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 3
+      }
+    ],
+    "prepMin": 10,
+    "steps": [
+      "Eier verquirlen und als Rührei in Öl stocken lassen.",
+      "Bohnen abspülen und erwärmen.",
+      "Rührei, Bohnen, Käse und Salsa in den Wrap geben und einrollen."
+    ]
+  },
+  {
+    "id": "fr-schoko-protein-oats",
+    "name": "Schoko-Protein-Oats",
+    "slots": [
+      "fruehstueck"
+    ],
+    "items": [
+      {
+        "foodId": "haferflocken",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "fettarme-milch-1-5",
+        "g": 250
+      },
+      {
+        "foodId": "whey-konzentrat",
+        "g": 25,
+        "scalable": true
+      },
+      {
+        "foodId": "kakaopulver-instant",
+        "g": 10
+      },
+      {
+        "foodId": "banane",
+        "g": 80
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Haferflocken in Milch aufkochen und kurz quellen lassen.",
+      "Vom Herd nehmen, Whey und Kakao einrühren.",
+      "Mit Bananenscheiben servieren."
+    ]
+  }
+]

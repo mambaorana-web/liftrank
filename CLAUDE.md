@@ -316,7 +316,8 @@ Bankdrücken (Langhantel), Schrägbankdrücken (Kurzhantel), Schulterdrücken (M
 ## 12a. Folgeaufträge
 - `docs/prompts/2026-12-03-trainingsplaene-und-muskelkarte.md` – Trainingspläne & neue Muskelkarte (umgesetzt in 1.2.0).
 - `docs/prompts/2026-12-03-coins-und-shop.md` – Coins, Login-Streak & Coin-Shop (umgesetzt in 1.3.0).
+- `docs/prompts/2026-12-03-liftrank-2.0.md` – LiftRank 2.0: Ernährung (Kalorien, Makros, adaptiver Verbrauch, Ernährungsplan, Einkaufsliste, große Lebensmittel-DB + Open Food Facts) und Trainings-Coach (umgesetzt in 2.0.0). Wettbewerbsanalyse: `docs/research/wettbewerb.md`.
 
 ## 12. Nicht-Ziele (v1)
 
-Kein Account-Zwang, keine Werbung, keine Abo-Funktionen, kein Ernährungstracking, keine Social-Feeds, keine medizinischen oder Trainingsplan-Versprechen. Hinweis im Profil: Rankings sind Schätzungen auf Basis öffentlicher, teils selbstberichteter Daten – kein Gesundheits- oder Leistungsgutachten.
+Kein Account-Zwang, keine Werbung, keine Abo-Funktionen, (Ernährung seit 2.0 enthalten – mit Schutzgrenzen für Jugendliche, siehe Prompt 2.0 §1), keine Social-Feeds, keine medizinischen oder Trainingsplan-Versprechen. Hinweis im Profil: Rankings sind Schätzungen auf Basis öffentlicher, teils selbstberichteter Daten – kein Gesundheits- oder Leistungsgutachten.

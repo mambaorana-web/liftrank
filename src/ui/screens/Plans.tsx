@@ -1,3 +1,4 @@
+import { PROGRAMS } from '../../training/programs';
 import { useEffect, useMemo, useState } from 'react';
 import { defaultWarmups, deleteTemplate, duplicateTemplate, newTemplate, restoreTemplate, saveTemplate, startWorkout, useAppState, visibleTemplates } from '../../app/store';
 import { MUSCLE_GROUPS, type Exercise, type MuscleGroup, type Template } from '../../data/types';
@@ -29,6 +30,7 @@ export function PlanSection() {
   const s = useAppState();
   const plans = visibleTemplates(s);
   const [edit, setEdit] = useState<Template | null>(null);
+  const [programs, setPrograms] = useState(false);
   const start = (id?: string) => {
     haptic('success');
     startWorkout(id);
@@ -82,6 +84,13 @@ export function PlanSection() {
             <div className="meta">Übungen aus deinem Pool auswählen</div>
           </div>
         </button>
+        <button className="list-item" onClick={() => setPrograms(true)} data-testid="programs">
+          <span className="chip" style={{ padding: 8 }}><Icon name="spark" size={18} /></span>
+          <div className="grow">
+            <div className="title">Fertiges Programm</div>
+            <div className="meta">Ganzkörper, Ober-/Unterkörper oder Push · Pull · Beine</div>
+          </div>
+        </button>
         <button className="list-item" onClick={() => start()}>
           <span className="chip" style={{ padding: 8 }}><Icon name="dumbbell" size={18} /></span>
           <div className="grow">
@@ -92,7 +101,60 @@ export function PlanSection() {
       </div>
 
       {edit && <PlanEditor key={edit.id} plan={edit} onClose={() => setEdit(null)} />}
+      <ProgramSheet open={programs} onClose={() => setPrograms(false)} />
     </>
+  );
+}
+
+function ProgramSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const s = useAppState();
+  const alive = new Set(s.exercises.filter((e) => !e.deletedAt && !e.archived).map((e) => e.id));
+  const existing = new Set(visibleTemplates(s).map((t) => t.name));
+  const add = (p: (typeof PROGRAMS)[number]) => {
+    const now = Date.now();
+    let made = 0;
+    let skipped = 0;
+    p.days.forEach((d, i) => {
+      const items = d.items.filter((x) => alive.has(x.exerciseId));
+      if (!items.length) return;
+      // Schon übernommen? Dann nicht doppelt anlegen
+      if (existing.has(d.name)) {
+        skipped++;
+        return;
+      }
+      made++;
+      // In umgekehrter Reihenfolge „zuletzt benutzt“ setzen, damit Tag 1 oben steht
+      saveTemplate({ id: crypto.randomUUID?.() ?? `${p.id}-${i}-${now}`, createdAt: now, updatedAt: now, deletedAt: null, name: d.name, items, lastUsedAt: now - i * 1000 }, false);
+    });
+    if (!made) {
+      toast(skipped ? `„${p.name}“ ist schon in deinen Plänen` : 'Für dieses Programm fehlen dir die Übungen');
+      return;
+    }
+    haptic('success');
+    toast(`„${p.name}“ angelegt – ${made} ${made === 1 ? 'Plan' : 'Pläne'}${skipped ? ` (${skipped} schon vorhanden)` : ''}`);
+    onClose();
+  };
+  return (
+    <Sheet open={open} onClose={onClose} title="Fertige Programme" wide>
+      <div className="stack">
+        {PROGRAMS.map((p) => (
+          <div key={p.id} className="card" style={{ margin: 0 }}>
+            <div className="spread">
+              <div>
+                <div className="serif" style={{ fontSize: 24 }}>{p.name}</div>
+                <div className="muted small">{p.daysPerWeek}× pro Woche · {p.level}</div>
+              </div>
+              <button className="btn sm primary" onClick={() => add(p)} data-testid={`program-${p.id}`}>Übernehmen</button>
+            </div>
+            <div className="small muted mt">{p.desc}</div>
+            <div className="row wrap mt" style={{ gap: 6 }}>
+              {p.days.map((d) => <span key={d.name} className="chip">{d.name} · {d.items.filter((x) => alive.has(x.exerciseId)).length} Übungen</span>)}
+            </div>
+          </div>
+        ))}
+        <div className="tiny faint">Die Programme nutzen deine Geräte aus „Mein Gym“. Danach kannst du jeden Plan wie gewohnt bearbeiten.</div>
+      </div>
+    </Sheet>
   );
 }
 

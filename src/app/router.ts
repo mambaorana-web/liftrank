@@ -1,17 +1,19 @@
 import { useSyncExternalStore } from 'react';
 
-export type Tab = 'training' | 'verlauf' | 'ranking' | 'uebungen' | 'profil';
+export type Tab = 'training' | 'ernaehrung' | 'ranking' | 'verlauf' | 'profil' | 'uebungen';
+/** Tab-Leiste. „Übungen“ ist weiterhin eine Route, wird aber aus Training und Profil geöffnet. */
 export const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'training', label: 'Training', icon: 'dumbbell' },
-  { id: 'verlauf', label: 'Verlauf', icon: 'clock' },
+  { id: 'ernaehrung', label: 'Ernährung', icon: 'food' },
   { id: 'ranking', label: 'Ranking', icon: 'trophy' },
-  { id: 'uebungen', label: 'Übungen', icon: 'list' },
+  { id: 'verlauf', label: 'Verlauf', icon: 'clock' },
   { id: 'profil', label: 'Profil', icon: 'user' },
 ];
+const ROUTES: Tab[] = ['training', 'ernaehrung', 'ranking', 'verlauf', 'profil', 'uebungen'];
 
 function current(): Tab {
   const h = location.hash.replace(/^#\/?/, '') as Tab;
-  return TABS.some((t) => t.id === h) ? h : 'training';
+  return ROUTES.includes(h) ? h : 'training';
 }
 
 export function navigate(tab: Tab) {

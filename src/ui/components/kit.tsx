@@ -220,6 +220,12 @@ export function NumberField({ value, onChange, step = 1, min, max, suffix, place
             if (n == null) onChange(null);
             else if (Number.isFinite(n)) onChange(n);
           }}
+          onBlur={() => {
+            // Eingetippte Werte beim Verlassen auf den erlaubten Bereich begrenzen
+            if (value == null || !Number.isFinite(value)) return;
+            const c = clamp(value);
+            if (c !== value) onChange(c);
+          }}
         />
         {suffix && <span className="muted small" style={{ position: 'absolute', right: 12, top: 15, pointerEvents: 'none' }}>{suffix}</span>}
       </div>

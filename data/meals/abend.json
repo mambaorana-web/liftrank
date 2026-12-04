@@ -1,0 +1,1391 @@
+[
+  {
+    "id": "ab-lachs-reis-spinat",
+    "name": "Lachs mit Reis & Knoblauchspinat",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "lachs-roh",
+        "g": 130,
+        "scalable": true
+      },
+      {
+        "foodId": "basmatireis-roh",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "blattspinat-tk",
+        "g": 200
+      },
+      {
+        "foodId": "knoblauch",
+        "g": 5
+      },
+      {
+        "foodId": "zitrone",
+        "g": 10
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Reis kochen.",
+      "Lachs würzen und in einer beschichteten Pfanne 4 Minuten pro Seite braten.",
+      "Spinat mit Knoblauch erhitzen, salzen und mit Zitrone zum Lachs servieren."
+    ]
+  },
+  {
+    "id": "ab-kartoffel-omelett-feta",
+    "name": "Kartoffel-Spinat-Omelett mit Feta",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "huehnerei-roh",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "kartoffeln-roh",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "blattspinat-tk",
+        "g": 100
+      },
+      {
+        "foodId": "feta",
+        "g": 30
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 8
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Kartoffeln in dünne Scheiben schneiden und in Öl 10 Minuten braten.",
+      "Spinat zugeben, verquirlte Eier darübergießen.",
+      "Feta darüberbröseln und zugedeckt bei kleiner Hitze stocken lassen."
+    ]
+  },
+  {
+    "id": "ab-thunfisch-bohnen-salat",
+    "name": "Thunfisch-Bohnen-Salat mit Ei & Baguette",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "thunfisch-eigener-saft",
+        "g": 130,
+        "scalable": true
+      },
+      {
+        "foodId": "weisse-bohnen-dose",
+        "g": 150
+      },
+      {
+        "foodId": "ei-gekocht",
+        "g": 60
+      },
+      {
+        "foodId": "salatmischung",
+        "g": 80
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 30
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 10
+      },
+      {
+        "foodId": "baguette",
+        "g": 60,
+        "scalable": true
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Ei 9 Minuten hart kochen.",
+      "Bohnen abspülen, Zwiebel fein schneiden, mit Thunfisch, Salat, Öl, Essig, Salz und Pfeffer mischen.",
+      "Ei vierteln, auf den Salat legen und mit Baguette servieren."
+    ]
+  },
+  {
+    "id": "ab-haehnchen-caesar-salat",
+    "name": "Hähnchen-Caesar-Salat mit Croûtons",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "roemersalat",
+        "g": 150
+      },
+      {
+        "foodId": "haehnchenbrust-roh",
+        "g": 160,
+        "scalable": true
+      },
+      {
+        "foodId": "parmesan",
+        "g": 15
+      },
+      {
+        "foodId": "joghurt-dressing",
+        "g": 40
+      },
+      {
+        "foodId": "baguette",
+        "g": 100,
+        "scalable": true
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Hähnchen würzen, braten und in Streifen schneiden.",
+      "Baguette würfeln und in der Pfanne ohne Fett rösten.",
+      "Salat zerkleinern, mit Dressing mischen und mit Hähnchen, Croûtons und Parmesan anrichten."
+    ]
+  },
+  {
+    "id": "ab-hueftsteak-ofenkartoffel",
+    "name": "Hüftsteak mit Ofenkartoffel & Kräuterquark",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "huefsteak-rind-roh",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "kartoffeln-roh",
+        "g": 300,
+        "scalable": true
+      },
+      {
+        "foodId": "kraeuterquark",
+        "g": 80
+      },
+      {
+        "foodId": "gruene-bohnen-tk",
+        "g": 150
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      }
+    ],
+    "prepMin": 40,
+    "steps": [
+      "Kartoffeln halbieren und bei 200 °C ca. 30 Minuten backen.",
+      "Bohnen 6 Minuten kochen.",
+      "Steak in heißem Öl 2–3 Minuten pro Seite braten, kurz ruhen lassen und mit Kräuterquark servieren."
+    ]
+  },
+  {
+    "id": "ab-pizza-wrap-schinken",
+    "name": "Pizza-Wrap mit Schinken & Mozzarella",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "vollkorn-wrap",
+        "g": 130,
+        "scalable": true
+      },
+      {
+        "foodId": "passierte-tomaten",
+        "g": 60
+      },
+      {
+        "foodId": "mozzarella-light",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "kochschinken",
+        "g": 60
+      },
+      {
+        "foodId": "champignons-roh",
+        "g": 60
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 50
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Wraps mit passierten Tomaten bestreichen und würzen (Oregano).",
+      "Mit Schinken, Pilzen, Paprika und Mozzarella belegen.",
+      "Bei 220 °C 8–10 Minuten backen, bis der Käse schmilzt."
+    ]
+  },
+  {
+    "id": "ab-rindergulasch-kartoffeln",
+    "name": "Paprika-Rindergulasch mit Salzkartoffeln",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "rindergulasch-roh",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 100
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 150
+      },
+      {
+        "foodId": "tomatenmark",
+        "g": 20
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 8
+      },
+      {
+        "foodId": "salzkartoffeln",
+        "g": 300,
+        "scalable": true
+      },
+      {
+        "foodId": "paprikapulver",
+        "g": 5
+      }
+    ],
+    "prepMin": 90,
+    "steps": [
+      "Fleisch portionsweise in Öl scharf anbraten, Zwiebeln dazugeben.",
+      "Tomatenmark und Paprikapulver kurz mitrösten, mit 400 ml Wasser ablöschen.",
+      "Zugedeckt 75 Minuten schmoren, nach 45 Minuten Paprika zugeben.",
+      "Mit Salzkartoffeln servieren (gut zum Vorkochen)."
+    ]
+  },
+  {
+    "id": "ab-ofengemuese-halloumi",
+    "name": "Ofengemüse mit Halloumi & Kartoffeln",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "halloumi",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "kartoffeln-roh",
+        "g": 250,
+        "scalable": true
+      },
+      {
+        "foodId": "zucchini-roh",
+        "g": 150
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 150
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 8
+      }
+    ],
+    "prepMin": 35,
+    "steps": [
+      "Kartoffeln und Gemüse würfeln, mit Öl und Kräutern mischen.",
+      "Bei 200 °C 20 Minuten backen.",
+      "Halloumi in Scheiben dazulegen und 10 Minuten mitbacken."
+    ]
+  },
+  {
+    "id": "ab-suesskartoffel-bohnen-hack",
+    "name": "Gefüllte Süßkartoffel mit Bohnen-Hack",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "suesskartoffel-roh",
+        "g": 350,
+        "scalable": true
+      },
+      {
+        "foodId": "veganes-hack",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "schwarze-bohnen-dose",
+        "g": 100
+      },
+      {
+        "foodId": "mais-dose",
+        "g": 50
+      },
+      {
+        "foodId": "salsa-dip",
+        "g": 60
+      },
+      {
+        "foodId": "avocado",
+        "g": 40
+      }
+    ],
+    "prepMin": 40,
+    "steps": [
+      "Süßkartoffel halbieren und bei 200 °C 30–35 Minuten backen.",
+      "Veganes Hack anbraten, Bohnen, Mais und Salsa zugeben und erhitzen.",
+      "Süßkartoffel aufdrücken, füllen und mit Avocado toppen."
+    ]
+  },
+  {
+    "id": "ab-erdnuss-tofu-reisnudeln",
+    "name": "Erdnuss-Tofu mit Reisnudeln",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "reisnudeln-roh",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "tofu-natur",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "erdnussbutter-100",
+        "g": 20
+      },
+      {
+        "foodId": "sojasauce",
+        "g": 15
+      },
+      {
+        "foodId": "wokgemuese-tk",
+        "g": 200
+      },
+      {
+        "foodId": "limette",
+        "g": 10
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Reisnudeln nach Packung einweichen.",
+      "Tofu würfeln und in Öl knusprig braten, Gemüse zugeben.",
+      "Erdnussmus mit Sojasauce, Limettensaft und etwas Wasser verrühren, mit den Nudeln unterschwenken."
+    ]
+  },
+  {
+    "id": "ab-linsensalat-feta",
+    "name": "Linsensalat mit Feta & Vollkornbrot",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "linsen-dose",
+        "g": 250,
+        "scalable": true
+      },
+      {
+        "foodId": "feta",
+        "g": 60
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 100
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 80
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 8
+      },
+      {
+        "foodId": "vollkornbrot",
+        "g": 60,
+        "scalable": true
+      },
+      {
+        "foodId": "petersilie",
+        "g": 5
+      }
+    ],
+    "prepMin": 10,
+    "steps": [
+      "Linsen abspülen und abtropfen lassen.",
+      "Gemüse würfeln, mit Linsen, Öl, Essig, Petersilie, Salz und Pfeffer mischen.",
+      "Feta darüberbröseln und mit Brot servieren."
+    ]
+  },
+  {
+    "id": "ab-seelachs-kartoffeln-rahmspinat",
+    "name": "Seelachs mit Salzkartoffeln & Rahmspinat",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "seelachs-roh",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "salzkartoffeln",
+        "g": 400,
+        "scalable": true
+      },
+      {
+        "foodId": "rahmspinat-tk",
+        "g": 200
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      },
+      {
+        "foodId": "zitrone",
+        "g": 10
+      }
+    ],
+    "prepMin": 25,
+    "steps": [
+      "Kartoffeln schälen und 20 Minuten in Salzwasser kochen.",
+      "Seelachs salzen und in einer beschichteten Pfanne 3–4 Minuten pro Seite braten.",
+      "Rahmspinat erhitzen und alles mit Zitrone servieren."
+    ]
+  },
+  {
+    "id": "ab-garnelen-zucchini-pasta",
+    "name": "Knoblauch-Garnelen-Pasta mit Zucchini",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "nudeln-roh",
+        "g": 90,
+        "scalable": true
+      },
+      {
+        "foodId": "garnelen-roh",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "zucchini-roh",
+        "g": 200
+      },
+      {
+        "foodId": "cherrytomaten",
+        "g": 100
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 10
+      },
+      {
+        "foodId": "knoblauch",
+        "g": 5
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Nudeln kochen.",
+      "Zucchini würfeln und mit Knoblauch in Öl anbraten.",
+      "Garnelen und Tomaten zugeben und 3 Minuten braten, mit den Nudeln mischen."
+    ]
+  },
+  {
+    "id": "ab-haehnchen-kokos-curry",
+    "name": "Hähnchen-Kokos-Curry mit Reis",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "haehnchenbrust-roh",
+        "g": 170,
+        "scalable": true
+      },
+      {
+        "foodId": "basmatireis-roh",
+        "g": 75,
+        "scalable": true
+      },
+      {
+        "foodId": "kokosmilch-light",
+        "g": 150
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 100
+      },
+      {
+        "foodId": "erbsen-gruen-tk",
+        "g": 80
+      },
+      {
+        "foodId": "currypulver",
+        "g": 5
+      }
+    ],
+    "prepMin": 25,
+    "steps": [
+      "Reis kochen.",
+      "Hähnchen würfeln und anbraten, Curry kurz mitrösten.",
+      "Kokosmilch, Paprika und Erbsen zugeben und 10 Minuten köcheln."
+    ]
+  },
+  {
+    "id": "ab-burger-pommes",
+    "name": "Selbstgemachter Burger mit Ofenpommes",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "burger-broetchen",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "rinderhackfleisch-mager-roh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "gouda-leicht",
+        "g": 25
+      },
+      {
+        "foodId": "eisbergsalat",
+        "g": 30
+      },
+      {
+        "foodId": "tomaten-roh",
+        "g": 50
+      },
+      {
+        "foodId": "gewuerzgurken",
+        "g": 30
+      },
+      {
+        "foodId": "ketchup",
+        "g": 15
+      },
+      {
+        "foodId": "backofen-pommes",
+        "g": 150
+      }
+    ],
+    "prepMin": 30,
+    "steps": [
+      "Pommes im Ofen nach Packungsanleitung backen.",
+      "Hack mit Salz und Pfeffer zu einem Patty formen und 3–4 Minuten pro Seite braten, Käse darauf schmelzen.",
+      "Brötchen toasten und mit Salat, Tomate, Gurke, Patty und Ketchup belegen."
+    ]
+  },
+  {
+    "id": "ab-veggie-burger-vegan",
+    "name": "Veganer Burger mit Ofenpommes",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "vegane-burger-patty",
+        "g": 110,
+        "scalable": true
+      },
+      {
+        "foodId": "vollkornbroetchen",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "tomaten-roh",
+        "g": 50
+      },
+      {
+        "foodId": "eisbergsalat",
+        "g": 30
+      },
+      {
+        "foodId": "mayonnaise-vegan",
+        "g": 10
+      },
+      {
+        "foodId": "ketchup",
+        "g": 15
+      },
+      {
+        "foodId": "backofen-pommes",
+        "g": 110
+      }
+    ],
+    "prepMin": 25,
+    "steps": [
+      "Pommes im Ofen nach Packungsanleitung backen.",
+      "Patty nach Packung braten.",
+      "Brötchen toasten und mit veganer Mayo, Salat, Tomate, Patty und Ketchup belegen."
+    ]
+  },
+  {
+    "id": "ab-abendbrot-pute-kaese",
+    "name": "Abendbrot mit Putenbrust, Käse & Rohkost",
+    "slots": [
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "roggenmischbrot",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "putenbrust-aufschnitt",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "gouda-leicht",
+        "g": 30
+      },
+      {
+        "foodId": "frischkaese-leicht",
+        "g": 40
+      },
+      {
+        "foodId": "radieschen",
+        "g": 60
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 80
+      }
+    ],
+    "prepMin": 10,
+    "steps": [
+      "Brot mit Frischkäse bestreichen.",
+      "Mit Putenbrust und Käse belegen.",
+      "Radieschen und Gurke als Rohkost dazu essen."
+    ]
+  },
+  {
+    "id": "ab-veganes-abendbrot",
+    "name": "Veganes Abendbrot mit Hummus & Räuchertofu",
+    "slots": [
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "vollkornbrot",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "hummus",
+        "g": 50
+      },
+      {
+        "foodId": "raeuchertofu",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 80
+      },
+      {
+        "foodId": "cherrytomaten",
+        "g": 80
+      }
+    ],
+    "prepMin": 10,
+    "steps": [
+      "Brot mit Hummus bestreichen.",
+      "Räuchertofu in Scheiben schneiden und darauflegen.",
+      "Mit Gurke und Tomaten servieren."
+    ]
+  },
+  {
+    "id": "ab-erbseneintopf-kasseler",
+    "name": "Erbseneintopf mit Kasseler",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "schaelerbsen-trocken",
+        "g": 90,
+        "scalable": true
+      },
+      {
+        "foodId": "kartoffeln-roh",
+        "g": 150
+      },
+      {
+        "foodId": "moehren-roh",
+        "g": 100
+      },
+      {
+        "foodId": "lauch-roh",
+        "g": 80
+      },
+      {
+        "foodId": "gemuesebruehe-zubereitet",
+        "g": 600
+      },
+      {
+        "foodId": "kasseler-gegart",
+        "g": 80,
+        "scalable": true
+      }
+    ],
+    "prepMin": 50,
+    "steps": [
+      "Gemüse und Kartoffeln würfeln.",
+      "Erbsen mit Brühe aufkochen und 30 Minuten köcheln, Gemüse zugeben und 15 Minuten weiterkochen.",
+      "Kasseler würfeln, im Eintopf erwärmen und mit Majoran abschmecken."
+    ]
+  },
+  {
+    "id": "ab-huehnersuppe-nudeln",
+    "name": "Hühnersuppe mit Nudeln",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "haehnchenbrust-roh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "nudeln-roh",
+        "g": 90,
+        "scalable": true
+      },
+      {
+        "foodId": "moehren-roh",
+        "g": 100
+      },
+      {
+        "foodId": "lauch-roh",
+        "g": 60
+      },
+      {
+        "foodId": "knollensellerie-roh",
+        "g": 50
+      },
+      {
+        "foodId": "gemuesebruehe-zubereitet",
+        "g": 600
+      }
+    ],
+    "prepMin": 30,
+    "steps": [
+      "Gemüse klein schneiden und in der Brühe 10 Minuten köcheln.",
+      "Hähnchen in Würfeln zugeben und 10 Minuten gar ziehen lassen.",
+      "Nudeln separat oder direkt in der Suppe garen, mit Petersilie servieren."
+    ]
+  },
+  {
+    "id": "ab-tomaten-linsen-suppe",
+    "name": "Tomaten-Linsen-Suppe mit Brot",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "linsen-rot-trocken",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "passierte-tomaten",
+        "g": 300
+      },
+      {
+        "foodId": "kokosmilch-light",
+        "g": 100
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 50
+      },
+      {
+        "foodId": "roggenmischbrot",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "currypulver",
+        "g": 3
+      }
+    ],
+    "prepMin": 25,
+    "steps": [
+      "Zwiebel würfeln und anschwitzen.",
+      "Linsen, Tomaten, 300 ml Wasser und Curry zugeben und 15 Minuten köcheln.",
+      "Kokosmilch einrühren, fein pürieren und mit Brot servieren."
+    ]
+  },
+  {
+    "id": "ab-putenhack-zucchini-reis",
+    "name": "Putenhack-Zucchini-Pfanne mit Reis",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "putenhackfleisch-roh",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "zucchini-roh",
+        "g": 250
+      },
+      {
+        "foodId": "reis-roh",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "tomaten-gehackt-dose",
+        "g": 200
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 40
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Reis kochen.",
+      "Putenhack mit Zwiebel krümelig braten, Zucchini zugeben.",
+      "Tomaten unterrühren, würzen und 8 Minuten köcheln."
+    ]
+  },
+  {
+    "id": "ab-raeucherforelle-kartoffelsalat",
+    "name": "Räucherforelle mit Kartoffelsalat",
+    "slots": [
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "raeucherforelle",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "kartoffelsalat-essig-oel",
+        "g": 350,
+        "scalable": true
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 100
+      },
+      {
+        "foodId": "meerrettich",
+        "g": 15
+      }
+    ],
+    "prepMin": 10,
+    "steps": [
+      "Forelle in Stücke zupfen.",
+      "Mit Kartoffelsalat und Gurkenscheiben anrichten.",
+      "Mit Meerrettich servieren."
+    ]
+  },
+  {
+    "id": "ab-kichererbsen-salat-feta-pita",
+    "name": "Griechischer Kichererbsen-Salat mit Pita",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "kichererbsen-dose",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "feta",
+        "g": 50
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 100
+      },
+      {
+        "foodId": "tomaten-roh",
+        "g": 100
+      },
+      {
+        "foodId": "paprika-gruen",
+        "g": 80
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 10
+      },
+      {
+        "foodId": "pitabrot",
+        "g": 60,
+        "scalable": true
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 20
+      }
+    ],
+    "prepMin": 10,
+    "steps": [
+      "Kichererbsen abspülen.",
+      "Gemüse würfeln und mit Kichererbsen, Öl, Oregano, Salz und Pfeffer mischen.",
+      "Feta darüberbröseln und mit Pita servieren."
+    ]
+  },
+  {
+    "id": "ab-tofu-kartoffel-blech",
+    "name": "Tofu-Kartoffel-Blech mit Brokkoli",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "tofu-natur",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "kartoffeln-roh",
+        "g": 300,
+        "scalable": true
+      },
+      {
+        "foodId": "brokkoli-roh",
+        "g": 150
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 10
+      },
+      {
+        "foodId": "paprikapulver",
+        "g": 3
+      }
+    ],
+    "prepMin": 35,
+    "steps": [
+      "Kartoffeln würfeln, mit der Hälfte des Öls und Paprikapulver mischen und bei 200 °C 15 Minuten backen.",
+      "Tofu würfeln, mit restlichem Öl mischen und mit dem Brokkoli dazugeben.",
+      "Weitere 15–20 Minuten backen."
+    ]
+  },
+  {
+    "id": "ab-raeuchertofu-bratkartoffeln",
+    "name": "Bratkartoffeln mit Räuchertofu & Gurkensalat",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "kartoffeln-roh",
+        "g": 300,
+        "scalable": true
+      },
+      {
+        "foodId": "raeuchertofu",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 60
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 10
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 150
+      }
+    ],
+    "prepMin": 25,
+    "steps": [
+      "Kartoffeln in Scheiben schneiden und in Öl 15 Minuten braten.",
+      "Räuchertofu und Zwiebeln würfeln, dazugeben und knusprig braten.",
+      "Gurke hobeln, mit Essig, Salz und Pfeffer anmachen und dazu servieren."
+    ]
+  },
+  {
+    "id": "ab-vegane-bratwurst-sauerkraut",
+    "name": "Vegane Bratwurst mit Kartoffeln & Sauerkraut",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "vegane-bratwurst",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "salzkartoffeln",
+        "g": 300,
+        "scalable": true
+      },
+      {
+        "foodId": "sauerkraut",
+        "g": 200
+      },
+      {
+        "foodId": "senf-mittelscharf",
+        "g": 15
+      }
+    ],
+    "prepMin": 25,
+    "steps": [
+      "Kartoffeln schälen und 20 Minuten kochen.",
+      "Sauerkraut erhitzen.",
+      "Bratwürste rundum braten und mit Senf servieren."
+    ]
+  },
+  {
+    "id": "ab-kabeljau-gemuesereis",
+    "name": "Kabeljau mit Gemüsereis",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "kabeljau-roh",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "reis-roh",
+        "g": 75,
+        "scalable": true
+      },
+      {
+        "foodId": "gemuesemischung-tk",
+        "g": 200
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 8
+      },
+      {
+        "foodId": "zitrone",
+        "g": 10
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Reis kochen, Gemüse in den letzten 5 Minuten mitgaren.",
+      "Kabeljau salzen und in Öl 3–4 Minuten pro Seite braten.",
+      "Mit Zitrone servieren."
+    ]
+  },
+  {
+    "id": "ab-bohnen-wraps-vegan",
+    "name": "Vegane Bohnen-Hack-Wraps",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "vollkorn-wrap",
+        "g": 130,
+        "scalable": true
+      },
+      {
+        "foodId": "kidneybohnen-dose",
+        "g": 150
+      },
+      {
+        "foodId": "mais-dose",
+        "g": 50
+      },
+      {
+        "foodId": "salsa-dip",
+        "g": 60
+      },
+      {
+        "foodId": "veganes-hack",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "eisbergsalat",
+        "g": 40
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Veganes Hack anbraten, Bohnen und Mais zugeben und mit Salsa erhitzen.",
+      "Wraps kurz erwärmen.",
+      "Mit Salat und Füllung belegen und einrollen."
+    ]
+  },
+  {
+    "id": "ab-schweinefilet-champignons",
+    "name": "Schweinefilet mit Champignonrahm & Kartoffeln",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "schweinefilet-roh",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "kartoffeln-roh",
+        "g": 300,
+        "scalable": true
+      },
+      {
+        "foodId": "champignons-roh",
+        "g": 200
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 50
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 8
+      },
+      {
+        "foodId": "saure-sahne",
+        "g": 40
+      }
+    ],
+    "prepMin": 30,
+    "steps": [
+      "Kartoffeln kochen.",
+      "Filet in Medaillons schneiden und in Öl 3 Minuten pro Seite braten, warm stellen.",
+      "Pilze und Zwiebeln im Bratfett anbraten, saure Sahne einrühren und mit dem Fleisch servieren."
+    ]
+  },
+  {
+    "id": "ab-haehnchen-gemuese-couscous",
+    "name": "Hähnchen-Gemüse-Couscous",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "haehnchenbrust-roh",
+        "g": 160,
+        "scalable": true
+      },
+      {
+        "foodId": "couscous-trocken",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "zucchini-roh",
+        "g": 150
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 100
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 8
+      },
+      {
+        "foodId": "zitrone",
+        "g": 10
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Couscous mit kochendem Wasser übergießen und 5 Minuten quellen lassen.",
+      "Hähnchen und Gemüse würfeln und in Öl anbraten.",
+      "Alles mischen und mit Zitrone, Salz und Kreuzkümmel abschmecken."
+    ]
+  },
+  {
+    "id": "ab-spaetzle-pfanne-pute",
+    "name": "Spätzle-Pfanne mit Pute & Brokkoli",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "spaetzle-frisch",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "putenbrust-roh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "brokkoli-tk",
+        "g": 150
+      },
+      {
+        "foodId": "kraeuterquark",
+        "g": 60
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 8
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Pute in Streifen schneiden und in Öl anbraten.",
+      "Spätzle und Brokkoli zugeben und 6–8 Minuten mitbraten.",
+      "Kräuterquark unterrühren und abschmecken."
+    ]
+  },
+  {
+    "id": "ab-ofenkartoffel-huettenkaese",
+    "name": "Ofenkartoffel mit Hüttenkäse & Lachs",
+    "slots": [
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "kartoffeln-roh",
+        "g": 350,
+        "scalable": true
+      },
+      {
+        "foodId": "huettenkaese",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "raeucherlachs",
+        "g": 50
+      },
+      {
+        "foodId": "schnittlauch",
+        "g": 5
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 80
+      }
+    ],
+    "prepMin": 35,
+    "steps": [
+      "Kartoffeln bei 200 °C ca. 35 Minuten backen.",
+      "Hüttenkäse mit Schnittlauch verrühren.",
+      "Kartoffeln aufschneiden, füllen und mit Lachs belegen."
+    ]
+  },
+  {
+    "id": "ab-vegane-bolognese-gnocchi",
+    "name": "Gnocchi mit veganer Hack-Bolognese",
+    "slots": [
+      "abend",
+      "mittag"
+    ],
+    "items": [
+      {
+        "foodId": "gnocchi",
+        "g": 250,
+        "scalable": true
+      },
+      {
+        "foodId": "veganes-hack",
+        "g": 120,
+        "scalable": true
+      },
+      {
+        "foodId": "passierte-tomaten",
+        "g": 250
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 40
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 5
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Zwiebel und Hack in Öl kräftig anbraten.",
+      "Tomaten zugeben, würzen und 10 Minuten köcheln.",
+      "Gnocchi kochen oder anbraten und mit der Sauce mischen."
+    ]
+  }
+]

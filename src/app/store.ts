@@ -4,6 +4,30 @@ import { defaultProfile, ELO_CAPS, SEED_EQUIPMENT, SEED_EXERCISES, SEED_TEMPLATE
 import type { BodyweightEntry, Equipment, Exercise, Profile, Template, Workout, WorkoutExercise, WorkoutSet } from '../data/types';
 import { applyClaim, MAX_FREEZES, type Reward, type StreakState } from '../rewards/schedule';
 import { DEFAULT_LOGO, DEFAULT_THEME, item } from '../rewards/catalog';
+import { todayStr } from '../ui/format';
+import type { Food, LogEntry, MealSlot, NutritionProfile } from '../nutrition/types';
+
+export interface Measurement {
+  id: string;
+  date: string;
+  brust?: number;
+  arm?: number;
+  taille?: number;
+  huefte?: number;
+  oberschenkel?: number;
+  wade?: number;
+}
+
+export interface NutriState {
+  profile: NutritionProfile | null;
+  log: LogEntry[];
+  custom: Food[];
+  favorites: string[];
+  water: Record<string, number>;
+  plan: { weekStart: string; locked: Record<string, string>; checked: string[] } | null;
+}
+
+const defaultNutri = (): NutriState => ({ profile: null, log: [], custom: [], favorites: [], water: {}, plan: null });
 
 export interface Wallet extends StreakState {
   id: 'wallet';
@@ -13,6 +37,10 @@ export interface Wallet extends StreakState {
   logo: string;
   widgets: string[];
   history: { at: number; amount: number; reason: string }[];
+  /** lokales Datum des letzten mit Coins belohnten Trainings */
+  lastTrainingCoinDate?: string | null;
+  /** höchste bereits belohnte Rangstufe (Index) je Übung – verhindert Farmen durch Löschen und Wiederholen */
+  rewardedTier?: Record<string, number>;
 }
 
 export function defaultWallet(): Wallet {
@@ -38,6 +66,8 @@ export interface AppState {
   bodyweights: BodyweightEntry[];
   rest: RestTimer | null;
   wallet: Wallet;
+  nutri: NutriState;
+  measurements: Measurement[];
   version: number;
 }
 
@@ -51,6 +81,8 @@ let state: AppState = {
   bodyweights: [],
   rest: null,
   wallet: defaultWallet(),
+  nutri: defaultNutri(),
+  measurements: [],
   version: 0,
 };
 
@@ -85,6 +117,7 @@ const persistErr = (e: unknown) => {
 // ---------------------------------------------------------------- Laden & Seed
 export async function initStore() {
   try {
+    const [foodlog, customFoods, measurements] = await Promise.all([db.getAll<LogEntry>('foodlog'), db.getAll<Food>('foods'), db.getAll<Measurement>('measurements')]);
     const [profiles, equipment, exercises, templates, workouts, bodyweights, meta] = await Promise.all([
       db.getAll<Profile>('profile'),
       db.getAll<Equipment>('equipment'),
@@ -98,6 +131,7 @@ export async function initStore() {
     const seedMeta = meta.find((m) => m.id === 'seed') as { id: string; version: number } | undefined;
     const restMeta = meta.find((m) => m.id === 'rest') as { id: string; timer: RestTimer | null } | undefined;
     const walletMeta = meta.find((m) => m.id === 'wallet') as Wallet | undefined;
+    const nutriMeta = meta.find((m) => m.id === 'nutri') as (Omit<NutriState, 'log' | 'custom'> & { id: string }) | undefined;
     const eqMap: Record<string, Equipment> = Object.fromEntries(equipment.map((e) => [e.id, e]));
     let exList = exercises;
     let tplList = templates;
@@ -135,6 +169,13 @@ export async function initStore() {
       bodyweights: bodyweights.sort((a, b) => a.date.localeCompare(b.date)),
       rest: restMeta?.timer && restMeta.timer.endsAt > Date.now() ? restMeta.timer : null,
       wallet: { ...defaultWallet(), ...(walletMeta ?? {}) },
+      nutri: {
+        ...defaultNutri(),
+        ...(nutriMeta ? { profile: nutriMeta.profile, favorites: nutriMeta.favorites ?? [], water: nutriMeta.water ?? {}, plan: nutriMeta.plan ?? null } : {}),
+        log: foodlog.sort((a, b) => a.createdAt - b.createdAt),
+        custom: customFoods,
+      },
+      measurements: measurements.sort((a, b) => a.date.localeCompare(b.date)),
     });
   } catch (e) {
     emit({ ready: true, error: 'Datenbank konnte nicht geöffnet werden: ' + (e instanceof Error ? e.message : String(e)) });
@@ -276,6 +317,18 @@ export function lastSetsFor(exerciseId: string, excludeWorkoutId?: string): Work
   return [];
 }
 
+/** Sätze der letzten `n` abgeschlossenen Einheiten einer Übung, neueste zuerst. */
+export function historyFor(exerciseId: string, excludeWorkoutId?: string, n = 3): WorkoutSet[][] {
+  const out: WorkoutSet[][] = [];
+  for (const w of state.workouts) {
+    if (out.length >= n) break;
+    if (w.deletedAt || !w.endedAt || w.id === excludeWorkoutId) continue;
+    const we = w.exercises.find((e) => e.exerciseId === exerciseId);
+    if (we && we.sets.some((x) => x.done)) out.push(we.sets);
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- Trainingspläne
 /** Standard-Aufwärmsätze: Mehrgelenk-Geräte bekommen einen, Isolationsübungen keinen. */
 export function defaultWarmups(exerciseId: string): number {
@@ -383,6 +436,127 @@ export function activateItem(id: string) {
   if (it.kind === 'widget') saveWallet({ ...w, widgets: w.widgets.includes(id) ? w.widgets.filter((x) => x !== id) : [...w.widgets, id] });
 }
 
+// ---------------------------------------------------------------- Ernährung
+function saveNutriMeta(n: NutriState) {
+  db.put('meta', { id: 'nutri', profile: n.profile, favorites: n.favorites, water: n.water, plan: n.plan }).catch(persistErr);
+}
+
+export function setNutritionProfile(p: NutritionProfile) {
+  const nutri = { ...state.nutri, profile: p };
+  emit({ nutri });
+  saveNutriMeta(nutri);
+}
+
+export function logFood(date: string, slot: MealSlot, food: Food, g: number): LogEntry {
+  const e: LogEntry = { id: uid(), date, slot, foodId: food.id, g: Math.round(g * 10) / 10, createdAt: Date.now(), ...(food.custom || food.barcode ? { food } : {}) };
+  emit({ nutri: { ...state.nutri, log: [...state.nutri.log, e] } });
+  db.put('foodlog', e).catch(persistErr);
+  return e;
+}
+
+export function logQuick(date: string, slot: MealSlot, q: NonNullable<LogEntry['quick']>): LogEntry {
+  const e: LogEntry = { id: uid(), date, slot, foodId: 'quick', g: 0, createdAt: Date.now(), quick: q };
+  emit({ nutri: { ...state.nutri, log: [...state.nutri.log, e] } });
+  db.put('foodlog', e).catch(persistErr);
+  return e;
+}
+
+export function updateLogEntry(id: string, patch: Partial<LogEntry>) {
+  const log = state.nutri.log.map((e) => (e.id === id ? { ...e, ...patch } : e));
+  emit({ nutri: { ...state.nutri, log } });
+  const e = log.find((x) => x.id === id);
+  if (e) db.put('foodlog', e).catch(persistErr);
+}
+
+export function deleteLogEntry(id: string): LogEntry | undefined {
+  const e = state.nutri.log.find((x) => x.id === id);
+  emit({ nutri: { ...state.nutri, log: state.nutri.log.filter((x) => x.id !== id) } });
+  db.remove('foodlog', id).catch(persistErr);
+  return e;
+}
+
+export function restoreLogEntry(e: LogEntry) {
+  emit({ nutri: { ...state.nutri, log: [...state.nutri.log, e].sort((a, b) => a.createdAt - b.createdAt) } });
+  db.put('foodlog', e).catch(persistErr);
+}
+
+/** Alle Einträge eines Tages (oder einer Mahlzeit) auf ein anderes Datum kopieren. */
+export function copyEntries(fromDate: string, toDate: string, slot?: MealSlot): number {
+  const src = state.nutri.log.filter((e) => e.date === fromDate && (!slot || e.slot === slot));
+  const now = Date.now();
+  const copies = src.map((e, i) => ({ ...e, id: uid(), date: toDate, createdAt: now + i }));
+  emit({ nutri: { ...state.nutri, log: [...state.nutri.log, ...copies] } });
+  db.putMany('foodlog', copies).catch(persistErr);
+  return copies.length;
+}
+
+export function saveCustomFood(f: Food) {
+  const custom = state.nutri.custom.some((x) => x.id === f.id) ? state.nutri.custom.map((x) => (x.id === f.id ? f : x)) : [...state.nutri.custom, f];
+  emit({ nutri: { ...state.nutri, custom } });
+  db.put('foods', f).catch(persistErr);
+}
+
+export function toggleFavorite(foodId: string) {
+  const fav = state.nutri.favorites.includes(foodId) ? state.nutri.favorites.filter((x) => x !== foodId) : [...state.nutri.favorites, foodId];
+  const nutri = { ...state.nutri, favorites: fav };
+  emit({ nutri });
+  saveNutriMeta(nutri);
+}
+
+export function addWater(date: string, ml: number) {
+  const water = { ...state.nutri.water, [date]: Math.max(0, (state.nutri.water[date] ?? 0) + ml) };
+  const nutri = { ...state.nutri, water };
+  emit({ nutri });
+  saveNutriMeta(nutri);
+}
+
+export function setPlanState(plan: NutriState['plan']) {
+  const nutri = { ...state.nutri, plan };
+  emit({ nutri });
+  saveNutriMeta(nutri);
+}
+
+export function saveMeasurement(m: Measurement) {
+  // Eine Messung pro Datum; beim erneuten Speichern wird sie vollständig ersetzt (geleerte Felder verschwinden)
+  const list = state.measurements.some((x) => x.date === m.date) ? state.measurements.map((x) => (x.date === m.date ? { ...m, id: x.id } : x)) : [...state.measurements, m];
+  emit({ measurements: list.sort((a, b) => a.date.localeCompare(b.date)) });
+  const saved = list.find((x) => x.date === m.date)!;
+  db.put('measurements', saved).catch(persistErr);
+}
+
+export function deleteMeasurement(id: string) {
+  emit({ measurements: state.measurements.filter((x) => x.id !== id) });
+  db.remove('measurements', id).catch(persistErr);
+}
+
+/**
+ * Coins fürs Training: +5 pro Trainingstag (lokales Datum), +15 pro Rang-Aufstieg einer Übung –
+ * jede Stufe je Übung nur einmal im Leben, damit Löschen und Wiederholen nichts bringt.
+ */
+export function awardTrainingCoins(today: string, ups: { exerciseId: string; tierIndex: number; beforeIndex: number }[]): number {
+  const w = state.wallet;
+  const lastDay = w.lastTrainingCoinDate ?? w.history.filter((h) => h.reason === 'Training').map((h) => todayStr(new Date(h.at))).sort().pop() ?? null;
+  const trainedToday = lastDay === today;
+  const rewardedTier = { ...(w.rewardedTier ?? {}) };
+  let steps = 0;
+  for (const u of ups) {
+    const prev = Math.max(rewardedTier[u.exerciseId] ?? u.beforeIndex, u.beforeIndex);
+    if (u.tierIndex > prev) {
+      steps += 1;
+      rewardedTier[u.exerciseId] = u.tierIndex;
+    }
+  }
+  const amount = (trainedToday ? 0 : 5) + 15 * steps;
+  if (!amount) return 0;
+  const history = [
+    ...(steps ? [{ at: Date.now(), amount: 15 * steps, reason: `Rang-Aufstieg${steps > 1 ? ` ×${steps}` : ''}` }] : []),
+    ...(trainedToday ? [] : [{ at: Date.now(), amount: 5, reason: 'Training' }]),
+    ...w.history,
+  ].slice(0, 60);
+  saveWallet({ ...w, coins: w.coins + amount, history, lastTrainingCoinDate: today, rewardedTier });
+  return amount;
+}
+
 // ---------------------------------------------------------------- Pausentimer
 export function setRest(timer: RestTimer | null) {
   emit({ rest: timer });
@@ -417,7 +591,7 @@ export interface Backup {
   app: 'LiftRank';
   schema: number;
   exportedAt: string;
-  data: { profile: Profile; equipment: Equipment[]; exercises: Exercise[]; templates: Template[]; workouts: Workout[]; bodyweights: BodyweightEntry[]; wallet?: Wallet };
+  data: { profile: Profile; equipment: Equipment[]; exercises: Exercise[]; templates: Template[]; workouts: Workout[]; bodyweights: BodyweightEntry[]; wallet?: Wallet; nutri?: NutriState; measurements?: Measurement[] };
 }
 
 export function buildBackup(): Backup {
@@ -433,6 +607,8 @@ export function buildBackup(): Backup {
       workouts: state.workouts,
       bodyweights: state.bodyweights,
       wallet: state.wallet,
+      nutri: state.nutri,
+      measurements: state.measurements,
     },
   };
 }
@@ -466,6 +642,13 @@ export async function restoreBackup(b: Backup) {
   await db.putMany('workouts', b.data.workouts);
   await db.putMany('bodyweights', b.data.bodyweights);
   if (b.data.wallet) await db.put('meta', { ...defaultWallet(), ...b.data.wallet, id: 'wallet' });
+  if (b.data.nutri) {
+    const n = b.data.nutri;
+    await db.put('meta', { id: 'nutri', profile: n.profile, favorites: n.favorites ?? [], water: n.water ?? {}, plan: n.plan ?? null });
+    await db.putMany('foodlog', n.log ?? []);
+    await db.putMany('foods', n.custom ?? []);
+  }
+  if (b.data.measurements) await db.putMany('measurements', b.data.measurements);
   // Seed-Version 1 setzen, damit spätere Migrationen (z. B. 2000-Elo-Ziele) auch auf alte Backups angewendet werden
   await db.put('meta', { id: 'seed', version: 1 });
   await initStore();

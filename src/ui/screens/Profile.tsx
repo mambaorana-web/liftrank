@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { addBodyweight, buildBackup, deleteBodyweight, getState, markBackupDone, parseBackup, resetAll, restoreBackup, setsCsv, updateEquipment, updateProfile, useAppState } from '../../app/store';
+import { addBodyweight, buildBackup, deleteBodyweight, deleteMeasurement, saveMeasurement, type Measurement, getState, markBackupDone, parseBackup, resetAll, restoreBackup, setsCsv, updateEquipment, updateProfile, useAppState } from '../../app/store';
 import { ageAt } from '../../ranking/engine';
 import { STANDARDS_VERSION } from '../../ranking/standards';
 import { fmtDate, fmtKg, todayStr } from '../format';
@@ -10,6 +10,7 @@ import { ComparisonToggle, RankingInfo } from './Ranking';
 import { EquipmentSettings } from './ExerciseDetail';
 import { InstallGuide } from './Onboarding';
 import { CoinPill, openShop } from '../components/Coins';
+import { navigate } from '../../app/router';
 
 export async function saveFile(name: string, text: string, mime: string): Promise<boolean> {
   const file = new File([text], name, { type: mime });
@@ -127,6 +128,8 @@ export function ProfileScreen() {
         )}
       </div>
 
+      <Measurements />
+
       <div className="section-title">Über dich</div>
       <div className="card stack">
         <Field label="Geburtsdatum" hint="Für den Altersvergleich. Unter 20 Jahren wird mit Jugendlichen verglichen.">
@@ -153,7 +156,12 @@ export function ProfileScreen() {
           <NumberField value={p.streakTarget} step={1} min={1} max={7} onChange={(v) => updateProfile({ streakTarget: Math.round(v ?? 2) })} ariaLabel="Streak-Ziel" />
         </div>
         <Switch on={p.celebrateRankUps} onChange={(v) => updateProfile({ celebrateRankUps: v })} label="Animation bei Rang-Aufstieg" />
-        <button className="btn block" onClick={() => setDevices(true)}><Icon name="gear" /> Geräte prüfen</button>
+        <div className="grid2">
+          <button className="btn" onClick={() => setDevices(true)}><Icon name="gear" /> Geräte prüfen</button>
+          <button className="btn" onClick={() => navigate('uebungen')}><Icon name="list" /> Übungen</button>
+        </div>
+        <button className="btn block" onClick={() => navigate('ernaehrung')}><Icon name="food" /> Ernährungsziel & Plan</button>
+        <div className="tiny faint">Kalorien- und Makroziele sind Richtwerte, keine Ernährungsberatung. Bei Fragen zu Gewicht oder Essen: Eltern, Ärztin oder Arzt.</div>
       </div>
 
       <div className="section-title">Daten & Backup</div>
@@ -255,5 +263,97 @@ export function DeviceCheck({ onDone }: { onDone?: () => void }) {
         <Icon name="check" /> Stimmt alles
       </button>
     </div>
+  );
+}
+
+// ======================================================================== Körpermaße
+const MEASURES: { key: Exclude<keyof Measurement, 'id' | 'date'>; label: string }[] = [
+  { key: 'arm', label: 'Oberarm (angespannt)' },
+  { key: 'brust', label: 'Brust' },
+  { key: 'taille', label: 'Taille (Nabelhöhe)' },
+  { key: 'huefte', label: 'Hüfte' },
+  { key: 'oberschenkel', label: 'Oberschenkel' },
+  { key: 'wade', label: 'Wade' },
+];
+
+function Measurements() {
+  const s = useAppState();
+  const [open, setOpen] = useState(false);
+  const [date, setDate] = useState(todayStr());
+  const [v, setV] = useState<Partial<Record<(typeof MEASURES)[number]['key'], number | null>>>({});
+  const list = s.measurements;
+  const last = list[list.length - 1];
+  const first = list[0];
+  const [chart, setChart] = useState<(typeof MEASURES)[number]['key']>('arm');
+  const pts = list.filter((m) => m[chart] != null).map((m) => ({ x: new Date(m.date + 'T12:00:00').getTime(), y: m[chart]! }));
+  const loadDate = (d: string) => {
+    setDate(d);
+    const ex = list.find((m) => m.date === d);
+    // Leer starten: alte Werte nur als Platzhalter, damit nichts ungemessen übernommen wird
+    setV(Object.fromEntries(MEASURES.map((m) => [m.key, ex?.[m.key] ?? null])));
+  };
+  const start = () => {
+    loadDate(todayStr());
+    setOpen(true);
+  };
+  return (
+    <>
+      <div className="section-title">
+        Körpermaße
+        <button onClick={start} data-testid="add-measure">+ Messen</button>
+      </div>
+      <div className="card" data-testid="measurements">
+        {!last ? (
+          <div className="muted small">Miss alle 2–4 Wochen morgens Oberarm, Brust, Taille & Co. So siehst du Muskelaufbau auch dann, wenn die Waage stillsteht.</div>
+        ) : (
+          <>
+            <div className="grid3">
+              {MEASURES.filter((m) => last[m.key] != null).slice(0, 6).map((m) => {
+                const d = first && first !== last && first[m.key] != null ? last[m.key]! - first[m.key]! : null;
+                return (
+                  <button key={m.key} className={'kpi press' + (chart === m.key ? ' on' : '')} style={{ textAlign: 'left', outline: chart === m.key ? '1px solid rgba(var(--acc-rgb),.6)' : undefined }} onClick={() => setChart(m.key)}>
+                    <div className="v num">{fmtKg(last[m.key]!, 1)}</div>
+                    <div className="l">{m.label.split(' ')[0]} cm{d != null && Math.abs(d) >= 0.1 ? ` · ${d > 0 ? '+' : ''}${fmtKg(d, 1)}` : ''}</div>
+                  </button>
+                );
+              })}
+            </div>
+            {pts.length > 1 && <div className="mt"><LineChart series={[{ points: pts, color: 'var(--gold-2)', area: true }]} yFormat={(y) => fmtKg(y, 1)} height={140} /></div>}
+            <div className="tiny muted mt">Zuletzt gemessen am {fmtDate(new Date(last.date + 'T12:00:00').getTime())} · {list.length} Messung{list.length === 1 ? '' : 'en'}</div>
+          </>
+        )}
+      </div>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Körpermaße eintragen">
+        <div className="stack">
+          <Field label="Datum"><input className="input" type="date" value={date} max={todayStr()} onChange={(e) => loadDate(e.target.value)} /></Field>
+          <div className="grid2">
+            {MEASURES.map((m) => (
+              <div key={m.key} className="field">
+                <span>{m.label} (cm)</span>
+                <NumberField value={v[m.key] ?? null} step={0.5} min={10} max={200} onChange={(x) => setV({ ...v, [m.key]: x })} ariaLabel={m.label} placeholder={last?.[m.key] != null ? `zuletzt ${fmtKg(last[m.key]!, 1)}` : undefined} />
+              </div>
+            ))}
+          </div>
+          <div className="tiny muted">Tipp: Maßband waagerecht, nicht einschnüren, immer an derselben Stelle und zur selben Tageszeit.</div>
+          <button
+            className="btn primary block"
+            onClick={() => {
+              const vals = Object.fromEntries(Object.entries(v).filter(([, x]) => x != null && x > 0));
+              if (!Object.keys(vals).length) return toast('Mindestens ein Maß eintragen');
+              saveMeasurement({ id: crypto.randomUUID?.() ?? String(Date.now()), date, ...vals });
+              setOpen(false);
+              toast('Maße gespeichert');
+            }}
+          >
+            <Icon name="ruler" /> Speichern
+          </button>
+          {list.some((m) => m.date === date) && (
+            <button className="btn danger block" onClick={() => { const m = list.find((x) => x.date === date); if (m) deleteMeasurement(m.id); setOpen(false); toast('Messung gelöscht'); }}>
+              <Icon name="trash" /> Messung vom {fmtDate(new Date(date + 'T12:00:00').getTime())} löschen
+            </button>
+          )}
+        </div>
+      </Sheet>
+    </>
   );
 }

@@ -3,6 +3,7 @@ import { useOverview } from '../../app/hooks';
 import { newExercise, upsertExercise, useAppState } from '../../app/store';
 import { MUSCLE_GROUPS, type Category, type Exercise, type LoadType, type MuscleGroup } from '../../data/types';
 import { Icon } from '../icons';
+import { navigate } from '../../app/router';
 import { Field, Segmented, Sheet, toast } from '../components/kit';
 import { RankBadge } from '../components/RankBadge';
 import { ExerciseDetail } from './ExerciseDetail';
@@ -41,9 +42,12 @@ export function ExercisesScreen() {
   return (
     <div className="screen">
       <div className="header">
-        <div>
+        <div className="row" style={{ gap: 8, alignItems: 'flex-start' }}>
+          <button className="icon-btn" onClick={() => (history.length > 1 ? history.back() : navigate('training'))} aria-label="Zurück" style={{ marginTop: 4 }}><Icon name="back" /></button>
+          <div>
           <h1>Übungen</h1>
           <div className="sub">{mine.length} in „Mein Gym“</div>
+          </div>
         </div>
         <button className="btn sm" onClick={() => setCreate(true)}>
           <Icon name="plus" /> Eigene

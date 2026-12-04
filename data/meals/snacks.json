@@ -1,0 +1,794 @@
+[
+  {
+    "id": "sn-quark-beeren",
+    "name": "Magerquark mit Beeren & Honig",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "magerquark",
+        "g": 250,
+        "scalable": true
+      },
+      {
+        "foodId": "beerenmischung-tk",
+        "g": 100
+      },
+      {
+        "foodId": "honig",
+        "g": 10
+      }
+    ],
+    "prepMin": 3,
+    "steps": [
+      "Quark mit einem Schuss Wasser cremig rühren.",
+      "Beeren und Honig unterheben."
+    ]
+  },
+  {
+    "id": "sn-reiswaffeln-erdnussmus-banane",
+    "name": "Reiswaffeln mit Erdnussmus, Banane & Sojadrink",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "reiswaffeln",
+        "g": 25,
+        "scalable": true
+      },
+      {
+        "foodId": "erdnussbutter-100",
+        "g": 20,
+        "scalable": true
+      },
+      {
+        "foodId": "banane",
+        "g": 50
+      },
+      {
+        "foodId": "sojadrink-ungesuesst",
+        "g": 200
+      }
+    ],
+    "prepMin": 3,
+    "steps": [
+      "Reiswaffeln mit Erdnussmus bestreichen.",
+      "Mit Bananenscheiben belegen.",
+      "Dazu ein Glas Sojadrink trinken."
+    ]
+  },
+  {
+    "id": "sn-reiswaffeln-huettenkaese",
+    "name": "Reiswaffeln mit Hüttenkäse & Erdnussmus",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "reiswaffeln",
+        "g": 25,
+        "scalable": true
+      },
+      {
+        "foodId": "erdnussbutter-100",
+        "g": 15
+      },
+      {
+        "foodId": "huettenkaese",
+        "g": 120,
+        "scalable": true
+      }
+    ],
+    "prepMin": 3,
+    "steps": [
+      "Reiswaffeln dünn mit Erdnussmus bestreichen.",
+      "Hüttenkäse daraufgeben, nach Wunsch mit Zimt bestreuen."
+    ]
+  },
+  {
+    "id": "sn-huettenkaese-knaecke",
+    "name": "Hüttenkäse mit Knäckebrot & Gurke",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "huettenkaese",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "knaeckebrot-roggen",
+        "g": 30,
+        "scalable": true
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 100
+      },
+      {
+        "foodId": "schnittlauch",
+        "g": 3
+      }
+    ],
+    "prepMin": 3,
+    "steps": [
+      "Gurke in Scheiben schneiden.",
+      "Hüttenkäse mit Schnittlauch würzen und auf dem Knäckebrot verteilen."
+    ]
+  },
+  {
+    "id": "sn-quark-shake-banane",
+    "name": "Quark-Bananen-Shake",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "fettarme-milch-1-5",
+        "g": 300
+      },
+      {
+        "foodId": "magerquark",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "banane",
+        "g": 100
+      }
+    ],
+    "prepMin": 3,
+    "steps": [
+      "Alle Zutaten im Mixer oder mit dem Pürierstab cremig mixen."
+    ]
+  },
+  {
+    "id": "sn-eier-gemuese-hummus",
+    "name": "Gekochte Eier mit Gemüsesticks & Hummus",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "ei-gekocht",
+        "g": 120,
+        "scalable": true
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 100
+      },
+      {
+        "foodId": "cherrytomaten",
+        "g": 100
+      },
+      {
+        "foodId": "hummus",
+        "g": 30
+      }
+    ],
+    "prepMin": 10,
+    "steps": [
+      "Eier 9 Minuten kochen, abschrecken und pellen.",
+      "Paprika in Streifen schneiden und mit Tomaten und Hummus zum Dippen servieren."
+    ]
+  },
+  {
+    "id": "sn-edamame-salz",
+    "name": "Edamame mit Meersalz",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "edamame-tk",
+        "g": 220,
+        "scalable": true
+      },
+      {
+        "foodId": "speisesalz",
+        "g": 1
+      },
+      {
+        "foodId": "chili-rot",
+        "g": 2
+      }
+    ],
+    "prepMin": 6,
+    "steps": [
+      "Edamame 4–5 Minuten in Salzwasser kochen.",
+      "Abgießen und mit Salz und Chili bestreuen."
+    ]
+  },
+  {
+    "id": "sn-hummus-pita-raeuchertofu",
+    "name": "Mini-Pita mit Hummus & Räuchertofu",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "pitabrot",
+        "g": 40,
+        "scalable": true
+      },
+      {
+        "foodId": "hummus",
+        "g": 40
+      },
+      {
+        "foodId": "raeuchertofu",
+        "g": 60,
+        "scalable": true
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 40
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Pita aufbacken und aufschneiden.",
+      "Mit Hummus bestreichen und mit Räuchertofu und Gurke füllen."
+    ]
+  },
+  {
+    "id": "sn-geroestete-kichererbsen",
+    "name": "Knusprige Ofen-Kichererbsen",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "kichererbsen-dose",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 5
+      },
+      {
+        "foodId": "paprikapulver",
+        "g": 3
+      }
+    ],
+    "prepMin": 30,
+    "steps": [
+      "Kichererbsen abspülen und gut trocken tupfen.",
+      "Mit Öl, Paprika und Salz mischen und bei 200 °C 25 Minuten knusprig backen."
+    ]
+  },
+  {
+    "id": "sn-proteinriegel-vegan-apfel",
+    "name": "Veganer Proteinriegel & Apfel",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "proteinriegel-vegan",
+        "g": 50,
+        "scalable": true
+      },
+      {
+        "foodId": "apfel",
+        "g": 150
+      }
+    ],
+    "prepMin": 1,
+    "steps": [
+      "Riegel und Apfel als Snack für unterwegs einpacken."
+    ]
+  },
+  {
+    "id": "sn-raeuchertofu-knaecke",
+    "name": "Knäckebrot mit Räuchertofu & Ajvar",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "knaeckebrot-roggen",
+        "g": 30,
+        "scalable": true
+      },
+      {
+        "foodId": "raeuchertofu",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "ajvar",
+        "g": 20
+      }
+    ],
+    "prepMin": 3,
+    "steps": [
+      "Knäckebrot mit Ajvar bestreichen.",
+      "Mit Räuchertofu-Scheiben belegen."
+    ]
+  },
+  {
+    "id": "sn-nuss-kern-mix-apfel",
+    "name": "Mandeln & Kürbiskerne mit Apfel",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "mandeln",
+        "g": 20,
+        "scalable": true
+      },
+      {
+        "foodId": "kuerbiskerne",
+        "g": 25,
+        "scalable": true
+      },
+      {
+        "foodId": "apfel",
+        "g": 150
+      }
+    ],
+    "prepMin": 1,
+    "steps": [
+      "Nüsse und Kerne in eine Dose füllen.",
+      "Mit einem Apfel als Snack genießen."
+    ]
+  },
+  {
+    "id": "sn-skyr-vanille-muesli",
+    "name": "Vanille-Skyr mit Knuspermüsli",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "skyr-frucht-vanille",
+        "g": 250,
+        "scalable": true
+      },
+      {
+        "foodId": "knuspermuesli",
+        "g": 30
+      }
+    ],
+    "prepMin": 2,
+    "steps": [
+      "Skyr in eine Schale geben und mit Müsli bestreuen."
+    ]
+  },
+  {
+    "id": "sn-griechischer-joghurt-walnuss",
+    "name": "Griechischer Joghurt mit Honig & Walnüssen",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "griechischer-joghurt-2",
+        "g": 250,
+        "scalable": true
+      },
+      {
+        "foodId": "honig",
+        "g": 10
+      },
+      {
+        "foodId": "walnuesse",
+        "g": 15
+      }
+    ],
+    "prepMin": 2,
+    "steps": [
+      "Joghurt in eine Schale geben.",
+      "Mit Honig beträufeln und gehackte Walnüsse darüberstreuen."
+    ]
+  },
+  {
+    "id": "sn-protein-pudding-banane",
+    "name": "Protein-Pudding mit Banane",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "protein-pudding",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "banane",
+        "g": 100
+      }
+    ],
+    "prepMin": 2,
+    "steps": [
+      "Pudding in eine Schale geben und mit Bananenscheiben toppen."
+    ]
+  },
+  {
+    "id": "sn-thunfisch-reiswaffeln",
+    "name": "Reiswaffeln mit Thunfisch-Creme",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "reiswaffeln",
+        "g": 30,
+        "scalable": true
+      },
+      {
+        "foodId": "thunfisch-eigener-saft",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "frischkaese-leicht",
+        "g": 20
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 50
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Thunfisch abtropfen lassen und mit Frischkäse, Salz und Pfeffer verrühren.",
+      "Auf die Reiswaffeln streichen und mit Gurkenscheiben belegen."
+    ]
+  },
+  {
+    "id": "sn-puten-wrap",
+    "name": "Mini-Wrap mit Putenbrust",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "vollkorn-wrap",
+        "g": 65,
+        "scalable": true
+      },
+      {
+        "foodId": "putenbrust-aufschnitt",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "frischkaese-leicht",
+        "g": 30
+      },
+      {
+        "foodId": "kopfsalat",
+        "g": 20
+      }
+    ],
+    "prepMin": 3,
+    "steps": [
+      "Wrap mit Frischkäse bestreichen.",
+      "Mit Salat und Putenbrust belegen und einrollen."
+    ]
+  },
+  {
+    "id": "sn-kefir-beeren-shake",
+    "name": "Kefir-Beeren-Shake mit Hafer",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "kefir",
+        "g": 300
+      },
+      {
+        "foodId": "haferflocken",
+        "g": 30,
+        "scalable": true
+      },
+      {
+        "foodId": "beerenmischung-tk",
+        "g": 100
+      },
+      {
+        "foodId": "whey-konzentrat",
+        "g": 10,
+        "scalable": true
+      }
+    ],
+    "prepMin": 3,
+    "steps": [
+      "Alle Zutaten in den Mixer geben.",
+      "Cremig mixen und sofort trinken."
+    ]
+  },
+  {
+    "id": "sn-handkaese-brot",
+    "name": "Handkäse auf Roggenbrot",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "handkaese",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "roggenbrot",
+        "g": 50,
+        "scalable": true
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 20
+      }
+    ],
+    "prepMin": 3,
+    "steps": [
+      "Handkäse in Scheiben schneiden.",
+      "Auf dem Brot anrichten und mit Zwiebelwürfeln und Kümmel bestreuen."
+    ]
+  },
+  {
+    "id": "sn-eiweissbrot-kraeuterquark",
+    "name": "Eiweißbrot mit Kräuterquark & Radieschen",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "eiweissbrot",
+        "g": 60,
+        "scalable": true
+      },
+      {
+        "foodId": "kraeuterquark",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "radieschen",
+        "g": 50
+      }
+    ],
+    "prepMin": 3,
+    "steps": [
+      "Brot mit Kräuterquark bestreichen.",
+      "Mit Radieschenscheiben belegen."
+    ]
+  },
+  {
+    "id": "sn-beef-jerky-apfel",
+    "name": "Beef Jerky & Apfel",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "beef-jerky",
+        "g": 40,
+        "scalable": true
+      },
+      {
+        "foodId": "apfel",
+        "g": 150
+      }
+    ],
+    "prepMin": 1,
+    "steps": [
+      "Jerky und Apfel als Snack für unterwegs einpacken."
+    ]
+  },
+  {
+    "id": "sn-huettenkaese-ananas",
+    "name": "Hüttenkäse mit Ananas",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "huettenkaese",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "ananas",
+        "g": 100
+      }
+    ],
+    "prepMin": 2,
+    "steps": [
+      "Ananas würfeln.",
+      "Mit Hüttenkäse in einer Schale mischen."
+    ]
+  },
+  {
+    "id": "sn-caprese-ciabatta",
+    "name": "Caprese mit Ciabatta",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "mozzarella-light",
+        "g": 125,
+        "scalable": true
+      },
+      {
+        "foodId": "tomaten-roh",
+        "g": 150
+      },
+      {
+        "foodId": "basilikum",
+        "g": 3
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 5
+      },
+      {
+        "foodId": "ciabatta",
+        "g": 25
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Mozzarella und Tomaten in Scheiben schneiden und abwechselnd anrichten.",
+      "Mit Basilikum, Öl, Salz und Pfeffer würzen und mit Ciabatta servieren."
+    ]
+  },
+  {
+    "id": "sn-apfel-zimt-quark",
+    "name": "Apfel-Zimt-Quark",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "magerquark",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "apfel",
+        "g": 120
+      },
+      {
+        "foodId": "zimt",
+        "g": 2
+      },
+      {
+        "foodId": "haferflocken",
+        "g": 20
+      }
+    ],
+    "prepMin": 3,
+    "steps": [
+      "Apfel klein schneiden.",
+      "Mit Quark, Zimt und Haferflocken verrühren."
+    ]
+  },
+  {
+    "id": "sn-protein-shake-banane",
+    "name": "Protein-Shake mit Banane",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "fettarme-milch-1-5",
+        "g": 300
+      },
+      {
+        "foodId": "whey-konzentrat",
+        "g": 30,
+        "scalable": true
+      },
+      {
+        "foodId": "banane",
+        "g": 100
+      }
+    ],
+    "prepMin": 3,
+    "steps": [
+      "Milch, Whey und Banane im Mixer oder Shaker mischen."
+    ]
+  },
+  {
+    "id": "sn-soja-protein-shake-vegan",
+    "name": "Veganer Schoko-Bananen-Shake",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "sojadrink-ungesuesst",
+        "g": 300
+      },
+      {
+        "foodId": "veganes-proteinpulver",
+        "g": 25,
+        "scalable": true
+      },
+      {
+        "foodId": "banane",
+        "g": 100
+      },
+      {
+        "foodId": "kakaopulver-instant",
+        "g": 5
+      }
+    ],
+    "prepMin": 3,
+    "steps": [
+      "Alle Zutaten im Mixer cremig mixen.",
+      "Kalt genießen."
+    ]
+  },
+  {
+    "id": "sn-laugenbrezel-kaese",
+    "name": "Laugenbrezel mit Käse",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "laugenbrezel",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "gouda-leicht",
+        "g": 30,
+        "scalable": true
+      }
+    ],
+    "prepMin": 2,
+    "steps": [
+      "Brezel aufschneiden.",
+      "Mit Käsescheiben belegen."
+    ]
+  },
+  {
+    "id": "sn-overnight-oats-mini-vegan",
+    "name": "Mini-Overnight-Oats mit Sojadrink",
+    "slots": [
+      "snack"
+    ],
+    "items": [
+      {
+        "foodId": "haferflocken",
+        "g": 40,
+        "scalable": true
+      },
+      {
+        "foodId": "sojadrink-ungesuesst",
+        "g": 200
+      },
+      {
+        "foodId": "chiasamen",
+        "g": 10
+      },
+      {
+        "foodId": "beerenmischung-tk",
+        "g": 80
+      },
+      {
+        "foodId": "veganes-proteinpulver",
+        "g": 10,
+        "scalable": true
+      }
+    ],
+    "prepMin": 5,
+    "steps": [
+      "Haferflocken, Chiasamen, Proteinpulver und Sojadrink verrühren.",
+      "Über Nacht quellen lassen und mit Beeren toppen."
+    ]
+  }
+]

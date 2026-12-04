@@ -9,6 +9,7 @@ import { HistoryScreen } from '../ui/screens/History';
 import { RankingScreen } from '../ui/screens/Ranking';
 import { ExercisesScreen } from '../ui/screens/Exercises';
 import { ProfileScreen } from '../ui/screens/Profile';
+import { NutritionScreen } from '../ui/screens/Nutrition';
 import { Onboarding } from '../ui/screens/Onboarding';
 import { CineBackground, Intro } from '../ui/components/Cinema';
 import { DailyReward } from '../ui/components/DailyReward';
@@ -39,7 +40,7 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
       <nav className="tabbar" aria-label="Hauptnavigation">
         <div className="brand"><img src={logoSrc(s.wallet.logo)} alt="" />LiftRank</div>
         {TABS.map((t) => (
-          <button key={t.id} className={'tab' + (tab === t.id ? ' active' : '')} onClick={() => { haptic(); navigate(t.id); }} aria-current={tab === t.id ? 'page' : undefined} data-testid={`tab-${t.id}`}>
+          <button key={t.id} className={'tab' + (tab === t.id || (t.id === 'training' && tab === 'uebungen') ? ' active' : '')} onClick={() => { haptic(); navigate(t.id); }} aria-current={tab === t.id ? 'page' : undefined} data-testid={`tab-${t.id}`}>
             <Icon name={t.icon} />
             <span>{t.label}</span>
             {t.id === 'training' && active && tab !== 'training' && <span className="dot" aria-label="Training läuft" />}
@@ -56,6 +57,7 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
           </div>
         )}
         {tab === 'training' && <TrainingScreen />}
+        {tab === 'ernaehrung' && <NutritionScreen />}
         {tab === 'verlauf' && <HistoryScreen />}
         {tab === 'ranking' && <RankingScreen />}
         {tab === 'uebungen' && <ExercisesScreen />}

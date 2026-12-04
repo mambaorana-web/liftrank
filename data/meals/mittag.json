@@ -1,0 +1,1462 @@
+[
+  {
+    "id": "mi-haehnchen-reis-brokkoli",
+    "name": "Hähnchen mit Reis & Brokkoli",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "haehnchenbrust-roh",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "reis-roh",
+        "g": 90,
+        "scalable": true
+      },
+      {
+        "foodId": "brokkoli-tk",
+        "g": 200
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 8
+      },
+      {
+        "foodId": "paprikapulver",
+        "g": 2
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Reis nach Packungsanleitung kochen.",
+      "Hähnchen in Würfel schneiden, mit Paprikapulver, Salz und Pfeffer würzen und in Öl durchbraten.",
+      "Brokkoli 5 Minuten dämpfen oder kochen und alles zusammen anrichten."
+    ]
+  },
+  {
+    "id": "mi-spaghetti-bolognese",
+    "name": "Spaghetti Bolognese",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "nudeln-roh",
+        "g": 110,
+        "scalable": true
+      },
+      {
+        "foodId": "rinderhackfleisch-mager-roh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "passierte-tomaten",
+        "g": 250
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 50
+      },
+      {
+        "foodId": "moehren-roh",
+        "g": 50
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 5
+      },
+      {
+        "foodId": "parmesan",
+        "g": 10
+      }
+    ],
+    "prepMin": 25,
+    "steps": [
+      "Zwiebel und Möhre fein würfeln, in Öl anschwitzen.",
+      "Hackfleisch dazugeben und krümelig braten.",
+      "Passierte Tomaten zugeben, würzen und 15 Minuten köcheln lassen.",
+      "Nudeln kochen und mit Sauce und Parmesan servieren."
+    ]
+  },
+  {
+    "id": "mi-chili-con-carne",
+    "name": "Chili con Carne mit Reis",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "rinderhackfleisch-mager-roh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "kidneybohnen-dose",
+        "g": 150
+      },
+      {
+        "foodId": "mais-dose",
+        "g": 60
+      },
+      {
+        "foodId": "tomaten-gehackt-dose",
+        "g": 250
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 100
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 50
+      },
+      {
+        "foodId": "reis-roh",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      }
+    ],
+    "prepMin": 30,
+    "steps": [
+      "Zwiebel und Paprika würfeln, mit dem Hack in Öl anbraten.",
+      "Tomaten, abgetropfte Bohnen und Mais dazugeben, mit Chili, Kreuzkümmel und Salz würzen.",
+      "15–20 Minuten köcheln lassen, währenddessen Reis kochen."
+    ]
+  },
+  {
+    "id": "mi-chili-sin-carne",
+    "name": "Chili sin Carne mit Sojahack",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "sojagranulat-trocken",
+        "g": 50,
+        "scalable": true
+      },
+      {
+        "foodId": "kidneybohnen-dose",
+        "g": 150
+      },
+      {
+        "foodId": "mais-dose",
+        "g": 60
+      },
+      {
+        "foodId": "tomaten-gehackt-dose",
+        "g": 250
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 100
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 50
+      },
+      {
+        "foodId": "reis-roh",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 8
+      }
+    ],
+    "prepMin": 30,
+    "steps": [
+      "Sojagranulat 10 Minuten in heißer Gemüsebrühe einweichen und ausdrücken.",
+      "Zwiebel, Paprika und Granulat in Öl kräftig anbraten.",
+      "Tomaten, Bohnen und Mais zugeben, würzen und 15 Minuten köcheln lassen.",
+      "Mit Reis servieren."
+    ]
+  },
+  {
+    "id": "mi-rote-linsen-curry",
+    "name": "Rotes Linsen-Curry mit Spinat",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "linsen-rot-trocken",
+        "g": 90,
+        "scalable": true
+      },
+      {
+        "foodId": "kokosmilch-light",
+        "g": 150
+      },
+      {
+        "foodId": "tomaten-gehackt-dose",
+        "g": 200
+      },
+      {
+        "foodId": "blattspinat-tk",
+        "g": 100
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 50
+      },
+      {
+        "foodId": "currypulver",
+        "g": 5
+      },
+      {
+        "foodId": "basmatireis-roh",
+        "g": 60,
+        "scalable": true
+      }
+    ],
+    "prepMin": 25,
+    "steps": [
+      "Zwiebel würfeln und mit Curry kurz anrösten.",
+      "Linsen, Tomaten, Kokosmilch und 200 ml Wasser zugeben und 15 Minuten köcheln lassen.",
+      "Spinat unterrühren, abschmecken und mit Basmatireis servieren."
+    ]
+  },
+  {
+    "id": "mi-kichererbsen-tofu-curry",
+    "name": "Kichererbsen-Tofu-Curry",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "kichererbsen-dose",
+        "g": 150
+      },
+      {
+        "foodId": "tofu-natur",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "kokosmilch-light",
+        "g": 150
+      },
+      {
+        "foodId": "tomaten-gehackt-dose",
+        "g": 200
+      },
+      {
+        "foodId": "basmatireis-roh",
+        "g": 50,
+        "scalable": true
+      },
+      {
+        "foodId": "currypulver",
+        "g": 5
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      }
+    ],
+    "prepMin": 25,
+    "steps": [
+      "Tofu würfeln und in Öl goldbraun anbraten.",
+      "Curry, Tomaten, Kokosmilch und abgetropfte Kichererbsen dazugeben.",
+      "10 Minuten köcheln lassen und mit Reis servieren."
+    ]
+  },
+  {
+    "id": "mi-lachs-ofenkartoffeln-bohnen",
+    "name": "Ofenlachs mit Kartoffeln & grünen Bohnen",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "lachs-roh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "kartoffeln-roh",
+        "g": 300,
+        "scalable": true
+      },
+      {
+        "foodId": "gruene-bohnen-tk",
+        "g": 200
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 5
+      },
+      {
+        "foodId": "zitrone",
+        "g": 10
+      }
+    ],
+    "prepMin": 35,
+    "steps": [
+      "Kartoffeln vierteln, mit Öl und Salz mischen und bei 200 °C 25 Minuten backen.",
+      "Lachs würzen, dazulegen und weitere 12–15 Minuten garen.",
+      "Bohnen in Salzwasser 6 Minuten kochen, alles mit Zitrone servieren."
+    ]
+  },
+  {
+    "id": "mi-thunfisch-tomaten-pasta",
+    "name": "Thunfisch-Tomaten-Pasta",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "nudeln-roh",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "thunfisch-eigener-saft",
+        "g": 130,
+        "scalable": true
+      },
+      {
+        "foodId": "passierte-tomaten",
+        "g": 250
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 40
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 8
+      },
+      {
+        "foodId": "kapern",
+        "g": 10
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Nudeln kochen.",
+      "Zwiebel in Öl anschwitzen, Tomaten zugeben und 5 Minuten köcheln.",
+      "Thunfisch und Kapern unterheben, würzen und mit den Nudeln mischen."
+    ]
+  },
+  {
+    "id": "mi-puten-gyros-reis-tzatziki",
+    "name": "Puten-Gyros mit Reis & Tzatziki",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "putenbrust-roh",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "reis-roh",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 50
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 100
+      },
+      {
+        "foodId": "tzatziki",
+        "g": 60
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 8
+      },
+      {
+        "foodId": "paprikapulver",
+        "g": 3
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Reis kochen.",
+      "Pute in Streifen schneiden, mit Paprikapulver, Oregano und Knoblauch würzen.",
+      "Mit Zwiebel und Paprika in Öl scharf anbraten.",
+      "Mit Reis und Tzatziki servieren."
+    ]
+  },
+  {
+    "id": "mi-haehnchen-wrap",
+    "name": "Hähnchen-Wraps mit Joghurtdressing",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "vollkorn-wrap",
+        "g": 130,
+        "scalable": true
+      },
+      {
+        "foodId": "haehnchen-filetstreifen-gegart",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "eisbergsalat",
+        "g": 50
+      },
+      {
+        "foodId": "tomaten-roh",
+        "g": 80
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 50
+      },
+      {
+        "foodId": "joghurt-dressing",
+        "g": 30
+      }
+    ],
+    "prepMin": 10,
+    "steps": [
+      "Hähnchenstreifen kurz in der Pfanne erwärmen.",
+      "Wraps mit Salat, Tomate, Gurke und Hähnchen belegen.",
+      "Dressing darüber geben und einrollen."
+    ]
+  },
+  {
+    "id": "mi-tofu-wok-reis",
+    "name": "Tofu-Wok mit Gemüse & Reis",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "tofu-natur",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "jasminreis-roh",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "wokgemuese-tk",
+        "g": 250
+      },
+      {
+        "foodId": "sojasauce",
+        "g": 15
+      },
+      {
+        "foodId": "sesamoel",
+        "g": 8
+      },
+      {
+        "foodId": "ingwer",
+        "g": 5
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Reis kochen.",
+      "Tofu würfeln und in Sesamöl knusprig braten.",
+      "Wokgemüse und geriebenen Ingwer zugeben und 5 Minuten braten.",
+      "Mit Sojasauce ablöschen und mit Reis servieren."
+    ]
+  },
+  {
+    "id": "mi-linsen-bolognese",
+    "name": "Vollkornpasta mit Linsen-Bolognese",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "vollkornnudeln-roh",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "linsen-rot-trocken",
+        "g": 60,
+        "scalable": true
+      },
+      {
+        "foodId": "passierte-tomaten",
+        "g": 250
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 50
+      },
+      {
+        "foodId": "moehren-roh",
+        "g": 50
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 8
+      }
+    ],
+    "prepMin": 25,
+    "steps": [
+      "Zwiebel und Möhre würfeln und in Öl anschwitzen.",
+      "Linsen, Tomaten und 150 ml Wasser zugeben und 12–15 Minuten köcheln.",
+      "Nudeln kochen und mit der Sauce servieren."
+    ]
+  },
+  {
+    "id": "mi-seitan-gyros-pita",
+    "name": "Seitan-Gyros im Pita mit Hummus",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "seitan",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "pitabrot",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "hummus",
+        "g": 40
+      },
+      {
+        "foodId": "tomaten-roh",
+        "g": 80
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 60
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 30
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Seitan in dünne Streifen schneiden und mit Gyros-Gewürz in Öl knusprig braten.",
+      "Pita aufbacken und aufschneiden.",
+      "Mit Hummus, Gemüse und Seitan füllen."
+    ]
+  },
+  {
+    "id": "mi-pellkartoffeln-quark-leinoel",
+    "name": "Pellkartoffeln mit Kräuterquark & Leinöl",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "pellkartoffeln",
+        "g": 400,
+        "scalable": true
+      },
+      {
+        "foodId": "magerquark",
+        "g": 250,
+        "scalable": true
+      },
+      {
+        "foodId": "leinoel",
+        "g": 10
+      },
+      {
+        "foodId": "schnittlauch",
+        "g": 10
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 100
+      }
+    ],
+    "prepMin": 25,
+    "steps": [
+      "Kartoffeln in der Schale ca. 20 Minuten kochen.",
+      "Quark mit Schnittlauch, etwas Wasser, Salz und Pfeffer cremig rühren, Gurke klein würfeln und unterheben.",
+      "Mit Leinöl beträufeln und zu den Kartoffeln servieren."
+    ]
+  },
+  {
+    "id": "mi-haehnchen-suesskartoffel-blech",
+    "name": "Hähnchen-Süßkartoffel-Blech",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "haehnchenbrust-roh",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "suesskartoffel-roh",
+        "g": 300,
+        "scalable": true
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 150
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 10
+      },
+      {
+        "foodId": "paprikapulver",
+        "g": 3
+      }
+    ],
+    "prepMin": 35,
+    "steps": [
+      "Süßkartoffel und Paprika würfeln, mit Öl und Gewürzen mischen.",
+      "Bei 200 °C 15 Minuten backen.",
+      "Gewürfeltes Hähnchen dazugeben und weitere 15 Minuten backen."
+    ]
+  },
+  {
+    "id": "mi-gnocchi-tomate-mozzarella",
+    "name": "Gnocchi-Pfanne mit Tomate, Spinat & Mozzarella",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "gnocchi",
+        "g": 300,
+        "scalable": true
+      },
+      {
+        "foodId": "tomatensauce-basilikum",
+        "g": 200
+      },
+      {
+        "foodId": "mozzarella-light",
+        "g": 125,
+        "scalable": true
+      },
+      {
+        "foodId": "blattspinat-tk",
+        "g": 100
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Gnocchi in einer Pfanne ohne Kochen goldbraun anbraten.",
+      "Tomatensauce und Spinat zugeben und 3 Minuten köcheln.",
+      "Mozzarella zerzupfen, darauf verteilen und mit Deckel schmelzen lassen."
+    ]
+  },
+  {
+    "id": "mi-fischstaebchen-pueree-erbsen",
+    "name": "Fischstäbchen mit Kartoffelpüree & Erbsen",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "fischstaebchen",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "kartoffelpueree",
+        "g": 250,
+        "scalable": true
+      },
+      {
+        "foodId": "erbsen-gruen-tk",
+        "g": 120
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Fischstäbchen im Ofen oder in der Pfanne nach Packungsanleitung garen.",
+      "Erbsen 4 Minuten kochen.",
+      "Mit Kartoffelpüree servieren."
+    ]
+  },
+  {
+    "id": "mi-couscous-salat-halloumi",
+    "name": "Couscous-Salat mit Halloumi & Kichererbsen",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "couscous-trocken",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "halloumi",
+        "g": 90,
+        "scalable": true
+      },
+      {
+        "foodId": "kichererbsen-dose",
+        "g": 80
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 100
+      },
+      {
+        "foodId": "tomaten-roh",
+        "g": 100
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 8
+      },
+      {
+        "foodId": "zitrone",
+        "g": 20
+      },
+      {
+        "foodId": "petersilie",
+        "g": 5
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Couscous mit kochendem Wasser übergießen und 5 Minuten quellen lassen.",
+      "Gemüse würfeln, mit Kichererbsen, Öl, Zitrone und Petersilie unterheben.",
+      "Halloumi in Scheiben ohne Fett goldbraun braten und auf den Salat legen."
+    ]
+  },
+  {
+    "id": "mi-quinoa-bowl-edamame",
+    "name": "Quinoa-Bowl mit Edamame & Tahin",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "quinoa-roh",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "kichererbsen-dose",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "edamame-tk",
+        "g": 100
+      },
+      {
+        "foodId": "avocado",
+        "g": 50
+      },
+      {
+        "foodId": "rotkohl-roh",
+        "g": 60
+      },
+      {
+        "foodId": "tahin",
+        "g": 15
+      },
+      {
+        "foodId": "zitrone",
+        "g": 10
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Quinoa gründlich abspülen und 15 Minuten kochen.",
+      "Edamame 4 Minuten kochen, Rotkohl fein schneiden.",
+      "Alles in einer Schale anrichten, Tahin mit Zitrone und Wasser verrühren und darübergeben."
+    ]
+  },
+  {
+    "id": "mi-burrito-bowl-haehnchen",
+    "name": "Burrito-Bowl mit Hähnchen",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "reis-roh",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "haehnchenbrust-roh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "schwarze-bohnen-dose",
+        "g": 100
+      },
+      {
+        "foodId": "mais-dose",
+        "g": 60
+      },
+      {
+        "foodId": "salsa-dip",
+        "g": 60
+      },
+      {
+        "foodId": "avocado",
+        "g": 40
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Reis kochen.",
+      "Hähnchen würzen (Paprika, Kreuzkümmel) und in Öl braten, dann in Streifen schneiden.",
+      "Bohnen und Mais erwärmen und alles mit Salsa und Avocado in einer Schale anrichten."
+    ]
+  },
+  {
+    "id": "mi-pesto-pasta-haehnchen",
+    "name": "Pesto-Pasta mit Hähnchen & Tomaten",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "nudeln-roh",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "haehnchenbrust-roh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "pesto-genovese",
+        "g": 25
+      },
+      {
+        "foodId": "cherrytomaten",
+        "g": 150
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 3
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Nudeln kochen.",
+      "Hähnchen würfeln und in Öl durchbraten, Tomaten halbieren und kurz mitbraten.",
+      "Nudeln mit Pesto, Hähnchen und Tomaten vermengen."
+    ]
+  },
+  {
+    "id": "mi-mie-nudeln-haehnchen-wok",
+    "name": "Mie-Nudeln mit Hähnchen aus dem Wok",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "mie-nudeln-roh",
+        "g": 90,
+        "scalable": true
+      },
+      {
+        "foodId": "haehnchenbrust-roh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "wokgemuese-tk",
+        "g": 250
+      },
+      {
+        "foodId": "sojasauce",
+        "g": 15
+      },
+      {
+        "foodId": "sesamoel",
+        "g": 8
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Mie-Nudeln nach Packung einweichen bzw. kochen.",
+      "Hähnchenstreifen in Sesamöl scharf anbraten.",
+      "Gemüse zugeben, 4 Minuten braten, Nudeln und Sojasauce unterschwenken."
+    ]
+  },
+  {
+    "id": "mi-garnelen-reispfanne",
+    "name": "Garnelen-Reispfanne mit Sweet Chili",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "garnelen-roh",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "jasminreis-roh",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "zuckerschoten",
+        "g": 100
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 100
+      },
+      {
+        "foodId": "sweet-chili-sauce",
+        "g": 20
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 8
+      },
+      {
+        "foodId": "knoblauch",
+        "g": 5
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Reis kochen.",
+      "Garnelen mit Knoblauch in Öl 3 Minuten braten und herausnehmen.",
+      "Paprika und Zuckerschoten anbraten, Reis, Garnelen und Sweet-Chili-Sauce unterschwenken."
+    ]
+  },
+  {
+    "id": "mi-linseneintopf",
+    "name": "Linseneintopf mit Kartoffeln & Möhren",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "linsen-braun-trocken",
+        "g": 90,
+        "scalable": true
+      },
+      {
+        "foodId": "kartoffeln-roh",
+        "g": 200,
+        "scalable": true
+      },
+      {
+        "foodId": "moehren-roh",
+        "g": 100
+      },
+      {
+        "foodId": "lauch-roh",
+        "g": 80
+      },
+      {
+        "foodId": "gemuesebruehe-zubereitet",
+        "g": 600
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 40
+      }
+    ],
+    "prepMin": 40,
+    "steps": [
+      "Zwiebel, Lauch, Möhren und Kartoffeln klein schneiden und in Öl anschwitzen.",
+      "Linsen und Brühe dazugeben, 30 Minuten köcheln lassen.",
+      "Mit Salz, Pfeffer und einem Schuss Essig abschmecken."
+    ]
+  },
+  {
+    "id": "mi-gefuellte-paprika",
+    "name": "Gefüllte Paprika mit Hack & Reis",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "rinderhackfleisch-mager-roh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "reis-roh",
+        "g": 60,
+        "scalable": true
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 300
+      },
+      {
+        "foodId": "passierte-tomaten",
+        "g": 200
+      },
+      {
+        "foodId": "feta",
+        "g": 30
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 40
+      }
+    ],
+    "prepMin": 45,
+    "steps": [
+      "Reis vorkochen, Hack mit Zwiebel anbraten und mit dem Reis mischen.",
+      "Paprika aushöhlen, füllen und in eine Auflaufform mit passierten Tomaten setzen.",
+      "Feta darüberbröseln und bei 200 °C 30 Minuten backen."
+    ]
+  },
+  {
+    "id": "mi-putenschnitzel-bratkartoffeln",
+    "name": "Putenschnitzel mit Bratkartoffeln & Salat",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "putenbrust-roh",
+        "g": 180,
+        "scalable": true
+      },
+      {
+        "foodId": "kartoffeln-roh",
+        "g": 300,
+        "scalable": true
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 12
+      },
+      {
+        "foodId": "salatmischung",
+        "g": 80
+      },
+      {
+        "foodId": "balsamico-dressing",
+        "g": 20
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 30
+      }
+    ],
+    "prepMin": 25,
+    "steps": [
+      "Kartoffeln in Scheiben schneiden und mit Zwiebel in Öl 15–20 Minuten knusprig braten.",
+      "Putenschnitzel würzen und 3–4 Minuten pro Seite braten.",
+      "Mit Salat und Dressing servieren."
+    ]
+  },
+  {
+    "id": "mi-tempeh-teriyaki-bowl",
+    "name": "Teriyaki-Tempeh-Bowl mit Brokkoli",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "tempeh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "vollkornreis-roh",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "brokkoli-roh",
+        "g": 150
+      },
+      {
+        "foodId": "teriyakisauce",
+        "g": 30
+      },
+      {
+        "foodId": "sesam",
+        "g": 5
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Vollkornreis kochen (ca. 20 Minuten).",
+      "Tempeh in Scheiben schneiden und in Öl anbraten, mit Teriyakisauce glasieren.",
+      "Brokkoli dämpfen und alles mit Sesam bestreut anrichten."
+    ]
+  },
+  {
+    "id": "mi-ofen-feta-pasta",
+    "name": "Ofen-Feta-Pasta mit Kirschtomaten",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "nudeln-roh",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "feta",
+        "g": 80,
+        "scalable": true
+      },
+      {
+        "foodId": "cherrytomaten",
+        "g": 250
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 8
+      },
+      {
+        "foodId": "knoblauch",
+        "g": 5
+      },
+      {
+        "foodId": "basilikum",
+        "g": 5
+      }
+    ],
+    "prepMin": 30,
+    "steps": [
+      "Tomaten mit Knoblauch und Öl in eine Form geben, Feta in die Mitte legen.",
+      "Bei 200 °C 25 Minuten backen, währenddessen Nudeln kochen.",
+      "Feta und Tomaten zerdrücken, mit Nudeln und Basilikum mischen."
+    ]
+  },
+  {
+    "id": "mi-nudelsalat-thunfisch",
+    "name": "Nudelsalat mit Thunfisch & Joghurt",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "nudeln-roh",
+        "g": 90,
+        "scalable": true
+      },
+      {
+        "foodId": "thunfisch-eigener-saft",
+        "g": 130,
+        "scalable": true
+      },
+      {
+        "foodId": "mais-dose",
+        "g": 60
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 80
+      },
+      {
+        "foodId": "naturjoghurt-1-5",
+        "g": 100
+      },
+      {
+        "foodId": "salatmayonnaise",
+        "g": 15
+      },
+      {
+        "foodId": "gewuerzgurken",
+        "g": 40
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Nudeln kochen und abschrecken.",
+      "Joghurt mit Mayonnaise, etwas Gurkenwasser, Salz und Pfeffer verrühren.",
+      "Paprika und Gurken würfeln, alles mit Thunfisch und Mais vermengen."
+    ]
+  },
+  {
+    "id": "mi-vegane-gyros-reis-ajvar",
+    "name": "Vegane Gyros-Pfanne mit Reis & Ajvar",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "vegane-gyros",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "reis-roh",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "paprika-rot",
+        "g": 100
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 50
+      },
+      {
+        "foodId": "ajvar",
+        "g": 40
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Reis kochen.",
+      "Vegane Gyros mit Zwiebel und Paprika in Öl kräftig anbraten.",
+      "Mit Reis und Ajvar servieren."
+    ]
+  },
+  {
+    "id": "mi-sushi-bowl-lachs",
+    "name": "Poke-Bowl mit Räucherlachs & Edamame",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "sushireis-gekocht",
+        "g": 250,
+        "scalable": true
+      },
+      {
+        "foodId": "raeucherlachs",
+        "g": 100,
+        "scalable": true
+      },
+      {
+        "foodId": "edamame-tk",
+        "g": 80
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 80
+      },
+      {
+        "foodId": "avocado",
+        "g": 40
+      },
+      {
+        "foodId": "sojasauce",
+        "g": 15
+      }
+    ],
+    "prepMin": 15,
+    "steps": [
+      "Reis kochen (oder vorgekochten Sushireis verwenden) und leicht abkühlen lassen.",
+      "Edamame 4 Minuten kochen, Gurke und Avocado in Würfel schneiden.",
+      "Alles mit Lachs auf dem Reis anrichten und mit Sojasauce beträufeln."
+    ]
+  },
+  {
+    "id": "mi-erbsenprotein-curry",
+    "name": "Grünes Gemüse-Curry mit Erbsenprotein",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "erbsenprotein-stuecke",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "basmatireis-roh",
+        "g": 70,
+        "scalable": true
+      },
+      {
+        "foodId": "kokosmilch-light",
+        "g": 150
+      },
+      {
+        "foodId": "brokkoli-tk",
+        "g": 150
+      },
+      {
+        "foodId": "zuckerschoten",
+        "g": 80
+      },
+      {
+        "foodId": "currypulver",
+        "g": 5
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 5
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Reis kochen.",
+      "Erbsenprotein-Stücke in Öl anbraten, Curry kurz mitrösten.",
+      "Kokosmilch, Brokkoli und Zuckerschoten zugeben und 6–8 Minuten köcheln lassen."
+    ]
+  },
+  {
+    "id": "mi-rinderhack-kartoffel-pfanne",
+    "name": "Hack-Kartoffel-Pfanne mit Paprika",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "rinderhackfleisch-mager-roh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "kartoffeln-roh",
+        "g": 350,
+        "scalable": true
+      },
+      {
+        "foodId": "paprika-gruen",
+        "g": 100
+      },
+      {
+        "foodId": "zwiebel-roh",
+        "g": 50
+      },
+      {
+        "foodId": "rapsoel",
+        "g": 10
+      },
+      {
+        "foodId": "paprikapulver",
+        "g": 3
+      }
+    ],
+    "prepMin": 25,
+    "steps": [
+      "Kartoffeln würfeln und in Öl 12–15 Minuten braten.",
+      "Hack, Zwiebel und Paprika zugeben und durchbraten.",
+      "Mit Paprikapulver, Salz und Pfeffer würzen."
+    ]
+  },
+  {
+    "id": "mi-quinoa-haehnchen-salat",
+    "name": "Quinoa-Hähnchen-Salat mit Feta",
+    "slots": [
+      "mittag",
+      "abend"
+    ],
+    "items": [
+      {
+        "foodId": "quinoa-roh",
+        "g": 60,
+        "scalable": true
+      },
+      {
+        "foodId": "haehnchenbrust-roh",
+        "g": 150,
+        "scalable": true
+      },
+      {
+        "foodId": "feta",
+        "g": 40
+      },
+      {
+        "foodId": "cherrytomaten",
+        "g": 120
+      },
+      {
+        "foodId": "salatgurke",
+        "g": 100
+      },
+      {
+        "foodId": "olivenoel",
+        "g": 8
+      },
+      {
+        "foodId": "zitrone",
+        "g": 15
+      }
+    ],
+    "prepMin": 20,
+    "steps": [
+      "Quinoa 15 Minuten kochen und abkühlen lassen.",
+      "Hähnchen würzen, braten und in Streifen schneiden.",
+      "Gemüse schneiden, alles mit Öl und Zitrone mischen und Feta darüberbröseln."
+    ]
+  }
+]

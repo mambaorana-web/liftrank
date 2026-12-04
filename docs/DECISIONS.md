@@ -69,3 +69,19 @@ Format: Datum · Entscheidung · Begründung · Alternativen
 - **Ehrliche Grenzen von Web-Apps:** Widgets erscheinen in der App (keine iOS-/Windows-Home-Widgets möglich). Das Home-Symbol auf dem iPhone ändert sich erst nach erneutem „Zum Home-Bildschirm“, unter Windows gar nicht (Manifest ist statisch).
 - **Datenhaltung:** lokal im `meta`-Store (`wallet`). Wer die Geräteuhr vorstellt, kann schummeln – bei einer rein lokalen App bewusst in Kauf genommen; Zurückstellen bringt nichts.
 - **Preise:** erstes Widget nach ~2 Wochen, erstes Design nach ~1 Monat, alles nach ~150 Tagen Streak.
+
+## 2026-12-03 · LiftRank 2.0: Ernährung als zweiter Tab
+- Wettbewerbsanalyse (`docs/research/wettbewerb.md`): Keine App kombiniert Kraft-Ranking, guten Logger und adaptive Ernährung gratis, werbefrei und offline. Barcode-Scan kostet bei MyFitnessPal/Lose It!/Cronometer Abo – bei uns gratis (Open Food Facts).
+- **Formel:** unter 19 Jahren IOM-EER für Jungen (enthält Wachstum), ab 19 Mifflin-St Jeor × PAL. Mit Körperfettanteil (KFA) ab 19 Mittel aus Mifflin und Katch-McArdle; unter 19 wirkt der KFA nur aufs Proteinziel (Bezug: Gewicht bei 15 % KFA, wenn KFA > 20 %).
+- **Schutzgrenzen Minderjährige:** max. 0,5 kg/Woche Abnahme, Defizit ≤ 15 %, nie unter 85 % des Bedarfs, absolut nie unter 1.500 kcal, Protein ≤ 2,0 g/kg, Zielgewicht nie unter BMI 18,5 (bewusst strenger als BMI-Perzentile – für Abnehmziele ist strenger sicherer), Hinweis auf Eltern/Ärztin und BIÖG-Beratungstelefon. Keine Coins für Defizite, keine Supplement-Tipps.
+- **Adaptiver Verbrauch** nach MacroFactor-Prinzip: Energiebilanz über 28 Tage, Gewichtsänderung als Steigung der Ausgleichsgeraden aller Wiegungen (mind. 8 über ≥ 14 Tage). Ein reiner EWMA-Trend hinkt bei seltenem Wiegen hinterher und hat im Review den Verbrauch um bis zu 17 % unterschätzt. Das Vertrauen ergibt sich aus geloggten Tagen, das Ergebnis wird mit der Formel gemischt und auf 75–130 % begrenzt. Bei Jugendlichen bezieht sich die 85-%-Untergrenze immer auf den höheren Wert aus Formel und Messung.
+- **Wochenplan-Stabilität:** Die beim ersten Erzeugen gewählten Gerichte werden in `nutri.plan.locked` festgeschrieben. Spätere Zieländerungen skalieren nur die Mengen. Jede Mahlzeit hat ihren eigenen Zufalls-Seed (Woche|Datum|Index).
+- **Lebensmittel:** eigene, geprüfte Offline-DB (Mittelwerte aus USDA/Nährwerttabellen, Prüfskript gegen 4P+4C+9F+2Ballaststoffe) plus Open Food Facts online (ODbL, Namensnennung). BLS 4.0 als spätere Erweiterung vorgemerkt (Lizenzbedingungen prüfen).
+- **Barcode:** `BarcodeDetector` wo vorhanden (Chrome/Android/Windows); auf dem iPhone Eingabe der Ziffern. Ein WASM-Decoder (ZXing) bleibt Folgeaufgabe, weil er ohne Netzwerk nicht installierbar war.
+- **Navigation:** Training · Ernährung · Ranking · Verlauf · Profil. „Übungen“ bleibt Route (`#/uebungen`) und ist von Training und Profil erreichbar.
+
+## 2026-12-03 · Trainings-Coach
+- **Doppelte Progression:** Grundübungen 6–10, Isolation 8–12 Wdh. Alle Arbeitssätze am oberen Ende → +2,5 % (mind. eine Schrittweite), Wiederholungen zurück an den Anfang; sonst gleiches Gewicht, +1 Wdh.; drei Einheiten ohne Fortschritt → Deload −10 %. Assistierte Übungen rechnen umgekehrt.
+- **Scheibenrechner** für Multipresse, Plate-Loaded und Langhantel (Greedy über 25/20/15/10/5/2,5/1,25).
+- **Muskel-Woche:** harte Sätze pro Muskelgruppe (sekundär halb), Zielkorridor nach Schoenfeld 2017/Pelland 2024; Erholungspunkt 48 h (kleine) bzw. 72 h (große Gruppen), +bis zu 33 % bei vielen Sätzen.
+- **Coins fürs Training:** +5 pro Trainingstag, +15 pro echtem Rang-Aufstieg (erste Einstufung zählt nicht).

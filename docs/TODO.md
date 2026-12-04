@@ -27,3 +27,12 @@
 - [ ] Cloud-Sync (z. B. Supabase) – Datenmodell hat UUIDs, `updatedAt`, Soft-Deletes.
 - [ ] Tauri-Windows-Build.
 - [ ] Freunde-Vergleich.
+
+## Nach 2.0 (aus der Wettbewerbsanalyse)
+- [ ] Barcode-Scan auch auf dem iPhone: WASM-Decoder (z. B. ZXing) bündeln, sobald Paket-Installation möglich ist.
+- [ ] Bundeslebensmittelschlüssel 4.0 einbinden (Lizenzbedingungen auf blsdb.de prüfen) → >7.000 Lebensmittel.
+- [ ] Supersätze/Zirkel im Training.
+- [ ] Übungsanleitungen mit Technik-Hinweisen und Animation.
+- [ ] Planer: bei sehr hohen Zielen (> 3.500 kcal) mit glutenfreier Kost bleibt das Protein teils > 125 % des Ziels – mehr kohlenhydratreiche glutenfreie Vorlagen ergänzen.
+- [ ] Ziel-kcal an Trainings- und Ruhetagen unterscheiden (Werte werden schon berechnet: `trainingDayKcal` / `restDayKcal`).
+- [ ] UI-Code typprüfen (siehe Technik) – die neue Ernährungs-UI ist bisher nur per esbuild und E2E abgesichert.

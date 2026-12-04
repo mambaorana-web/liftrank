@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
-  activeWorkout, discardWorkout, finishWorkout, getState, lastSetsFor, newSet, setRest, templateFromWorkout, updateWorkout, useAppState,
+  activeWorkout, awardTrainingCoins, discardWorkout, finishWorkout, getState, historyFor, lastSetsFor, newSet, setRest, templateFromWorkout, updateWorkout, useAppState,
 } from '../../app/store';
 import { rankCtx, useOverview } from '../../app/hooks';
 import type { Exercise, SetType, Workout, WorkoutExercise, WorkoutSet } from '../../data/types';
@@ -18,7 +18,12 @@ import { PlanSection } from './Plans';
 import { CoinPill, openReward } from '../components/Coins';
 import { ActiveWidgets } from '../components/Widgets';
 import { claimStatus } from '../../rewards/schedule';
-import { todayStr } from '../format';
+import { fmtInt, todayStr } from '../format';
+import { perSideFor, platesFor, recovery, suggestNext, usesPlates, VOLUME_TARGET, weeklySets, type Suggestion } from '../../training/coach';
+import { MUSCLE_GROUPS } from '../../data/types';
+import { useTargets } from './Nutrition';
+import { useFoodDb } from '../../nutrition/useFoods';
+import { sumEntries } from '../../nutrition/foodmath';
 
 const TYPE_LABEL: Record<SetType, string> = { warmup: 'Aufwärmen', work: 'Arbeitssatz', drop: 'Drop-Set', failure: 'Bis Versagen' };
 
@@ -73,6 +78,8 @@ function TrainingHome() {
 
       <ActiveWidgets />
 
+      <FuelToday />
+
       {backupDue && (
         <div className="banner warn">
           <Icon name="alert" />
@@ -85,6 +92,13 @@ function TrainingHome() {
       )}
 
       <PlanSection />
+
+      <MuscleWeek />
+
+      <div className="grid2 mt">
+        <button className="btn" onClick={() => navigate('uebungen')} data-testid="open-exercises"><Icon name="list" /> Übungen</button>
+        <button className="btn" onClick={() => navigate('ernaehrung')}><Icon name="food" /> Ernährung</button>
+      </div>
 
       <div className="grid3 mt">
         <div className="kpi">
@@ -148,7 +162,9 @@ function ActiveWorkout({ w, onFinished }: { w: Workout; onFinished: (d: SummaryD
     }
     haptic('success');
     const after = computeOverview(rankCtx(getState()));
-    onFinished(buildSummary(result, before, after));
+    const sum = buildSummary(result, before, after);
+    sum.coins = awardTrainingCoins(todayStr(), sum.changes.filter((c) => c.tierUp));
+    onFinished(sum);
   };
 
   const openSets = w.exercises.some((we) => we.sets.some((x) => !x.done && (x.weight != null || x.reps != null)));
@@ -239,6 +255,11 @@ function ExerciseCard({ w, we, index, total, restSeconds }: { w: Workout; we: Wo
   const ex = s.exercises.find((e) => e.id === we.exerciseId);
   const eq = ex?.equipmentId ? s.equipment[ex.equipmentId] : undefined;
   const prev = useMemo(() => lastSetsFor(we.exerciseId, w.id), [we.exerciseId, w.id, s.workouts.length]);
+  const suggestion = useMemo(() => {
+    const e = s.exercises.find((x) => x.id === we.exerciseId);
+    return e ? suggestNext(e, historyFor(we.exerciseId, w.id, 3)) : null;
+  }, [we.exerciseId, w.id, s.workouts.length, s.exercises]);
+  const [plates, setPlates] = useState(false);
   const prevBest = useMemo(() => {
     if (!ex) return null;
     const ss = sessionsFor(ex, eq, s.workouts, s.bodyweights, s.profile.bodyweightKg);
@@ -317,6 +338,14 @@ function ExerciseCard({ w, we, index, total, restSeconds }: { w: Workout; we: Wo
           <Icon name="more" />
         </button>
       </div>
+      {suggestion && <CoachChip sg={suggestion} onApply={() => {
+        updateWorkout(w.id, (d) => {
+          const x = d.exercises.find((e) => e.id === we.id)!;
+          for (const st of x.sets) if (st.type !== 'warmup' && !st.done) { st.weight = suggestion.weight; st.reps = suggestion.reps; }
+        });
+        haptic();
+        toast('Ziel für alle offenen Arbeitssätze übernommen');
+      }} />}
       <div className="sets-head">
         <span className="center">Satz</span>
         <span className="center">Vorher</span>
@@ -427,6 +456,11 @@ function ExerciseCard({ w, we, index, total, restSeconds }: { w: Workout; we: Wo
           <button className="btn block" onClick={suggestWarmups}>
             <Icon name="flame" /> Aufwärmsätze vorschlagen
           </button>
+          {usesPlates(ex) && (
+            <button className="btn block" onClick={() => { setMenu(false); setPlates(true); }} data-testid="plate-calc">
+              <Icon name="plate" /> Scheibenrechner
+            </button>
+          )}
           <div className="grid2">
             <button className="btn" disabled={index === 0} onClick={() => move(-1)}>
               <Icon name="up" /> Nach oben
@@ -449,7 +483,124 @@ function ExerciseCard({ w, we, index, total, restSeconds }: { w: Workout; we: Wo
           </button>
         </div>
       </Sheet>
+      {plates && <PlateSheet ex={ex} barKg={eq?.barWeightKg} initial={we.sets.find((x) => x.type !== 'warmup')?.weight ?? suggestion?.weight ?? null} onClose={() => setPlates(false)} />}
     </div>
+  );
+}
+
+function CoachChip({ sg, onApply }: { sg: Suggestion; onApply: () => void }) {
+  const tone = sg.kind === 'mehr-gewicht' ? 'var(--gold-2)' : sg.kind === 'deload' ? 'var(--warn)' : 'var(--accent)';
+  return (
+    <div className="coach" data-testid="coach">
+      <div className="grow" style={{ minWidth: 0 }}>
+        <div className="row" style={{ gap: 6 }}>
+          <span style={{ width: 7, height: 7, borderRadius: 9, background: tone, boxShadow: `0 0 10px ${tone}` }} />
+          <b className="num">Heute: {fmtKg(sg.weight)} kg × {sg.reps}</b>
+        </div>
+        <div className="tiny muted" style={{ marginTop: 2 }}>{sg.text}</div>
+      </div>
+      <button className="btn sm" onClick={onApply}>Übernehmen</button>
+    </div>
+  );
+}
+
+function PlateSheet({ ex, barKg, initial, onClose }: { ex: Exercise; barKg?: number; initial: number | null; onClose: () => void }) {
+  const [kg, setKg] = useState<number | null>(initial);
+  const total = ex.loadType === 'smithPlates' || ex.loadType === 'platesTotal';
+  const side = kg != null ? perSideFor(ex, kg, barKg ?? 20) : 0;
+  const r = platesFor(side);
+  const COLORS: Record<number, string> = { 25: '#d6483f', 20: '#3d7be0', 15: '#e7c043', 10: '#3fae6a', 5: '#e9e9ef', 2.5: '#8a8f9e', 1.25: '#b9bdc8' };
+  return (
+    <Sheet open onClose={onClose} title="Scheibenrechner">
+      <div className="stack">
+        <div className="muted small" style={{ marginTop: -6 }}>{ex.name}</div>
+        <div className="field">
+          <span>{total ? 'Scheiben gesamt (kg, ohne Stange)' : `Gesamtgewicht inkl. Stange (${fmtKg(barKg ?? 20)} kg)`}</span>
+          <NumberField value={kg} step={2.5} min={0} max={500} onChange={setKg} ariaLabel="Gewicht für Scheibenrechner" />
+        </div>
+        <div className="plate-bar" aria-label={`Pro Seite: ${r.perSide.map((p) => fmtKg(p, 2)).join(', ') || 'keine Scheiben'}`}>
+          <i className="sleeve" />
+          {r.perSide.map((p, i) => (
+            <i key={i} className="plate" style={{ height: 34 + Math.sqrt(p) * 18, width: p >= 10 ? 16 : 11, background: COLORS[p] ?? '#999' }} title={`${fmtKg(p, 2)} kg`} />
+          ))}
+        </div>
+        <div className="center">
+          <div className="muted small">Pro Seite</div>
+          <div className="serif" style={{ fontSize: 28 }}>{r.perSide.length ? r.perSide.map((p) => fmtKg(p, 2)).join(' + ') : '–'}</div>
+          <div className="muted small num">{fmtKg(r.sideKg, 2)} kg je Seite{r.rest > 0 ? ` · ${fmtKg(r.rest, 2)} kg nicht darstellbar` : ''}</div>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+// ======================================================================== Ernährung heute (kompakt)
+function FuelToday() {
+  const s = useAppState();
+  const db = useFoodDb();
+  const t = useTargets(db);
+  if (!s.nutri.profile || !t) return null;
+  const today = todayStr();
+  const n = sumEntries(s.nutri.log.filter((e) => e.date === today), db.map);
+  const pf = Math.min(1, n.protein / t.targets.protein);
+  const kf = Math.min(1, n.kcal / t.targets.kcal);
+  return (
+    <button className="card press fuel" style={{ width: '100%', textAlign: 'left' }} onClick={() => navigate('ernaehrung')} data-testid="fuel-today">
+      <div className="spread">
+        <div className="small" style={{ fontWeight: 650 }}>Heute getankt</div>
+        <Icon name="chevron" className="chev" />
+      </div>
+      <div className="grid2 mt" style={{ gap: 14 }}>
+        <div>
+          <div className="num"><b>{fmtInt(n.protein)}</b><span className="muted small"> / {t.targets.protein} g Protein</span></div>
+          <div className="progress" style={{ marginTop: 6 }}><i style={{ width: `${pf * 100}%`, background: 'var(--gold-2)', color: 'var(--gold-2)' }} /></div>
+        </div>
+        <div>
+          <div className="num"><b>{fmtInt(n.kcal)}</b><span className="muted small"> / {fmtInt(t.targets.kcal)} kcal</span></div>
+          <div className="progress" style={{ marginTop: 6 }}><i style={{ width: `${kf * 100}%`, background: 'var(--accent)', color: 'var(--accent)' }} /></div>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+// ======================================================================== Muskel-Woche
+function MuscleWeek() {
+  const s = useAppState();
+  const now = Date.now();
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const exMap = useMemo(() => new Map(s.exercises.map((e) => [e.id, e])), [s.exercises]);
+  const vol = useMemo(() => weeklySets(s.workouts, exMap, d.getTime()), [s.workouts, exMap, d.getTime()]);
+  const rec = useMemo(() => recovery(s.workouts, exMap, now), [s.workouts, exMap, Math.floor(now / 600_000)]);
+  if (!s.workouts.some((w) => w.endedAt && !w.deletedAt)) return null;
+  return (
+    <>
+      <div className="section-title">Muskeln diese Woche</div>
+      <div className="card" data-testid="muscle-week">
+        <div className="stack" style={{ gap: 9 }}>
+          {MUSCLE_GROUPS.map((g) => {
+            const v = vol[g.id];
+            const t = VOLUME_TARGET[g.id];
+            const r = rec[g.id];
+            const color = v >= t.min ? (v > t.max ? 'var(--warn)' : 'var(--gold-2)') : 'var(--accent)';
+            return (
+              <div key={g.id} className="vol-row">
+                <span className="small">{g.label}</span>
+                <div className="progress" style={{ position: 'relative' }}>
+                  <i style={{ width: `${Math.min(100, (v / t.max) * 100)}%`, background: color, color }} />
+                  <b style={{ position: 'absolute', left: `${(t.min / t.max) * 100}%`, top: -2, bottom: -2, width: 2, background: 'rgba(var(--fg-rgb),.35)' }} aria-hidden="true" />
+                </div>
+                <span className="tiny num muted" style={{ textAlign: 'right' }}>{fmtKg(v, v % 1 ? 1 : 0)}/{t.min}–{t.max}</span>
+                <span className="rec-dot" title={r == null ? 'Noch nicht trainiert' : r >= 1 ? 'Erholt' : `${fmtInt(r * 100)} % erholt`} style={{ background: r == null ? 'rgba(var(--fg-rgb),.15)' : r >= 1 ? '#3fd68a' : r > 0.6 ? '#e7c043' : '#ff7a59' }} />
+              </div>
+            );
+          })}
+        </div>
+        <div className="tiny muted mt">Harte Sätze pro Woche (sekundäre Muskeln zählen halb). Ziel nach Studienlage etwa 10–20 für große Muskeln. Punkt: grün erholt, gelb fast, rot frisch trainiert.</div>
+      </div>
+    </>
   );
 }
 
@@ -502,10 +653,11 @@ interface SummaryData {
   duration: number;
   volume: number;
   sets: number;
-  changes: { exerciseId: string; name: string; before: number | null; after: number; tierUp: boolean; label: string }[];
+  changes: { exerciseId: string; name: string; before: number | null; after: number; tierUp: boolean; label: string; tierIndex: number; beforeIndex: number }[];
   rankUps: { name: string; label: string; elo: number }[];
   overallBefore: number | null;
   overallAfter: number | null;
+  coins?: number;
 }
 
 function buildSummary(w: Workout, before: ReturnType<typeof computeOverview>, after: ReturnType<typeof computeOverview>): SummaryData {
@@ -521,7 +673,7 @@ function buildSummary(w: Workout, before: ReturnType<typeof computeOverview>, af
     const b = before.exercises[we.exerciseId];
     const name = s.exercises.find((e) => e.id === we.exerciseId)?.name ?? '';
     const tierUp = !b || a.tier.index > b.tier.index;
-    changes.push({ exerciseId: we.exerciseId, name, before: b?.elo ?? null, after: a.elo, tierUp: !!b && a.tier.index > b.tier.index, label: a.tier.label });
+    changes.push({ exerciseId: we.exerciseId, name, before: b?.elo ?? null, after: a.elo, tierUp: !!b && a.tier.index > b.tier.index, label: a.tier.label, tierIndex: a.tier.index, beforeIndex: b ? b.tier.index : a.tier.index });
     if (tierUp && (!b || a.elo > b.elo)) rankUps.push({ name, label: a.tier.label, elo: a.elo });
   }
   return { workout: w, duration: (w.endedAt ?? Date.now()) - w.startedAt, volume, sets, changes, rankUps, overallBefore: before.overall?.elo ?? null, overallAfter: after.overall?.elo ?? null };
@@ -539,6 +691,7 @@ function SummarySheet({ data, onClose }: { data: SummaryData; onClose: () => voi
           <div className="kpi"><div className="v">{data.sets}</div><div className="l">Arbeitssätze</div></div>
           <div className="kpi"><div className="v">{fmtKg(data.volume / 1000, 1)} t</div><div className="l">Volumen</div></div>
         </div>
+        {!!data.coins && <div className="banner mt" style={{ marginBottom: 0 }}><Icon name="spark" /><div className="grow small"><b className="gold-text">+{data.coins} Coins</b> fürs Training{data.coins > 5 ? ' und deine Rang-Aufstiege' : ''}.</div></div>}
         {data.overallAfter != null && (
           <div className="card mt spread">
             <div className="row">

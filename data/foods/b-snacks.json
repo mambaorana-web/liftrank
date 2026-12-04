@@ -1,0 +1,858 @@
+[
+{
+"id": "kartoffelchips-gesalzen",
+"name": "Kartoffelchips, gesalzen",
+"category": "snacks",
+"kcal": 536,
+"protein": 6.0,
+"carbs": 49.0,
+"sugar": 0.5,
+"fat": 34.0,
+"satFat": 3.0,
+"fiber": 4.0,
+"salt": 1.4,
+"portions": [
+{
+"label": "1 Handvoll (25 g)",
+"g": 25
+},
+{
+"label": "1 kleine Tüte (40 g)",
+"g": 40
+},
+{
+"label": "1 Tüte (175 g)",
+"g": 175
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei"
+],
+"aliases": [
+"Chips",
+"Chips gesalzen",
+"Crisps"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "kartoffelchips-paprika",
+"name": "Kartoffelchips, Paprika",
+"category": "snacks",
+"kcal": 530,
+"protein": 6.0,
+"carbs": 50.0,
+"sugar": 2.5,
+"fat": 33.0,
+"satFat": 2.8,
+"fiber": 4.2,
+"salt": 1.5,
+"portions": [
+{
+"label": "1 Handvoll (25 g)",
+"g": 25
+},
+{
+"label": "1 kleine Tüte (40 g)",
+"g": 40
+},
+{
+"label": "1 Tüte (175 g)",
+"g": 175
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei"
+],
+"aliases": [
+"Paprikachips",
+"Chips Paprika"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "kartoffelchips-sour-cream",
+"name": "Kartoffelchips, Sour Cream & Onion",
+"category": "snacks",
+"kcal": 530,
+"protein": 6.5,
+"carbs": 50.0,
+"sugar": 3.0,
+"fat": 33.0,
+"satFat": 3.0,
+"fiber": 4.0,
+"salt": 1.6,
+"portions": [
+{
+"label": "1 Handvoll (25 g)",
+"g": 25
+},
+{
+"label": "1 Tüte (175 g)",
+"g": 175
+}
+],
+"tags": [
+"vegetarisch",
+"glutenfrei"
+],
+"aliases": [
+"Sour Cream Chips",
+"Zwiebelchips"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "kartoffelchips-salt-vinegar",
+"name": "Kartoffelchips, Salz & Essig",
+"category": "snacks",
+"kcal": 520,
+"protein": 6.0,
+"carbs": 51.0,
+"sugar": 1.5,
+"fat": 32.0,
+"satFat": 3.0,
+"fiber": 4.0,
+"salt": 2.0,
+"portions": [
+{
+"label": "1 Handvoll (25 g)",
+"g": 25
+},
+{
+"label": "1 Tüte (150 g)",
+"g": 150
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei"
+],
+"aliases": [
+"Salt and Vinegar",
+"Essigchips"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "kartoffelchips-ofen",
+"name": "Kartoffelchips, ofengebacken (fettreduziert)",
+"category": "snacks",
+"kcal": 440,
+"protein": 6.5,
+"carbs": 67.0,
+"sugar": 3.0,
+"fat": 15.0,
+"satFat": 1.5,
+"fiber": 5.0,
+"salt": 1.5,
+"portions": [
+{
+"label": "1 Handvoll (25 g)",
+"g": 25
+},
+{
+"label": "1 Tüte (125 g)",
+"g": 125
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei"
+],
+"aliases": [
+"Light Chips",
+"Ofenchips"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "stapelchips",
+"name": "Stapelchips (Pringles-Typ), Original",
+"category": "snacks",
+"kcal": 530,
+"protein": 4.3,
+"carbs": 51.0,
+"sugar": 1.5,
+"fat": 33.0,
+"satFat": 3.0,
+"fiber": 3.4,
+"salt": 1.2,
+"portions": [
+{
+"label": "1 Handvoll, ca. 10 Chips (25 g)",
+"g": 25
+},
+{
+"label": "1 Dose (165 g)",
+"g": 165
+}
+],
+"tags": [
+"vegetarisch"
+],
+"aliases": [
+"Pringles",
+"Chips aus der Dose"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "gemuesechips",
+"name": "Gemüsechips",
+"category": "snacks",
+"kcal": 495,
+"protein": 4.0,
+"carbs": 45.0,
+"sugar": 20.0,
+"fat": 31.0,
+"satFat": 3.0,
+"fiber": 10.0,
+"salt": 1.0,
+"portions": [
+{
+"label": "1 Handvoll (25 g)",
+"g": 25
+},
+{
+"label": "1 Tüte (110 g)",
+"g": 110
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei"
+],
+"aliases": [
+"Veggie Chips",
+"Rote-Bete-Chips",
+"Pastinakenchips"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "tortilla-chips",
+"name": "Tortilla-Chips, gesalzen",
+"category": "snacks",
+"kcal": 495,
+"protein": 6.5,
+"carbs": 61.0,
+"sugar": 1.5,
+"fat": 24.0,
+"satFat": 2.5,
+"fiber": 5.0,
+"salt": 1.2,
+"portions": [
+{
+"label": "1 Handvoll (25 g)",
+"g": 25
+},
+{
+"label": "1 Tüte (200 g)",
+"g": 200
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei"
+],
+"aliases": [
+"Nachos",
+"Tortillachips",
+"Maischips"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "tortilla-chips-cheese",
+"name": "Tortilla-Chips, Nacho Cheese",
+"category": "snacks",
+"kcal": 500,
+"protein": 7.0,
+"carbs": 60.0,
+"sugar": 3.0,
+"fat": 25.0,
+"satFat": 2.5,
+"fiber": 4.5,
+"salt": 1.5,
+"portions": [
+{
+"label": "1 Handvoll (25 g)",
+"g": 25
+},
+{
+"label": "1 Tüte (200 g)",
+"g": 200
+}
+],
+"tags": [
+"vegetarisch",
+"glutenfrei"
+],
+"aliases": [
+"Doritos",
+"Nacho Cheese Chips"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "salzstangen",
+"name": "Salzstangen",
+"category": "snacks",
+"kcal": 385,
+"protein": 10.5,
+"carbs": 75.0,
+"sugar": 2.0,
+"fat": 4.0,
+"satFat": 0.5,
+"fiber": 3.0,
+"salt": 4.3,
+"portions": [
+{
+"label": "1 Handvoll (25 g)",
+"g": 25
+},
+{
+"label": "1 Tüte (175 g)",
+"g": 175
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei"
+],
+"aliases": [
+"Salzsticks",
+"Soletti",
+"Saltletts"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "salzbrezeln",
+"name": "Salzbrezeln (Snack)",
+"category": "snacks",
+"kcal": 390,
+"protein": 10.0,
+"carbs": 75.0,
+"sugar": 2.0,
+"fat": 4.5,
+"satFat": 0.5,
+"fiber": 3.0,
+"salt": 3.8,
+"portions": [
+{
+"label": "1 Handvoll (25 g)",
+"g": 25
+},
+{
+"label": "1 Tüte (200 g)",
+"g": 200
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei"
+],
+"aliases": [
+"Mini-Brezeln",
+"Laugenbrezeln Snack",
+"Pretzels"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "salzcracker",
+"name": "Salzcracker (Tuc-Typ)",
+"category": "snacks",
+"kcal": 488,
+"protein": 7.5,
+"carbs": 65.0,
+"sugar": 6.5,
+"fat": 21.0,
+"satFat": 9.5,
+"fiber": 2.5,
+"salt": 1.9,
+"portions": [
+{
+"label": "1 Cracker (4 g)",
+"g": 4
+},
+{
+"label": "1 Portion, 6 Cracker (25 g)",
+"g": 25
+}
+],
+"tags": [
+"vegetarisch"
+],
+"aliases": [
+"Tuc",
+"Cracker",
+"Kräcker"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "grissini",
+"name": "Grissini",
+"category": "snacks",
+"kcal": 412,
+"protein": 12.0,
+"carbs": 68.0,
+"sugar": 3.0,
+"fat": 9.5,
+"satFat": 1.5,
+"fiber": 3.5,
+"salt": 2.2,
+"portions": [
+{
+"label": "1 Stange (6 g)",
+"g": 6
+},
+{
+"label": "5 Stangen (30 g)",
+"g": 30
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei"
+],
+"aliases": [
+"Brotstangen",
+"Knabberstangen"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "erdnussflips",
+"name": "Erdnussflips",
+"category": "snacks",
+"kcal": 525,
+"protein": 13.0,
+"carbs": 48.0,
+"sugar": 3.0,
+"fat": 31.0,
+"satFat": 4.0,
+"fiber": 3.0,
+"salt": 1.4,
+"portions": [
+{
+"label": "1 Handvoll (25 g)",
+"g": 25
+},
+{
+"label": "1 Tüte (200 g)",
+"g": 200
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei",
+"nuss"
+],
+"aliases": [
+"Erdnusslocken",
+"Flips",
+"Erdnußflips"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "popcorn-gesalzen",
+"name": "Popcorn, gesalzen (mit Öl)",
+"category": "snacks",
+"kcal": 500,
+"protein": 9.0,
+"carbs": 47.6,
+"sugar": 0.5,
+"fat": 28.1,
+"satFat": 2.4,
+"fiber": 10.0,
+"salt": 2.2,
+"portions": [
+{
+"label": "1 Handvoll (15 g)",
+"g": 15
+},
+{
+"label": "1 Tüte (90 g)",
+"g": 90
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei"
+],
+"aliases": [
+"Salziges Popcorn",
+"Popcorn salzig"
+],
+"source": "USDA FDC (Mittelwert)"
+},
+{
+"id": "popcorn-suess",
+"name": "Popcorn, süß",
+"category": "snacks",
+"kcal": 480,
+"protein": 5.6,
+"carbs": 68.0,
+"sugar": 36.0,
+"fat": 19.0,
+"satFat": 8.0,
+"fiber": 5.0,
+"salt": 0.5,
+"portions": [
+{
+"label": "1 Handvoll (15 g)",
+"g": 15
+},
+{
+"label": "1 Tüte (100 g)",
+"g": 100
+},
+{
+"label": "1 Kino-Portion, mittel (150 g)",
+"g": 150
+}
+],
+"tags": [
+"vegetarisch",
+"glutenfrei"
+],
+"aliases": [
+"Süßes Popcorn",
+"Kinopopcorn",
+"Karamell-Popcorn"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "popcorn-heissluft",
+"name": "Popcorn, ohne Fett (Heißluft, ungewürzt)",
+"category": "snacks",
+"kcal": 387,
+"protein": 12.9,
+"carbs": 62.8,
+"sugar": 0.9,
+"fat": 4.5,
+"satFat": 0.6,
+"fiber": 14.5,
+"salt": 0.02,
+"portions": [
+{
+"label": "1 Schüssel (25 g)",
+"g": 25
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei"
+],
+"aliases": [
+"Air Popcorn",
+"Popcorn natur"
+],
+"source": "USDA FDC (Mittelwert)"
+},
+{
+"id": "reiswaffeln",
+"name": "Reiswaffeln, natur",
+"category": "snacks",
+"kcal": 387,
+"protein": 8.0,
+"carbs": 81.0,
+"sugar": 0.5,
+"fat": 3.0,
+"satFat": 0.6,
+"fiber": 3.5,
+"salt": 0.02,
+"portions": [
+{
+"label": "1 Waffel (8 g)",
+"g": 8
+},
+{
+"label": "3 Waffeln (24 g)",
+"g": 24
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei"
+],
+"aliases": [
+"Reiswaffel",
+"Puffreiswaffeln",
+"Rice cakes"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "reiswaffeln-schoko",
+"name": "Reiswaffeln mit Zartbitterschokolade",
+"category": "snacks",
+"kcal": 485,
+"protein": 6.5,
+"carbs": 63.0,
+"sugar": 28.0,
+"fat": 22.0,
+"satFat": 13.0,
+"fiber": 4.5,
+"salt": 0.05,
+"portions": [
+{
+"label": "1 Waffel (17 g)",
+"g": 17
+}
+],
+"tags": [
+"vegetarisch",
+"glutenfrei"
+],
+"aliases": [
+"Schoko-Reiswaffeln",
+"Reiswaffel Schokolade"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "maiswaffeln",
+"name": "Maiswaffeln, natur",
+"category": "snacks",
+"kcal": 383,
+"protein": 8.0,
+"carbs": 78.0,
+"sugar": 0.5,
+"fat": 3.0,
+"satFat": 0.5,
+"fiber": 6.0,
+"salt": 0.3,
+"portions": [
+{
+"label": "1 Waffel (8 g)",
+"g": 8
+},
+{
+"label": "3 Waffeln (24 g)",
+"g": 24
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei"
+],
+"aliases": [
+"Maiswaffel",
+"Corn cakes"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "muesliriegel",
+"name": "Müsliriegel (Getreideriegel)",
+"category": "snacks",
+"kcal": 407,
+"protein": 6.0,
+"carbs": 64.0,
+"sugar": 30.0,
+"fat": 13.0,
+"satFat": 5.0,
+"fiber": 5.0,
+"salt": 0.3,
+"portions": [
+{
+"label": "1 Riegel (25 g)",
+"g": 25
+}
+],
+"tags": [
+"vegetarisch"
+],
+"aliases": [
+"Getreideriegel",
+"Haferriegel",
+"Granola Bar"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "muesliriegel-schoko",
+"name": "Müsliriegel mit Schokolade",
+"category": "snacks",
+"kcal": 438,
+"protein": 6.0,
+"carbs": 63.0,
+"sugar": 32.0,
+"fat": 17.0,
+"satFat": 8.0,
+"fiber": 4.5,
+"salt": 0.3,
+"portions": [
+{
+"label": "1 Riegel (25 g)",
+"g": 25
+}
+],
+"tags": [
+"vegetarisch"
+],
+"aliases": [
+"Schoko-Müsliriegel",
+"Schokoriegel Müsli"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "nuss-frucht-riegel",
+"name": "Nuss-Frucht-Riegel (auf Dattelbasis)",
+"category": "snacks",
+"kcal": 422,
+"protein": 8.0,
+"carbs": 45.0,
+"sugar": 40.0,
+"fat": 22.0,
+"satFat": 3.0,
+"fiber": 6.0,
+"salt": 0.02,
+"portions": [
+{
+"label": "1 Riegel (40 g)",
+"g": 40
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei",
+"nuss"
+],
+"aliases": [
+"Fruchtriegel",
+"Dattelriegel",
+"Energy Bar",
+"Energiekugeln"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "proteinriegel",
+"name": "Proteinriegel (generisch)",
+"category": "snacks",
+"kcal": 365,
+"protein": 33.0,
+"carbs": 25.0,
+"sugar": 3.0,
+"fat": 13.0,
+"satFat": 6.0,
+"fiber": 8.0,
+"salt": 0.5,
+"portions": [
+{
+"label": "1 Riegel (60 g)",
+"g": 60
+},
+{
+"label": "1 Riegel (45 g)",
+"g": 45
+}
+],
+"tags": [],
+"aliases": [
+"Eiweißriegel",
+"Protein Bar",
+"Fitnessriegel"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "proteinriegel-vegan",
+"name": "Proteinriegel, vegan (generisch)",
+"category": "snacks",
+"kcal": 376,
+"protein": 28.0,
+"carbs": 30.0,
+"sugar": 6.0,
+"fat": 14.0,
+"satFat": 4.0,
+"fiber": 9.0,
+"salt": 0.4,
+"portions": [
+{
+"label": "1 Riegel (55 g)",
+"g": 55
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei"
+],
+"aliases": [
+"Veganer Eiweißriegel",
+"Vegan Protein Bar"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "beef-jerky",
+"name": "Beef Jerky (Trockenfleisch)",
+"category": "snacks",
+"kcal": 410,
+"protein": 33.2,
+"carbs": 9.2,
+"sugar": 9.0,
+"fat": 25.6,
+"satFat": 10.9,
+"fiber": 1.8,
+"salt": 5.2,
+"portions": [
+{
+"label": "1 Portion (25 g)",
+"g": 25
+},
+{
+"label": "1 Tüte (70 g)",
+"g": 70
+}
+],
+"tags": [
+"laktosefrei"
+],
+"aliases": [
+"Jerky",
+"Trockenfleisch",
+"Dörrfleisch"
+],
+"source": "USDA FDC (Mittelwert)"
+}
+]

@@ -1,0 +1,992 @@
+[
+{
+"id": "pizza-margherita-tk",
+"name": "Pizza Margherita, TK (gebacken)",
+"category": "fertiggerichte",
+"kcal": 240,
+"protein": 10.0,
+"carbs": 30.0,
+"sugar": 3.5,
+"fat": 8.5,
+"satFat": 4.0,
+"fiber": 2.0,
+"salt": 1.2,
+"portions": [
+{
+"label": "1 Pizza (350 g)",
+"g": 350
+},
+{
+"label": "1/2 Pizza (175 g)",
+"g": 175
+}
+],
+"tags": [
+"vegetarisch"
+],
+"aliases": [
+"Tiefkühlpizza",
+"TK-Pizza Margherita",
+"Steinofenpizza"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "pizza-salami-tk",
+"name": "Pizza Salami, TK (gebacken)",
+"category": "fertiggerichte",
+"kcal": 265,
+"protein": 11.0,
+"carbs": 28.0,
+"sugar": 3.5,
+"fat": 12.0,
+"satFat": 5.0,
+"fiber": 1.8,
+"salt": 1.5,
+"portions": [
+{
+"label": "1 Pizza (350 g)",
+"g": 350
+},
+{
+"label": "1/2 Pizza (175 g)",
+"g": 175
+}
+],
+"tags": [
+"schwein"
+],
+"aliases": [
+"Tiefkühlpizza Salami",
+"TK-Pizza Salami"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "pizza-tonno-tk",
+"name": "Pizza Tonno, TK (gebacken)",
+"category": "fertiggerichte",
+"kcal": 225,
+"protein": 11.0,
+"carbs": 26.0,
+"sugar": 3.0,
+"fat": 8.5,
+"satFat": 3.0,
+"fiber": 1.8,
+"salt": 1.2,
+"portions": [
+{
+"label": "1 Pizza (350 g)",
+"g": 350
+},
+{
+"label": "1/2 Pizza (175 g)",
+"g": 175
+}
+],
+"tags": [
+"fisch"
+],
+"aliases": [
+"Thunfischpizza",
+"TK-Pizza Tonno"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "pizza-hawaii-tk",
+"name": "Pizza Hawaii, TK (gebacken)",
+"category": "fertiggerichte",
+"kcal": 220,
+"protein": 9.5,
+"carbs": 28.0,
+"sugar": 5.0,
+"fat": 7.5,
+"satFat": 3.5,
+"fiber": 1.8,
+"salt": 1.2,
+"portions": [
+{
+"label": "1 Pizza (350 g)",
+"g": 350
+},
+{
+"label": "1/2 Pizza (175 g)",
+"g": 175
+}
+],
+"tags": [
+"schwein"
+],
+"aliases": [
+"Pizza Schinken Ananas"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "flammkuchen-tk",
+"name": "Flammkuchen Elsässer Art, TK (gebacken)",
+"category": "fertiggerichte",
+"kcal": 245,
+"protein": 7.5,
+"carbs": 27.0,
+"sugar": 2.5,
+"fat": 11.5,
+"satFat": 6.0,
+"fiber": 1.5,
+"salt": 1.2,
+"portions": [
+{
+"label": "1 Flammkuchen (300 g)",
+"g": 300
+},
+{
+"label": "1/2 Flammkuchen (150 g)",
+"g": 150
+}
+],
+"tags": [
+"schwein"
+],
+"aliases": [
+"Flammekueche",
+"Tarte flambée"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "lasagne-bolognese",
+"name": "Lasagne Bolognese (TK/Fertiggericht)",
+"category": "fertiggerichte",
+"kcal": 140,
+"protein": 7.0,
+"carbs": 13.0,
+"sugar": 2.5,
+"fat": 6.5,
+"satFat": 3.0,
+"fiber": 1.0,
+"salt": 0.9,
+"portions": [
+{
+"label": "1 Packung (400 g)",
+"g": 400
+},
+{
+"label": "1 Portion (300 g)",
+"g": 300
+}
+],
+"tags": [],
+"aliases": [
+"Lasagne",
+"Lasagna"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "gemuese-lasagne",
+"name": "Gemüse-Lasagne (TK/Fertiggericht)",
+"category": "fertiggerichte",
+"kcal": 120,
+"protein": 5.0,
+"carbs": 12.0,
+"sugar": 2.5,
+"fat": 5.5,
+"satFat": 3.0,
+"fiber": 1.5,
+"salt": 0.8,
+"portions": [
+{
+"label": "1 Packung (400 g)",
+"g": 400
+}
+],
+"tags": [
+"vegetarisch"
+],
+"aliases": [
+"Vegetarische Lasagne"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "spaghetti-bolognese-fertig",
+"name": "Spaghetti Bolognese (Fertiggericht)",
+"category": "fertiggerichte",
+"kcal": 120,
+"protein": 6.0,
+"carbs": 15.0,
+"sugar": 2.5,
+"fat": 3.8,
+"satFat": 1.5,
+"fiber": 1.3,
+"salt": 0.8,
+"portions": [
+{
+"label": "1 Packung (400 g)",
+"g": 400
+},
+{
+"label": "1 Teller (350 g)",
+"g": 350
+}
+],
+"tags": [],
+"aliases": [
+"Nudeln Bolognese",
+"Spaghetti mit Hackfleischsauce"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "pasta-carbonara-fertig",
+"name": "Pasta Carbonara (Kühlregal/Fertiggericht)",
+"category": "fertiggerichte",
+"kcal": 172,
+"protein": 6.5,
+"carbs": 18.0,
+"sugar": 1.5,
+"fat": 8.0,
+"satFat": 4.0,
+"fiber": 1.0,
+"salt": 1.0,
+"portions": [
+{
+"label": "1 Packung (400 g)",
+"g": 400
+}
+],
+"tags": [
+"schwein",
+"ei"
+],
+"aliases": [
+"Spaghetti Carbonara",
+"Nudeln Carbonara"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "ravioli-dose",
+"name": "Ravioli in Tomatensauce (Dose)",
+"category": "fertiggerichte",
+"kcal": 85,
+"protein": 3.3,
+"carbs": 12.5,
+"sugar": 3.5,
+"fat": 2.2,
+"satFat": 0.8,
+"fiber": 1.0,
+"salt": 1.0,
+"portions": [
+{
+"label": "1/2 Dose (400 g)",
+"g": 400
+},
+{
+"label": "1 Dose (800 g)",
+"g": 800
+}
+],
+"tags": [
+"schwein"
+],
+"aliases": [
+"Dosenravioli",
+"Ravioli Dose",
+"Maggi Ravioli"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "maultaschen",
+"name": "Maultaschen mit Fleischfüllung, gekocht",
+"category": "fertiggerichte",
+"kcal": 195,
+"protein": 8.5,
+"carbs": 25.0,
+"sugar": 1.5,
+"fat": 6.5,
+"satFat": 2.5,
+"fiber": 1.5,
+"salt": 1.4,
+"portions": [
+{
+"label": "1 Maultasche (70 g)",
+"g": 70
+},
+{
+"label": "1 Portion, 3 Stück (210 g)",
+"g": 210
+}
+],
+"tags": [
+"schwein",
+"ei"
+],
+"aliases": [
+"Schwäbische Maultaschen",
+"Herrgottsbscheißerle"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "doenerteller",
+"name": "Dönerteller mit Pommes und Salat",
+"category": "fertiggerichte",
+"kcal": 193,
+"protein": 10.0,
+"carbs": 14.0,
+"sugar": 1.5,
+"fat": 10.5,
+"satFat": 3.0,
+"fiber": 1.5,
+"salt": 1.1,
+"portions": [
+{
+"label": "1 Teller (500 g)",
+"g": 500
+}
+],
+"tags": [],
+"aliases": [
+"Döner-Teller",
+"Dönerbox",
+"Kebab-Teller",
+"Dönerbox mit Pommes"
+],
+"source": "typischer Mittelwert"
+},
+{
+"id": "chili-con-carne-dose",
+"name": "Chili con Carne (Dose/Fertiggericht)",
+"category": "fertiggerichte",
+"kcal": 100,
+"protein": 6.5,
+"carbs": 8.0,
+"sugar": 2.0,
+"fat": 4.0,
+"satFat": 1.5,
+"fiber": 3.0,
+"salt": 0.9,
+"portions": [
+{
+"label": "1 Portion (400 g)",
+"g": 400
+},
+{
+"label": "1 Teller (300 g)",
+"g": 300
+}
+],
+"tags": [
+"laktosefrei"
+],
+"aliases": [
+"Chili",
+"Chili con carne"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "chili-sin-carne",
+"name": "Chili sin Carne (vegan, Fertiggericht)",
+"category": "fertiggerichte",
+"kcal": 80,
+"protein": 4.0,
+"carbs": 10.0,
+"sugar": 3.0,
+"fat": 1.8,
+"satFat": 0.3,
+"fiber": 4.0,
+"salt": 0.8,
+"portions": [
+{
+"label": "1 Portion (400 g)",
+"g": 400
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei"
+],
+"aliases": [
+"Veganes Chili",
+"Bohnenchili"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "chicken-curry-reis",
+"name": "Chicken Curry mit Reis (Fertiggericht)",
+"category": "fertiggerichte",
+"kcal": 125,
+"protein": 6.5,
+"carbs": 16.0,
+"sugar": 2.5,
+"fat": 3.8,
+"satFat": 1.5,
+"fiber": 1.0,
+"salt": 0.7,
+"portions": [
+{
+"label": "1 Packung (400 g)",
+"g": 400
+}
+],
+"tags": [],
+"aliases": [
+"Hähnchen-Curry",
+"Curry mit Reis"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "gemuesecurry-reis",
+"name": "Gemüsecurry mit Reis (vegan, Fertiggericht)",
+"category": "fertiggerichte",
+"kcal": 110,
+"protein": 2.5,
+"carbs": 17.0,
+"sugar": 2.5,
+"fat": 3.3,
+"satFat": 1.8,
+"fiber": 1.5,
+"salt": 0.7,
+"portions": [
+{
+"label": "1 Packung (400 g)",
+"g": 400
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei"
+],
+"aliases": [
+"Veganes Curry",
+"Thai Curry Gemüse"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "bami-goreng",
+"name": "Bami Goreng (Fertiggericht)",
+"category": "fertiggerichte",
+"kcal": 129,
+"protein": 5.5,
+"carbs": 17.0,
+"sugar": 3.0,
+"fat": 4.0,
+"satFat": 0.7,
+"fiber": 1.5,
+"salt": 1.0,
+"portions": [
+{
+"label": "1 Packung (400 g)",
+"g": 400
+}
+],
+"tags": [
+"soja"
+],
+"aliases": [
+"Gebratene Nudeln",
+"Asia-Nudeln"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "huehnerfrikassee-reis",
+"name": "Hühnerfrikassee mit Reis (Fertiggericht)",
+"category": "fertiggerichte",
+"kcal": 115,
+"protein": 6.5,
+"carbs": 14.0,
+"sugar": 1.0,
+"fat": 3.5,
+"satFat": 1.5,
+"fiber": 0.5,
+"salt": 0.7,
+"portions": [
+{
+"label": "1 Packung (400 g)",
+"g": 400
+}
+],
+"tags": [],
+"aliases": [
+"Frikassee",
+"Hühnerfrikassee"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "gulaschsuppe",
+"name": "Gulaschsuppe (Dose)",
+"category": "fertiggerichte",
+"kcal": 71,
+"protein": 4.5,
+"carbs": 5.5,
+"sugar": 1.5,
+"fat": 3.3,
+"satFat": 1.3,
+"fiber": 0.8,
+"salt": 1.0,
+"portions": [
+{
+"label": "1 Teller (300 g)",
+"g": 300
+},
+{
+"label": "1 Dose (400 g)",
+"g": 400
+}
+],
+"tags": [],
+"aliases": [
+"Ungarische Gulaschsuppe"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "erbseneintopf-wuerstchen",
+"name": "Erbseneintopf mit Würstchen (Dose)",
+"category": "fertiggerichte",
+"kcal": 92,
+"protein": 5.0,
+"carbs": 8.0,
+"sugar": 1.0,
+"fat": 3.8,
+"satFat": 1.4,
+"fiber": 3.0,
+"salt": 1.0,
+"portions": [
+{
+"label": "1 Teller (400 g)",
+"g": 400
+}
+],
+"tags": [
+"schwein"
+],
+"aliases": [
+"Erbsensuppe",
+"Erbseneintopf"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "linseneintopf-wuerstchen",
+"name": "Linseneintopf mit Würstchen (Dose)",
+"category": "fertiggerichte",
+"kcal": 86,
+"protein": 5.0,
+"carbs": 9.0,
+"sugar": 1.0,
+"fat": 2.8,
+"satFat": 1.0,
+"fiber": 2.5,
+"salt": 1.0,
+"portions": [
+{
+"label": "1 Teller (400 g)",
+"g": 400
+}
+],
+"tags": [
+"schwein"
+],
+"aliases": [
+"Linsensuppe",
+"Linsen mit Spätzle"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "kartoffelsuppe",
+"name": "Kartoffelsuppe (Fertigsuppe)",
+"category": "fertiggerichte",
+"kcal": 55,
+"protein": 1.8,
+"carbs": 7.0,
+"sugar": 0.8,
+"fat": 2.0,
+"satFat": 0.8,
+"fiber": 1.0,
+"salt": 0.9,
+"portions": [
+{
+"label": "1 Teller (300 g)",
+"g": 300
+}
+],
+"tags": [],
+"aliases": [
+"Kartoffelcremesuppe"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "tomatensuppe",
+"name": "Tomatensuppe (Fertigsuppe)",
+"category": "fertiggerichte",
+"kcal": 45,
+"protein": 1.0,
+"carbs": 6.5,
+"sugar": 4.5,
+"fat": 1.5,
+"satFat": 0.5,
+"fiber": 0.8,
+"salt": 0.8,
+"portions": [
+{
+"label": "1 Teller (300 g)",
+"g": 300
+}
+],
+"tags": [
+"vegetarisch"
+],
+"aliases": [
+"Tomatencremesuppe"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "huehnernudelsuppe",
+"name": "Hühnernudelsuppe (Dose)",
+"category": "fertiggerichte",
+"kcal": 34,
+"protein": 2.5,
+"carbs": 3.5,
+"sugar": 0.4,
+"fat": 1.0,
+"satFat": 0.3,
+"fiber": 0.2,
+"salt": 0.9,
+"portions": [
+{
+"label": "1 Teller (300 g)",
+"g": 300
+}
+],
+"tags": [
+"laktosefrei"
+],
+"aliases": [
+"Hühnersuppe",
+"Nudelsuppe",
+"Hühnerbrühe mit Nudeln"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "nudelsalat",
+"name": "Nudelsalat mit Mayonnaise (Feinkost)",
+"category": "fertiggerichte",
+"kcal": 203,
+"protein": 4.0,
+"carbs": 18.0,
+"sugar": 3.0,
+"fat": 12.5,
+"satFat": 1.2,
+"fiber": 1.2,
+"salt": 1.2,
+"portions": [
+{
+"label": "1 Portion (150 g)",
+"g": 150
+}
+],
+"tags": [
+"ei"
+],
+"aliases": [
+"Nudelsalat"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "krautsalat",
+"name": "Krautsalat (Feinkost)",
+"category": "fertiggerichte",
+"kcal": 56,
+"protein": 1.0,
+"carbs": 8.0,
+"sugar": 7.0,
+"fat": 1.8,
+"satFat": 0.2,
+"fiber": 2.0,
+"salt": 0.9,
+"portions": [
+{
+"label": "1 Portion (100 g)",
+"g": 100
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei"
+],
+"aliases": [
+"Coleslaw",
+"Weißkrautsalat"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "sushi-gemischt",
+"name": "Sushi, gemischt (Maki & Nigiri mit Fisch)",
+"category": "fertiggerichte",
+"kcal": 147,
+"protein": 6.0,
+"carbs": 27.0,
+"sugar": 5.0,
+"fat": 1.5,
+"satFat": 0.3,
+"fiber": 0.8,
+"salt": 1.0,
+"portions": [
+{
+"label": "1 Stück (30 g)",
+"g": 30
+},
+{
+"label": "1 Box (250 g)",
+"g": 250
+}
+],
+"tags": [
+"fisch",
+"laktosefrei"
+],
+"aliases": [
+"Sushi",
+"Maki",
+"Nigiri",
+"Sushi-Box"
+],
+"source": "typischer Mittelwert"
+},
+{
+"id": "sushi-vegetarisch",
+"name": "Sushi, vegetarisch (Avocado-/Gurken-Maki)",
+"category": "fertiggerichte",
+"kcal": 148,
+"protein": 2.5,
+"carbs": 26.0,
+"sugar": 4.0,
+"fat": 3.5,
+"satFat": 0.5,
+"fiber": 1.5,
+"salt": 0.9,
+"portions": [
+{
+"label": "1 Stück (25 g)",
+"g": 25
+},
+{
+"label": "1 Box (200 g)",
+"g": 200
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei"
+],
+"aliases": [
+"Veggie Sushi",
+"Avocado Maki",
+"Kappa Maki"
+],
+"source": "typischer Mittelwert"
+},
+{
+"id": "falafel",
+"name": "Falafel (frittiert)",
+"category": "fertiggerichte",
+"kcal": 331,
+"protein": 13.3,
+"carbs": 27.0,
+"sugar": 2.0,
+"fat": 17.8,
+"satFat": 2.4,
+"fiber": 4.8,
+"salt": 0.7,
+"portions": [
+{
+"label": "1 Bällchen (17 g)",
+"g": 17
+},
+{
+"label": "1 Portion, 6 Stück (100 g)",
+"g": 100
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei"
+],
+"aliases": [
+"Falafelbällchen",
+"Felafel"
+],
+"source": "USDA FDC (Mittelwert)"
+},
+{
+"id": "fruehlingsrollen-tk",
+"name": "Frühlingsrollen mit Gemüse (TK, gebacken)",
+"category": "fertiggerichte",
+"kcal": 220,
+"protein": 4.5,
+"carbs": 27.0,
+"sugar": 3.0,
+"fat": 10.0,
+"satFat": 1.5,
+"fiber": 2.0,
+"salt": 0.9,
+"portions": [
+{
+"label": "1 Mini-Rolle (20 g)",
+"g": 20
+},
+{
+"label": "1 große Rolle (80 g)",
+"g": 80
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei"
+],
+"aliases": [
+"Frühlingsrolle",
+"Spring Rolls"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "ratatouille-dose",
+"name": "Ratatouille (Glas/Dose)",
+"category": "fertiggerichte",
+"kcal": 57,
+"protein": 1.2,
+"carbs": 5.5,
+"sugar": 4.0,
+"fat": 3.0,
+"satFat": 0.4,
+"fiber": 1.8,
+"salt": 0.8,
+"portions": [
+{
+"label": "1 Portion (200 g)",
+"g": 200
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei",
+"glutenfrei"
+],
+"aliases": [
+"Gemüseragout"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "caesar-salat-haehnchen",
+"name": "Caesar Salad mit Hähnchen (Fertigsalat, Schale)",
+"category": "fertiggerichte",
+"kcal": 144,
+"protein": 8.0,
+"carbs": 6.0,
+"sugar": 2.0,
+"fat": 9.5,
+"satFat": 2.5,
+"fiber": 1.2,
+"salt": 1.0,
+"portions": [
+{
+"label": "1 Schale (250 g)",
+"g": 250
+}
+],
+"tags": [
+"ei"
+],
+"aliases": [
+"Caesar Salad",
+"Salatschale Hähnchen",
+"Fertigsalat"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "wurstsalat",
+"name": "Wurstsalat (Feinkost)",
+"category": "fertiggerichte",
+"kcal": 201,
+"protein": 9.0,
+"carbs": 3.0,
+"sugar": 2.5,
+"fat": 17.0,
+"satFat": 6.0,
+"fiber": 0.3,
+"salt": 2.0,
+"portions": [
+{
+"label": "1 Portion (150 g)",
+"g": 150
+}
+],
+"tags": [
+"schwein",
+"laktosefrei",
+"glutenfrei"
+],
+"aliases": [
+"Bayerischer Wurstsalat",
+"Straßburger Wurstsalat"
+],
+"source": "typischer Supermarkt-Mittelwert"
+},
+{
+"id": "couscous-salat",
+"name": "Couscous-Salat (Feinkost)",
+"category": "fertiggerichte",
+"kcal": 152,
+"protein": 3.5,
+"carbs": 20.0,
+"sugar": 3.0,
+"fat": 6.0,
+"satFat": 0.8,
+"fiber": 2.0,
+"salt": 0.9,
+"portions": [
+{
+"label": "1 Portion (150 g)",
+"g": 150
+}
+],
+"tags": [
+"vegan",
+"vegetarisch",
+"laktosefrei"
+],
+"aliases": [
+"Taboulé",
+"Couscoussalat"
+],
+"source": "typischer Supermarkt-Mittelwert"
+}
+]

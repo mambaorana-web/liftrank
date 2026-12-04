@@ -3,8 +3,8 @@
  * Schema-Versionierung über DB_VERSION + upgrade-Funktion.
  */
 export const DB_NAME = 'liftrank';
-export const DB_VERSION = 1;
-export const STORES = ['profile', 'equipment', 'exercises', 'templates', 'workouts', 'bodyweights', 'meta'] as const;
+export const DB_VERSION = 2;
+export const STORES = ['profile', 'equipment', 'exercises', 'templates', 'workouts', 'bodyweights', 'meta', 'foodlog', 'foods', 'measurements'] as const;
 export type StoreName = (typeof STORES)[number];
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -14,7 +14,10 @@ function upgrade(db: IDBDatabase, oldVersion: number) {
   if (oldVersion < 1) {
     for (const s of STORES) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
   }
-  // Künftige Migrationen hier: if (oldVersion < 2) { … }
+  // v1 → v2: Ernährung (Tagebuch, eigene/Online-Lebensmittel) und Körpermaße
+  if (oldVersion < 2) {
+    for (const s of ['foodlog', 'foods', 'measurements']) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
+  }
 }
 
 export function openDb(): Promise<IDBDatabase> {
@@ -22,9 +25,19 @@ export function openDb(): Promise<IDBDatabase> {
   dbPromise = new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = (ev) => upgrade(req.result, ev.oldVersion);
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      // Neue App-Version in einem anderen Tab will upgraden: Verbindung freigeben und neu laden
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
+        if (typeof location !== 'undefined') location.reload();
+      };
+      resolve(db);
+    };
     req.onerror = () => reject(req.error);
-    req.onblocked = () => reject(new Error('Datenbank ist blockiert – bitte andere Tabs schließen.'));
+    // Blockiert heißt nur „warten“: sobald andere Tabs schließen, kommt onsuccess doch noch
+    req.onblocked = () => console.warn('LiftRank: Datenbank-Upgrade wartet auf andere geöffnete Tabs.');
   });
   return dbPromise;
 }
