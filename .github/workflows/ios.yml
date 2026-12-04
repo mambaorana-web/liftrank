@@ -9,10 +9,15 @@ on:
         description: 'Apple Health (Schritte) einbauen. Bei Fehler in AltStore: ausschalten und neu bauen.'
         type: boolean
         default: true
+      runner:
+        description: 'Mac-Rechner bei GitHub. Wenn der Bau ewig auf „queued“ steht: anderen wählen.'
+        type: choice
+        default: macos-15-intel
+        options: [macos-15-intel, macos-15, macos-14]
 
 jobs:
   ipa:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 40
     env:
       LR_HEALTHKIT: ${{ inputs.healthkit && '1' || '0' }}
