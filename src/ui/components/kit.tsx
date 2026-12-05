@@ -88,7 +88,8 @@ export function Switch({ on, onChange, label, desc }: { on: boolean; onChange: (
 
 // ---------------------------------------------------------------- Sheet
 let openSheets = 0;
-export function Sheet({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; wide?: boolean }) {
+/** `tall`: feste Höhe – das Blatt schrumpft nicht, wenn eine Suche weniger Treffer liefert. */
+export function Sheet({ open, onClose, title, children, wide, tall }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode; wide?: boolean; tall?: boolean }) {
   useEffect(() => {
     if (!open) return;
     openSheets++;
@@ -105,7 +106,7 @@ export function Sheet({ open, onClose, title, children, wide }: { open: boolean;
   return createPortal(
     <>
       <div className="backdrop" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true" style={wide ? { width: 'min(720px, 94vw)' } : undefined}>
+      <div className={tall ? 'sheet tall' : 'sheet'} role="dialog" aria-modal="true" style={wide ? { width: 'min(720px, 94vw)' } : undefined}>
         <div className="grab" />
         {title && (
           <div className="spread">

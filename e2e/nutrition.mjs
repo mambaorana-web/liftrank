@@ -80,6 +80,13 @@ async function run(name, ctxOpts) {
   check(eaten > 150, `3 Lebensmittel eingetragen, Summe ${eaten} kcal`);
   // Tippfehler-tolerante Suche
   await page.getByTestId('add-snack').click();
+  await page.waitForTimeout(600);
+  const sheetH = () => page.locator('.sheet').evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  const h0 = await sheetH();
+  await page.getByTestId('food-search').fill('lachs ge');
+  await page.waitForTimeout(200);
+  const h1 = await sheetH();
+  check(h0 === h1 && h0 > 400, `Suchblatt bleibt gleich groß bei wenigen Treffern (${h0} → ${h1} px)`);
   await page.getByTestId('food-search').fill('banan');
   check(await page.locator('button[data-testid^="food-"]').filter({ hasText: /Banane/ }).first().isVisible(), 'Suche findet „Banane“ aus „banan“');
   await page.getByTestId('food-search').fill('hänchen');

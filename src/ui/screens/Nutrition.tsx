@@ -381,7 +381,7 @@ function FoodSearch({ slot, date, onClose }: { slot: MealSlot | null; date: stri
 
   return (
     <>
-      <Sheet open={!!slot && !picked} onClose={onClose} title={slot ? `${slotLabel(slot)} hinzufügen` : ''} wide>
+      <Sheet open={!!slot && !picked} onClose={onClose} title={slot ? `${slotLabel(slot)} hinzufügen` : ''} wide tall>
         {mode === 'search' && (
           <>
             <div style={{ position: 'relative' }}>

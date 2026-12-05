@@ -631,7 +631,7 @@ export function ExercisePicker({ open, onClose, onPick }: { open: boolean; onClo
     ['Weitere Übungen', list.filter((e) => e.section === 'weitere')],
   ];
   return (
-    <Sheet open={open} onClose={onClose} title="Übung hinzufügen">
+    <Sheet open={open} onClose={onClose} title="Übung hinzufügen" tall>
       <input className="input" placeholder="Suchen …" value={q} onChange={(e) => setQ(e.target.value)} />
       {groups.map(([title, items]) =>
         items.length ? (

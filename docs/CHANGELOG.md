@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.2 – Suchblätter bleiben gleich groß
+- Beim Essen-Hinzufügen, „Übung hinzufügen“ und „Übungen auswählen“ hat das Blatt jetzt eine feste Höhe (92 % des Bildschirms, Desktop max. 780 px). Präzisere Suche = weniger Einträge oben, darunter bleibt Platz frei – das Fenster springt nicht mehr.
+- `Sheet` hat dafür die neue Option `tall`; E2E prüft die gleichbleibende Höhe.
+
 ## 2.5.1 – Unterstufen aufsteigend und sichtbar ausgebaut
 - **Zählung aufsteigend**: I → II → III, danach die nächste Stufe wieder ab I (vorher III → I).
 - Die drei Unterstufen jeder Stufe sehen unterschiedlich aus: **I** schlichtes Motiv, **II** mit Zubehör (Hammer, Helmbusch, Schwerter, Lorbeer, Flügel, Kristallsplitter, Runenkreis, Drachenschwingen), **III** mit allen Details (Funken und glühendes Eisen, leuchtende Augen, Strahlen, Heiligenschein, Energieflammen, Feuer, Funkeln, Edelsteine am Banner). Auch in kleinen Listen erkennbar.

@@ -309,7 +309,7 @@ function MultiPicker({ open, selected, onClose, onConfirm }: { open: boolean; se
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="Übungen auswählen" wide>
+    <Sheet open={open} onClose={onClose} title="Übungen auswählen" wide tall>
       <input className="input" placeholder="Suchen …" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Übungen durchsuchen" />
       <div className="row" style={{ gap: 6, overflowX: 'auto', padding: '12px 0 4px', scrollbarWidth: 'none' }}>
         {(['alle', ...MUSCLE_GROUPS.map((g) => g.id)] as (MuscleGroup | 'alle')[]).map((g) => (

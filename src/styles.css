@@ -257,11 +257,13 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--m
 /* ---------- Sheet ---------- */
 .backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(6,8,20,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadeIn .25s; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 61; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--sheet-bg); border: 1px solid var(--line-2); border-bottom: 0; border-radius: 28px 28px 0 0; padding: 10px 20px calc(var(--safe-bottom) + 24px); animation: sheetIn .5s var(--spring); box-shadow: 0 -30px 80px -30px rgba(0,0,0,.8); }
+.sheet.tall { height: 92dvh; }
 .sheet .grab { width: 42px; height: 5px; border-radius: 3px; background: var(--line-2); margin: 0 auto 14px; }
 .sheet h2 { font-family: var(--serif); font-weight: 600; font-size: 25px; letter-spacing: -0.01em; margin: 4px 0 16px; }
 @media (min-width: 700px) {
   .sheet { left: 50%; right: auto; bottom: auto; top: 50%; width: min(640px, 92vw); transform: translate(-50%, -50%); border-radius: 28px; border-bottom: 1px solid var(--line-2); animation: modalIn .4s var(--spring); padding-bottom: 24px; }
   .sheet .grab { display: none; }
+  .sheet.tall { height: min(780px, 86vh); }
 }
 @keyframes sheetIn { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes modalIn { from { transform: translate(-50%, -46%) scale(.96); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
