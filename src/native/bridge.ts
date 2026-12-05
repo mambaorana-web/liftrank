@@ -22,6 +22,8 @@ interface CapacitorGlobal {
   nativePromise?: (plugin: string, method: string, options?: unknown) => Promise<unknown>;
 }
 
+declare const __LR_SELFTEST__: boolean | undefined;
+
 const cap = (): CapacitorGlobal | undefined => (globalThis as unknown as { Capacitor?: CapacitorGlobal }).Capacitor;
 /** Von scripts/build.mjs eingebunden, sobald @capacitor/core installiert ist */
 const core = (): { registerPlugin?: (name: string) => unknown } | undefined => (globalThis as unknown as { __lrCapacitor?: { registerPlugin?: (name: string) => unknown } }).__lrCapacitor;
@@ -96,6 +98,21 @@ export async function nativeSelfCheck(): Promise<{ headers: string[]; liftrank: 
     }
   }
   console.info(`[LiftRank] native-check platform=${platform()} headers=${JSON.stringify(headers)} LiftRankNative=${liftrank}`);
+  // Nur im CI-Simulator-Lauf (LR_SELFTEST=1): Symbolwechsel und Widget-Daten wirklich ausführen
+  if (typeof __LR_SELFTEST__ !== 'undefined' && __LR_SELFTEST__ && p) {
+    const n = p as unknown as { setAppIcon(o: { name: string }): Promise<unknown>; getAppIcon(): Promise<{ name: string }>; setWidgetData(o: { json: string }): Promise<unknown> };
+    const step = async (label: string, f: () => Promise<unknown>) => {
+      try {
+        console.info(`[LiftRank] selftest ${label} → ok ${JSON.stringify(await f())}`);
+      } catch (e) {
+        console.info(`[LiftRank] selftest ${label} → FEHLER ${e instanceof Error ? e.message : String(e)}`);
+      }
+    };
+    await step('setAppIcon(krone)', () => n.setAppIcon({ name: 'krone' }));
+    await step('getAppIcon', () => n.getAppIcon());
+    await step('setAppIcon(klassik)', () => n.setAppIcon({ name: '' }));
+    await step('setWidgetData', () => n.setWidgetData({ json: '{"hasRank":true,"elo":1000,"tier":"Gold I","owned":["uhr"]}' }));
+  }
   return { headers, liftrank };
 }
 

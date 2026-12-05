@@ -25,8 +25,8 @@ jobs:
           node-version: 22
       - name: Abhängigkeiten
         run: npm install --no-audit --no-fund
-      - name: Web-App bauen
-        run: npm run build
+      - name: Web-App bauen (mit Selbsttest)
+        run: LR_SELFTEST=1 npm run build
       - name: iOS-Projekt erzeugen
         run: |
           npx cap add ios
@@ -64,10 +64,12 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$APP"
           ( xcrun simctl launch --console-pty "$UDID" de.liftrank.app > console.log 2>&1 & echo $! > pid )
-          sleep 45
+          sleep 60
           kill $(cat pid) 2>/dev/null || true
           echo "== Capacitor / LiftRank =="; grep -E '⚡️|\[LiftRank\]|Error|error|not implemented' console.log | head -80
           echo "== Alternatives Symbol =="; xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "App"' 2>/dev/null | grep -iE 'LiftRank|plugin|icon' | head -40 || true
+          grep -E 'selftest' console.log || true
+          if grep -q 'selftest setAppIcon(krone) → FEHLER' console.log; then echo "::warning::Symbolwechsel im Simulator fehlgeschlagen"; fi
           if grep -q 'LiftRankNative=ok' console.log; then echo "ERGEBNIS: Plugin antwortet"; else echo "ERGEBNIS: Plugin antwortet NICHT"; exit 1; fi
       - uses: actions/upload-artifact@v7
         if: always()

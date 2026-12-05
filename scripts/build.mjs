@@ -47,7 +47,7 @@ const options = {
   entryNames: 'app-[hash]',
   assetNames: '[name]-[hash]',
   loader: { '.json': 'json' },
-  define: { 'process.env.NODE_ENV': JSON.stringify(watch ? 'development' : 'production') },
+  define: { 'process.env.NODE_ENV': JSON.stringify(watch ? 'development' : 'production'), __LR_SELFTEST__: JSON.stringify(process.env.LR_SELFTEST === '1') },
   metafile: true,
   legalComments: 'none',
   logLevel: 'warning',
