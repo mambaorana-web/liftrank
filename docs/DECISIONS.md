@@ -119,3 +119,6 @@ Web-Apps (PWA) können weder Widgets noch das Home-Symbol ändern – das ist ei
 ## 2026-12-05 – Rang-Embleme als Motive (2.5.0)
 - **Entscheidung:** Jede Stufe zeigt ein Motiv, das zum Namen passt, statt eines Sechsecks mit Winkeln (Wunsch des Nutzers: „Meister soll wie ein Meister aussehen“). Handgezeichnete SVGs, eigene Gestaltung; Liftoff nur als Anregung für das Prinzip, keine Motive übernommen.
 - **Alternative:** KI-Bilder (z. B. Nano Banana) – kein Bild-Generator verbunden; Raster-Bilder wären außerdem größer und nicht farblich/animiert steuerbar.
+
+## 2026-12-05 – Unterstufen aufsteigend I → II → III (2.5.1)
+- **Entscheidung:** Auf Wunsch des Nutzers zählen die Unterstufen aufsteigend (I = Einstieg, III = höchste), statt III → I wie bei vielen Ranglisten. Gespeicherte Daten sind nicht betroffen (intern bleibt division 0–2), nur die Beschriftung.

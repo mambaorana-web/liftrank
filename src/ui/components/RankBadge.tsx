@@ -11,12 +11,12 @@ export function tierRgba(hex: string, a: number): string {
   return `rgba(${r},${g},${b},${a})`;
 }
 
-const ROMAN = ['III', 'II', 'I'];
+const ROMAN = ['I', 'II', 'III'];
 
 /**
  * Rang-Abzeichen: pro Stufe eine eigene Illustration, die zum Namen passt (siehe Emblems.tsx).
- * Unterstufen bauen das Motiv aus: III schlicht, II mit Zubehör (Hammer, Helmbusch, Schwerter, Lorbeer, Flügel …),
- * I mit allen Details (Funken, Strahlen, Heiligenschein, Flammen, Funkeln). Ab 56 px mit Aura und Banner (III–I).
+ * Unterstufen bauen das Motiv aus: I schlicht, II mit Zubehör (Hammer, Helmbusch, Schwerter, Lorbeer, Flügel …),
+ * III mit allen Details (Funken, Strahlen, Heiligenschein, Flammen, Funkeln). Ab 56 px mit Aura und Banner (I–III).
  * `animated`: Funken, Flügelschlag, Augenglühen, Funkeln (respektiert „Bewegung reduzieren“).
  */
 export function RankBadge({ elo, info, size = 44, glow = false, unranked = false, halo = false, animated = false, ornate }: { elo?: number; info?: TierInfo; size?: number; glow?: boolean; unranked?: boolean; halo?: boolean; animated?: boolean; ornate?: boolean }) {

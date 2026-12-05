@@ -1,7 +1,8 @@
 # Changelog
 
-## 2.5.1 – Unterstufen sichtbar ausgebaut
-- Die drei Unterstufen jeder Stufe sehen unterschiedlich aus: **III** schlichtes Motiv, **II** mit Zubehör (Hammer, Helmbusch, Schwerter, Lorbeer, Flügel, Kristallsplitter, Runenkreis, Drachenschwingen), **I** mit allen Details (Funken und glühendes Eisen, leuchtende Augen, Strahlen, Heiligenschein, Energieflammen, Feuer, Funkeln, Edelsteine am Banner). Auch in kleinen Listen erkennbar.
+## 2.5.1 – Unterstufen aufsteigend und sichtbar ausgebaut
+- **Zählung aufsteigend**: I → II → III, danach die nächste Stufe wieder ab I (vorher III → I).
+- Die drei Unterstufen jeder Stufe sehen unterschiedlich aus: **I** schlichtes Motiv, **II** mit Zubehör (Hammer, Helmbusch, Schwerter, Lorbeer, Flügel, Kristallsplitter, Runenkreis, Drachenschwingen), **III** mit allen Details (Funken und glühendes Eisen, leuchtende Augen, Strahlen, Heiligenschein, Energieflammen, Feuer, Funkeln, Edelsteine am Banner). Auch in kleinen Listen erkennbar.
 
 ## 2.5.0 – Rang-Embleme, die zum Namen passen
 - Neue Illustrationen statt Sechseck mit Winkeln: **Eisen** Amboss mit Schmiedehammer und Funken, **Bronze** Hoplitenhelm mit Helmbusch auf Rundschild, **Silber** Ritterhelm vor gekreuzten Schwertern, **Gold** Siegerpokal im Lorbeerkranz, **Platin** geflügelter Wächterschild mit Heiligenschein, **Diamant** Brillant mit Eissplittern, **Meister** Großmeister mit Kapuze, leuchtenden Augen und Runenkreis, **Legende** Drache mit Schwingen und Flammen.

@@ -143,7 +143,7 @@ Referenzdaten liefern pro Übung, Körpergewicht und Vergleichsgruppe Ankerpunkt
 | 1650–1849 | Meister | violett |
 | 1850–2000 | Legende | animierter Verlauf |
 
-Jede Stufe hat 3 Unterstufen (III → I). Stufenaufstieg = Vollbild-Animation (Konfetti/Glow) – einmal pro Aufstieg, abschaltbar.
+Jede Stufe hat 3 Unterstufen, aufsteigend I → II → III (seit 2.5.1; danach folgt die nächste Stufe mit I). Das Emblem wird von I (schlicht) bis III (alle Details) aufwendiger. Stufenaufstieg = Vollbild-Animation (Konfetti/Glow) – einmal pro Aufstieg, abschaltbar.
 
 **Konfidenz-Anzeige** pro Wert: hoch (gute Referenzdaten, ≤ 10 Wdh.), mittel (Maschine mit Kalibrierung, Altersfaktor geschätzt), niedrig (11–15 Wdh., Körpergewicht außerhalb der Tabelle, keine direkte Datenquelle).
 

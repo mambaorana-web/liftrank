@@ -54,14 +54,16 @@ test('loadType-Umrechnung inkl. Umkehrung', () => {
 });
 
 test('Stufen-Grenzen', () => {
-  assert.equal(tierFor(0).label, 'Eisen III');
+  assert.equal(tierFor(0).label, 'Eisen I');
   assert.equal(tierFor(399).tier.id, 'eisen');
-  assert.equal(tierFor(400).label, 'Bronze III');
+  assert.equal(tierFor(400).label, 'Bronze I');
   assert.equal(tierFor(1000).tier.id, 'gold');
-  assert.equal(tierFor(1149).label, 'Gold I');
-  assert.equal(tierFor(1150).label, 'Platin III');
-  assert.equal(tierFor(2000).label, 'Legende I');
+  assert.equal(tierFor(1149).label, 'Gold III');
+  assert.equal(tierFor(1150).label, 'Platin I');
+  assert.equal(tierFor(2000).label, 'Legende III');
   assert.equal(tierFor(2000).nextAt, null);
+  assert.equal(tierFor(1149).nextLabel, 'Platin I');
+  assert.equal(tierFor(900).nextLabel, 'Gold II');
   for (let i = 1; i < TIERS.length; i++) assert.equal(TIERS[i].min, TIERS[i - 1].max + 1);
 });
 

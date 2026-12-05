@@ -19,17 +19,18 @@ export const TIERS: Tier[] = [
   { id: 'legende', name: 'Legende', min: 1850, max: 2000, color: '#ff5fa2', glow: '#ffd36b' },
 ];
 
-const ROMAN = ['III', 'II', 'I'] as const;
+/** Aufsteigend (Wunsch des Nutzers, 2.5.1): I ist die erste Unterstufe, III die letzte vor der nächsten Stufe */
+const ROMAN = ['I', 'II', 'III'] as const;
 
 export interface TierInfo {
   tier: Tier;
   index: number;
-  /** 0 = III (niedrigste), 2 = I (höchste) */
+  /** 0 = I (niedrigste), 2 = III (höchste) */
   division: 0 | 1 | 2;
   label: string;
   /** Fortschritt innerhalb der aktuellen Unterstufe 0–1 */
   progress: number;
-  /** Elo-Wert der nächsten Unterstufe (null bei Legende I) */
+  /** Elo-Wert der nächsten Unterstufe (null bei Legende III) */
   nextAt: number | null;
   nextLabel: string | null;
 }
@@ -55,7 +56,7 @@ export function tierFor(elo: number): TierInfo {
     nextLabel = `${tier.name} ${ROMAN[division + 1]}`;
   } else if (index < TIERS.length - 1) {
     nextAt = TIERS[index + 1].min;
-    nextLabel = `${TIERS[index + 1].name} III`;
+    nextLabel = `${TIERS[index + 1].name} I`;
   }
   return { tier, index, division, label: `${tier.name} ${ROMAN[division]}`, progress, nextAt, nextLabel };
 }

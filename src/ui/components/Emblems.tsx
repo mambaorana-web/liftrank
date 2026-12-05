@@ -552,7 +552,7 @@ function Legende({ id, c, gl, rich, lv }: P & { rich: boolean; lv: number }) {
 
 const MAP: Record<string, (p: P & { rich: boolean; lv: number }) => ReactNode> = { eisen: Eisen, bronze: Bronze, silber: Silber, gold: Gold, platin: Platin, diamant: Diamant, meister: Meister, legende: Legende };
 
-/** lv: Unterstufe 0 = III (schlicht) … 2 = I (alle Details) */
+/** lv: Unterstufe 0 = I (schlicht) … 2 = III (alle Details) */
 export function Emblem(p: P & { tierId: string; rich: boolean; lv: number }) {
   const E = MAP[p.tierId] ?? Eisen;
   return <E {...p} />;
