@@ -115,3 +115,7 @@ Web-Apps (PWA) können weder Widgets noch das Home-Symbol ändern – das ist ei
 - **Referenzdaten:** Für 21 neue Übungen nur die 75-kg-Zeile von Strength Level abgerufen (2026-12-05); andere Körpergewichte mit dem Verlauf der Oberkörper-Maschinen bzw. der Sled Leg Press (vollständige Tabelle) skaliert. Abgeleitet: Maschinen-Schrägbank/-Negativ = Brustpresse × (Schrägbank bzw. Negativ ÷ Bankdrücken); Super-Incline = geometrisches Mittel aus Maschinen-Schrägbank und Maschinen-Schulterdrücken. Beine nutzen den Altersfaktor 0,94.
 - **Ohne Daten:** Pullover (Median geschätzt 65 kg ≈ 0,8 × Latzug), kniender Beinbeuger (halber liegender Beinbeuger), Crunch-Maschinen (kein Rang, wie bisher). Konfidenz „niedrig“.
 - **Alternativen:** Feste Werte von Hand (nicht nachvollziehbar); eine Skala für alle Geräte (passt nicht zu den unterschiedlich harten eigenen Zielen bei Steckgewicht und Scheiben).
+
+## 2026-12-05 – Rang-Embleme als Motive (2.5.0)
+- **Entscheidung:** Jede Stufe zeigt ein Motiv, das zum Namen passt, statt eines Sechsecks mit Winkeln (Wunsch des Nutzers: „Meister soll wie ein Meister aussehen“). Handgezeichnete SVGs, eigene Gestaltung; Liftoff nur als Anregung für das Prinzip, keine Motive übernommen.
+- **Alternative:** KI-Bilder (z. B. Nano Banana) – kein Bild-Generator verbunden; Raster-Bilder wären außerdem größer und nicht farblich/animiert steuerbar.

@@ -196,7 +196,7 @@ Liefere außerdem `docs/DATA_SOURCES.md` (menschenlesbar: welche Quelle für wel
 - Kino-Momente sparsam: Intro einmal pro Sitzung, Rang-Aufstieg mit Lichtstrahlen, Letterbox-Balken und Gold-Konfetti.
 - Bottom-Tab-Bar (iOS-typisch): **Training · Verlauf · Ranking · Übungen · Profil**. Auf Windows/Desktop: dieselbe App, breiteres Layout mit Seitenleiste.
 - Bewegungen: Spring-Animationen für Satz-Abhaken (Häkchen + leichtes „Pop“), Zahl-Rollen bei Elo-Änderungen, sanfte Übergänge zwischen Screens. `prefers-reduced-motion` respektieren.
-- Rang-Abzeichen als eigene SVGs (pro Stufe ein Design, kein Fremd-Material).
+- Rang-Abzeichen als eigene SVG-Illustrationen, die den Stufennamen zeigen (seit 2.5, src/ui/components/Emblems.tsx): Amboss, Hoplitenhelm, Ritterhelm, Siegerpokal, Wächterschild, Brillant, Großmeister, Drache. Kein Fremd-Material.
 - Leere Zustände mit klarer Handlungsaufforderung, nie leere Screens.
 - Barrierefreiheit: Kontrast WCAG AA, Fokus-Ringe, Screenreader-Labels.
 - Performance: Start < 1,5 s auf einem iPhone der letzten Jahre, 60 fps beim Scrollen, Lighthouse PWA/Performance/Accessibility ≥ 90.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.0 – Rang-Embleme, die zum Namen passen
+- Neue Illustrationen statt Sechseck mit Winkeln: **Eisen** Amboss mit Schmiedehammer und Funken, **Bronze** Hoplitenhelm mit Helmbusch auf Rundschild, **Silber** Ritterhelm vor gekreuzten Schwertern, **Gold** Siegerpokal im Lorbeerkranz, **Platin** geflügelter Wächterschild mit Heiligenschein, **Diamant** Brillant mit Eissplittern, **Meister** Großmeister mit Kapuze, leuchtenden Augen und Runenkreis, **Legende** Drache mit Schwingen und Flammen.
+- Unterstufe (III–I) als Banner unter dem Emblem. Animiert: Funkenflug, Augenglühen, Flügelschlag, drehender Runenkreis, züngelnde Flammen, Funkeln.
+
 ## 2.4.0 – Hammer-Strength-Geräte, Rang-Galerie, neue Abzeichen, Töne
 - **57 Hammer-Strength-Geräte** (Plate-Loaded, Select, MTS) im neuen Bereich „Hammer-Strength-Geräte“, nach Muskelgruppen sortiert; jedes Gerät per Knopf in „Mein Gym“ übernehmbar. 2000-Ziele aus den eigenen Zielen skaliert (Steckgewicht 2,35 × Median, Scheiben 2,8 × Median), Referenzdaten für 22 neue Übungen von Strength Level (u. a. Hack Squat, Beinpresse, Maschinen-Schulterdrücken, Maschinen-Rudern, Beinstrecker/-beuger, Waden, Ab-/Adduktoren).
 - **Rang-Galerie** im Ranking: eine Karte pro Übung mit Stufe, Elo, Abzeichen, bestem Satz (kg und Wdh.), Fortschrittsbalken und Abstand zur nächsten Unterstufe; Suche und Muskelgruppen-Filter.
