@@ -118,12 +118,16 @@ function Sparkle({ x, y, r, fill = '#fff', cls }: { x: number; y: number; r: num
 }
 
 /* ============================================================== Eisen: Amboss und Schmiedehammer */
-function Eisen({ id, c, gl, rich }: P & { rich: boolean }) {
+function Eisen({ id, c, gl, rich, lv }: P & { rich: boolean; lv: number }) {
+  const aura = rich && lv >= 1;
+  const max = rich && lv >= 2;
   const M = `url(#m${id})`;
   return (
     <g>
-      {rich && <circle cx="60" cy="58" r="50" fill={`url(#a${id})`} opacity=".7" />}
-      {/* Funkenflug */}
+      {aura && <circle cx="60" cy="58" r="50" fill={`url(#a${id})`} opacity=".7" />}
+      {lv >= 2 && (
+        <>
+{/* Funkenflug */}
       <g className="em-sparks">
         {[[-38, 20], [-60, 26], [-80, 18], [-105, 24], [-125, 18], [-145, 22], [-20, 16]].map(([deg, len], i) => {
           const a = (deg * Math.PI) / 180;
@@ -131,46 +135,69 @@ function Eisen({ id, c, gl, rich }: P & { rich: boolean }) {
         })}
         <circle cx="58" cy="56" r="7" fill={`url(#e${id})`} />
       </g>
-      {/* Hammer: Stiel und Kopf */}
+              </>
+      )}
+      {lv >= 1 && (
+        <>
+{/* Hammer: Stiel und Kopf */}
       <g transform="rotate(-38 76 34)">
         <rect x="74" y="30" width="6" height="40" rx="2.5" fill="#6b4a2c" stroke="#2b1a0e" {...S(0.8)} />
         <rect x="75" y="31" width="2" height="38" rx="1" fill="#9a6d43" opacity=".7" />
         <path d="M62 18 L94 18 Q97 18 97 21 L97 31 Q97 34 94 34 L62 34 Q58 34 58 30 L58 22 Q58 18 62 18Z" fill={M} stroke={shade(c, 0.3)} {...S(1)} />
         <rect x="60" y="20" width="35" height="3" rx="1.5" fill="#fff" opacity=".28" />
       </g>
+              </>
+      )}
       {/* Amboss */}
       <path d="M10 62 Q24 55 38 55 L98 55 Q101 55 101 58 L101 67 L86 69 Q78 72 77 80 L88 90 L88 99 L32 99 L32 90 L43 80 Q42 72 34 69 L26 68 Q16 67 10 62Z" fill={M} stroke={shade(c, 0.28)} {...S(1.2)} />
       <path d="M14 61 Q26 57.5 38 57.5 L99 57.5" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="1.6" />
       <path d="M32 92 L88 92" stroke={shade(c, 0.3)} strokeWidth="1" />
       <path d="M44 80 Q60 76 76 80" fill="none" stroke={shade(c, 0.3)} strokeWidth="1" />
-      {/* Nieten am Fuß */}
+      {lv >= 1 && (
+        <>
+{/* Nieten am Fuß */}
       {[40, 52, 68, 80].map((x) => (
         <circle key={x} cx={x} cy="95.5" r="1.6" fill={mix(c, 0.5)} stroke="#111" strokeWidth=".5" />
       ))}
+              </>
+      )}
       <path d="M86 69 L101 67" stroke={gl} strokeOpacity=".4" strokeWidth="1" />
+      {max && (
+        <g className="em-eye">
+          <rect x="48" y="50" width="22" height="6" rx="2" fill={`url(#f${id})`} />
+          <rect x="44" y="46" width="30" height="14" rx="6" fill="#ff8a3d" opacity=".25" />
+        </g>
+      )}
     </g>
   );
 }
 
 /* ============================================================== Bronze: Hoplitenhelm auf Rundschild */
-function Bronze({ id, c, gl, rich }: P & { rich: boolean }) {
+function Bronze({ id, c, gl, rich, lv }: P & { rich: boolean; lv: number }) {
+  const aura = rich && lv >= 1;
+  const max = rich && lv >= 2;
   const M = `url(#m${id})`;
   return (
     <g>
+      {aura && <circle cx="60" cy="60" r="58" fill={`url(#a${id})`} />}
       {/* Rundschild (Aspis) mit Mäander-Ring */}
       <circle cx="60" cy="60" r="50" fill={`url(#d${id})`} stroke={shade(c, 0.3)} strokeWidth="1.2" />
       <circle cx="60" cy="60" r="47" fill="none" stroke={M} strokeWidth="5" />
-      {rich &&
+      {lv >= 1 &&
         Array.from({ length: 24 }, (_, i) => {
           const a = (i / 24) * Math.PI * 2;
           return <rect key={i} x={60 + 47 * Math.cos(a) - 1.4} y={60 + 47 * Math.sin(a) - 1.4} width="2.8" height="2.8" fill={shade(c, 0.35)} transform={`rotate(${(a * 180) / Math.PI + 45} ${60 + 47 * Math.cos(a)} ${60 + 47 * Math.sin(a)})`} />;
         })}
       <circle cx="60" cy="60" r="41" fill="none" stroke={mix(c, 0.4)} strokeOpacity=".35" strokeWidth="1" />
-      {/* Helmbusch */}
+      {lv >= 1 && (
+        <>
+{/* Helmbusch */}
       <path d="M26 40 Q34 6 60 4 Q86 6 94 40 Q84 22 60 20 Q36 22 26 40Z" fill="#b3261e" stroke="#4a0c08" {...S(1)} />
       {Array.from({ length: 11 }, (_, i) => (
         <path key={i} d={`M${32 + i * 5.6} ${32 - Math.sin((i / 10) * Math.PI) * 18} L${33 + i * 5.6} ${22 - Math.sin((i / 10) * Math.PI) * 14}`} stroke="#ff7a5c" strokeOpacity=".55" strokeWidth="1.2" />
       ))}
+              </>
+      )}
       {/* Helm */}
       <path d="M60 18 C38 18 30 36 30 56 L30 82 Q30 98 46 101 L52 101 L54 76 L66 76 L68 101 L74 101 Q90 98 90 82 L90 56 C90 36 82 18 60 18Z" fill={M} stroke={shade(c, 0.28)} {...S(1.3)} />
       {/* Augenschlitze, Nasenschutz, Mundspalt */}
@@ -183,8 +210,8 @@ function Bronze({ id, c, gl, rich }: P & { rich: boolean }) {
       <path d="M87 66 Q80 70 76 84" fill="none" stroke={shade(c, 0.35)} strokeWidth="1.1" />
       <path d="M60 22 L60 48" stroke={shade(c, 0.35)} strokeWidth="1" />
       <path d="M57 49 L63 49 L62 62 L58 62Z" fill={mix(c, 0.35)} stroke={shade(c, 0.3)} strokeWidth=".6" />
-      {rich && <circle cx="45" cy="56" r="1.4" fill={gl} opacity=".9" className="em-eye" />}
-      {rich && <circle cx="75" cy="56" r="1.4" fill={gl} opacity=".9" className="em-eye" />}
+      {max && <circle cx="45" cy="56" r="1.4" fill={gl} opacity=".9" className="em-eye" />}
+      {max && <circle cx="75" cy="56" r="1.4" fill={gl} opacity=".9" className="em-eye" />}
     </g>
   );
 }
@@ -201,15 +228,17 @@ function Sword({ id, c, flip }: { id: string; c: string; flip: boolean }) {
     </g>
   );
 }
-function Silber({ id, c, gl, rich }: P & { rich: boolean }) {
+function Silber({ id, c, gl, rich, lv }: P & { rich: boolean; lv: number }) {
+  const aura = rich && lv >= 1;
+  const max = rich && lv >= 2;
   const M = `url(#m${id})`;
   return (
     <g>
-      {rich && <circle cx="60" cy="58" r="52" fill={`url(#a${id})`} opacity=".6" />}
-      <g transform="translate(0 -2)">
+      {aura && <circle cx="60" cy="58" r="52" fill={`url(#a${id})`} opacity=".6" />}
+      {lv >= 1 && <g transform="translate(0 -2)">
         <Sword id={id} c={c} flip={false} />
         <Sword id={id} c={c} flip />
-      </g>
+      </g>}
       {/* Topfhelm */}
       <path d="M36 32 Q60 20 84 32 L86 82 Q86 92 60 100 Q34 92 34 82Z" fill={M} stroke={shade(c, 0.28)} {...S(1.3)} />
       <path d="M60 24 L60 100" stroke={shade(c, 0.35)} strokeWidth="2.2" />
@@ -227,11 +256,15 @@ function Silber({ id, c, gl, rich }: P & { rich: boolean }) {
         <circle key={'l' + i} cx={46 + (i % 2) * 6} cy={66 + Math.floor(i / 2) * 6} r="1.5" fill="#05070c" />
       ))}
       <path d="M42 30 Q52 25 58 25" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="2" strokeLinecap="round" />
-      {/* Nieten */}
+      {lv >= 2 && (
+        <>
+{/* Nieten */}
       {[[40, 38], [80, 38], [40, 86], [80, 86]].map(([x, y]) => (
         <circle key={`${x}${y}`} cx={x} cy={y} r="1.6" fill={mix(c, 0.6)} stroke={shade(c, 0.3)} strokeWidth=".5" />
       ))}
-      {rich && <path className="em-glint" d="M44 53 L56 53" stroke={gl} strokeWidth="1.6" strokeLinecap="round" opacity=".9" />}
+              </>
+      )}
+      {max && <path className="em-glint" d="M44 53 L56 53" stroke={gl} strokeWidth="1.6" strokeLinecap="round" opacity=".9" />}
     </g>
   );
 }
@@ -259,16 +292,22 @@ function laurelLeaves(R: number, n: number): string[] {
   }
   return out;
 }
-function Gold({ id, c, gl, rich }: P & { rich: boolean }) {
+function Gold({ id, c, gl, rich, lv }: P & { rich: boolean; lv: number }) {
+  const aura = rich && lv >= 1;
+  const max = rich && lv >= 2;
   const M = `url(#m${id})`;
   return (
     <g>
-      {rich && <Rays n={20} inner={30} outer={58} color={gl} op={0.22} cls="em-rays" />}
-      {rich && <circle cx="60" cy="56" r="46" fill={`url(#a${id})`} />}
-      {/* Lorbeerkranz */}
+      {max && <Rays n={20} inner={30} outer={58} color={gl} op={0.22} cls="em-rays" />}
+      {aura && <circle cx="60" cy="56" r="46" fill={`url(#a${id})`} />}
+      {lv >= 1 && (
+        <>
+{/* Lorbeerkranz */}
       {laurelLeaves(44, 9).map((d, i) => (
         <path key={i} d={d} fill={i % 2 ? '#3f8a3a' : '#5bb04f'} stroke="#173a14" strokeWidth=".6" />
       ))}
+              </>
+      )}
       {/* Pokal: Henkel */}
       <path d="M36 30 Q18 30 20 46 Q22 60 42 62" fill="none" stroke={M} strokeWidth="5.5" strokeLinecap="round" />
       <path d="M84 30 Q102 30 100 46 Q98 60 78 62" fill="none" stroke={M} strokeWidth="5.5" strokeLinecap="round" />
@@ -284,23 +323,25 @@ function Gold({ id, c, gl, rich }: P & { rich: boolean }) {
       <path d="M44 88 L76 88 L80 98 L40 98Z" fill="#2a1d0c" stroke={shade(c, 0.3)} strokeWidth="1" />
       <path d="M42 86 L78 86 L78 89 L42 89Z" fill={M} />
       <rect x="50" y="91" width="20" height="4" rx="1" fill={mix(c, 0.35)} opacity=".9" />
-      {rich && <Sparkle x={88} y={18} r={5} cls="em-twinkle" />}
-      {rich && <Sparkle x={30} y={70} r={3.5} cls="em-twinkle em-d2" />}
+      {max && <Sparkle x={88} y={18} r={5} cls="em-twinkle" />}
+      {max && <Sparkle x={30} y={70} r={3.5} cls="em-twinkle em-d2" />}
     </g>
   );
 }
 
 /* ============================================================== Platin: geflügelter Wächterschild */
-function Platin({ id, c, gl, rich }: P & { rich: boolean }) {
+function Platin({ id, c, gl, rich, lv }: P & { rich: boolean; lv: number }) {
+  const aura = rich && lv >= 1;
+  const max = rich && lv >= 2;
   const M = `url(#m${id})`;
   return (
     <g>
-      {rich && <circle cx="60" cy="56" r="52" fill={`url(#a${id})`} />}
+      {aura && <circle cx="60" cy="56" r="52" fill={`url(#a${id})`} />}
       {/* Heiligenschein */}
-      <ellipse cx="60" cy="16" rx="18" ry="5" fill="none" stroke={gl} strokeWidth="2.4" className="em-halo" />
-      {([-1, 1] as const).map((s) => (
+      {lv >= 2 && <ellipse cx="60" cy="16" rx="18" ry="5" fill="none" stroke={gl} strokeWidth="2.4" className="em-halo" />}
+      {lv >= 1 && ([-1, 1] as const).map((s) => (
         <g key={s} className={'em-wing ' + (s === 1 ? 'em-wing-r' : 'em-wing-l')}>
-          {featherWing(s, 60 + s * 20, 46, 6, 38).map((f, i) => (
+          {featherWing(s, 60 + s * 20, 46, lv >= 2 ? 6 : 4, lv >= 2 ? 38 : 30).map((f, i) => (
             <g key={i}>
               <path d={f.d} fill={i % 2 ? mix(c, 0.55) : mix(c, 0.75)} stroke={shade(c, 0.4)} strokeWidth=".7" />
               <path d={f.kiel} fill="none" stroke={shade(c, 0.5)} strokeOpacity=".6" strokeWidth=".8" />
@@ -317,14 +358,17 @@ function Platin({ id, c, gl, rich }: P & { rich: boolean }) {
       <path d="M60 42 L72 54 L60 56Z" fill="#fff" opacity=".6" />
       <path d="M48 54 L60 56 L60 72Z" fill={shade(gl, 0.6)} opacity=".6" />
       <path d="M45 30 Q52 27 58 26" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="2" strokeLinecap="round" />
-      {rich && <Sparkle x={67} y={47} r={4} cls="em-twinkle" />}
+      {max && <Sparkle x={67} y={47} r={4} cls="em-twinkle" />}
     </g>
   );
 }
 
 /* ============================================================== Diamant: Brillant mit Eissplittern */
-function Diamant({ id, c, gl, rich }: P & { rich: boolean }) {
-  const shards = [-150, -120, -95, -70, -40, -15, 15, 165, 195].map((deg, i) => {
+function Diamant({ id, c, gl, rich, lv }: P & { rich: boolean; lv: number }) {
+  const aura = rich && lv >= 1;
+  const max = rich && lv >= 2;
+  const angles = lv >= 2 ? [-150, -120, -95, -70, -40, -15, 15, 165, 195] : lv >= 1 ? [-140, -105, -75, -40] : [];
+  const shards = angles.map((deg, i) => {
     const a = (deg * Math.PI) / 180;
     const L = i % 2 ? 46 : 54;
     const w = 6;
@@ -337,7 +381,7 @@ function Diamant({ id, c, gl, rich }: P & { rich: boolean }) {
   const bottom = 98;
   return (
     <g>
-      {rich && <circle cx="60" cy="58" r="54" fill={`url(#a${id})`} />}
+      {aura && <circle cx="60" cy="58" r="54" fill={`url(#a${id})`} />}
       <g className="em-shards">
         {shards.map((d, i) => (
           <path key={i} d={d} fill={i % 2 ? mix(gl, 0.55) : mix(c, 0.35)} stroke={shade(c, 0.6)} strokeWidth=".6" opacity=".9" />
@@ -358,7 +402,7 @@ function Diamant({ id, c, gl, rich }: P & { rich: boolean }) {
       <path d={`M34 ${girdle} L60 ${bottom} L86 ${girdle}`} fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth=".8" />
       <path d={`M20 ${girdle} L100 ${girdle}`} stroke="#fff" strokeOpacity=".8" strokeWidth="1.4" />
       <path d={`M40 ${top + 3} L56 ${top + 3}`} stroke="#fff" strokeOpacity=".9" strokeWidth="2" strokeLinecap="round" />
-      {rich && (
+      {max && (
         <>
           <Sparkle x={74} y={40} r={7} cls="em-twinkle" />
           <Sparkle x={38} y={70} r={4.5} cls="em-twinkle em-d2" />
@@ -370,7 +414,9 @@ function Diamant({ id, c, gl, rich }: P & { rich: boolean }) {
 }
 
 /* ============================================================== Meister: Großmeister mit Kapuze und Runenkreis */
-function Meister({ id, c, gl, rich }: P & { rich: boolean }) {
+function Meister({ id, c, gl, rich, lv }: P & { rich: boolean; lv: number }) {
+  const aura = rich && lv >= 1;
+  const max = rich && lv >= 2;
   const runes = Array.from({ length: 16 }, (_, i) => {
     const a = (i / 16) * Math.PI * 2;
     const x = 60 + 48 * Math.cos(a);
@@ -381,18 +427,26 @@ function Meister({ id, c, gl, rich }: P & { rich: boolean }) {
   });
   return (
     <g>
-      {rich && <circle cx="60" cy="56" r="54" fill={`url(#a${id})`} />}
-      {/* Runenkreis */}
+      {aura && <circle cx="60" cy="56" r="54" fill={`url(#a${id})`} />}
+      {lv >= 1 && (
+        <>
+{/* Runenkreis */}
       <g className="em-runes">
         <circle cx="60" cy="56" r="52" fill="none" stroke={gl} strokeOpacity=".55" strokeWidth="1" />
         <circle cx="60" cy="56" r="44" fill="none" stroke={gl} strokeOpacity=".55" strokeWidth="1" />
         {runes}
       </g>
-      {/* Energie-Flammen */}
+              </>
+      )}
+      {lv >= 2 && (
+        <>
+{/* Energie-Flammen */}
       <g className="em-flames" opacity=".85">
         <path d="M22 98 Q14 76 26 60 Q24 74 34 78 Q30 66 40 54 Q40 72 48 80 Z" fill={gl} opacity=".45" />
         <path d="M98 98 Q106 76 94 60 Q96 74 86 78 Q90 66 80 54 Q80 72 72 80 Z" fill={gl} opacity=".45" />
       </g>
+              </>
+      )}
       {/* Robe / Schultern */}
       <path d="M18 104 Q22 78 42 72 L60 80 L78 72 Q98 78 102 104Z" fill={`url(#d${id})`} stroke={shade(c, 0.6)} strokeWidth="1" />
       <path d="M42 72 L60 104 L78 72" fill="none" stroke={mix(gl, 0.3)} strokeWidth="1.6" />
@@ -406,12 +460,16 @@ function Meister({ id, c, gl, rich }: P & { rich: boolean }) {
       <g className="em-eyes">
         <path d="M47 50 Q52 46 56 50 Q52 52 47 50Z" fill={mix(gl, 0.5)} />
         <path d="M73 50 Q68 46 64 50 Q68 52 73 50Z" fill={mix(gl, 0.5)} />
-        <circle cx="51.5" cy="49.5" r="6" fill={`url(#e${id})`} opacity=".7" />
-        <circle cx="68.5" cy="49.5" r="6" fill={`url(#e${id})`} opacity=".7" />
+        {max && <circle cx="51.5" cy="49.5" r="6" fill={`url(#e${id})`} opacity=".7" />}
+        {max && <circle cx="68.5" cy="49.5" r="6" fill={`url(#e${id})`} opacity=".7" />}
       </g>
-      {/* Stirnjuwel */}
+      {lv >= 2 && (
+        <>
+{/* Stirnjuwel */}
       <path d="M60 22 L64 27 L60 33 L56 27Z" fill={mix(gl, 0.4)} stroke={shade(c, 0.3)} strokeWidth=".7" />
-    </g>
+            </>
+      )}
+      </g>
   );
 }
 
@@ -431,17 +489,25 @@ function dragonWing(s: 1 | -1): { mem: string; bones: string } {
   const bones = [`M${sh[0]} ${sh[1]} L${X(30)} 20 L${tips[0][0]} ${tips[0][1]}`, ...tips.slice(1).map(([x, y]) => `M${X(30)} 20 L${x} ${y}`)].join(' ');
   return { mem, bones };
 }
-function Legende({ id, c, gl, rich }: P & { rich: boolean }) {
+function Legende({ id, c, gl, rich, lv }: P & { rich: boolean; lv: number }) {
+  const aura = rich && lv >= 1;
+  const max = rich && lv >= 2;
   const M = `url(#m${id})`;
   return (
     <g>
-      {rich && <Rays n={18} inner={26} outer={60} color={gl} op={0.2} cls="em-rays" />}
-      {rich && <circle cx="60" cy="56" r="52" fill={`url(#a${id})`} />}
-      {/* Flammen hinter dem Kopf */}
+      {max && <Rays n={18} inner={26} outer={60} color={gl} op={0.2} cls="em-rays" />}
+      {aura && <circle cx="60" cy="56" r="52" fill={`url(#a${id})`} />}
+      {lv >= 2 && (
+        <>
+{/* Flammen hinter dem Kopf */}
       <g className="em-flames">
         <path d="M30 100 Q20 80 34 64 Q32 78 42 82 Q38 64 52 50 Q50 70 60 76 Q70 70 68 50 Q82 64 78 82 Q88 78 86 64 Q100 80 90 100Z" fill={`url(#f${id})`} opacity=".85" />
       </g>
-      {/* Schwingen */}
+              </>
+      )}
+      {lv >= 1 && (
+        <>
+{/* Schwingen */}
       {([-1, 1] as const).map((s) => {
         const w = dragonWing(s);
         return (
@@ -452,6 +518,8 @@ function Legende({ id, c, gl, rich }: P & { rich: boolean }) {
           </g>
         );
       })}
+              </>
+      )}
       {/* Hörner */}
       <path d="M48 32 Q38 18 24 10 Q40 14 52 26Z" fill={mix(gl, 0.55)} stroke={shade(c, 0.3)} strokeWidth=".9" />
       <path d="M72 32 Q82 18 96 10 Q80 14 68 26Z" fill={mix(gl, 0.55)} stroke={shade(c, 0.3)} strokeWidth=".9" />
@@ -476,15 +544,16 @@ function Legende({ id, c, gl, rich }: P & { rich: boolean }) {
       <path d="M55 80 Q57 78 58 81 M65 80 Q63 78 62 81" stroke="#1a0b10" strokeWidth="1.4" fill="none" strokeLinecap="round" />
       <path d="M50 70 L53 76 L55 70 M70 70 L67 76 L65 70" fill="#fff" stroke="#fff" strokeWidth=".5" />
       <path d="M54 26 Q60 24 66 26" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="1.8" strokeLinecap="round" />
-      {rich && <Sparkle x={92} y={52} r={4} cls="em-twinkle" />}
-      {rich && <Sparkle x={26} y={48} r={3} cls="em-twinkle em-d2" />}
+      {max && <Sparkle x={92} y={52} r={4} cls="em-twinkle" />}
+      {max && <Sparkle x={26} y={48} r={3} cls="em-twinkle em-d2" />}
     </g>
   );
 }
 
-const MAP: Record<string, (p: P & { rich: boolean }) => ReactNode> = { eisen: Eisen, bronze: Bronze, silber: Silber, gold: Gold, platin: Platin, diamant: Diamant, meister: Meister, legende: Legende };
+const MAP: Record<string, (p: P & { rich: boolean; lv: number }) => ReactNode> = { eisen: Eisen, bronze: Bronze, silber: Silber, gold: Gold, platin: Platin, diamant: Diamant, meister: Meister, legende: Legende };
 
-export function Emblem(p: P & { tierId: string; rich: boolean }) {
+/** lv: Unterstufe 0 = III (schlicht) … 2 = I (alle Details) */
+export function Emblem(p: P & { tierId: string; rich: boolean; lv: number }) {
   const E = MAP[p.tierId] ?? Eisen;
   return <E {...p} />;
 }

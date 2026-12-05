@@ -15,7 +15,8 @@ const ROMAN = ['III', 'II', 'I'];
 
 /**
  * Rang-Abzeichen: pro Stufe eine eigene Illustration, die zum Namen passt (siehe Emblems.tsx).
- * Ab 56 px mit Aura, Details und Banner für die Unterstufe (III–I); kleiner nur das Emblem.
+ * Unterstufen bauen das Motiv aus: III schlicht, II mit Zubehör (Hammer, Helmbusch, Schwerter, Lorbeer, Flügel …),
+ * I mit allen Details (Funken, Strahlen, Heiligenschein, Flammen, Funkeln). Ab 56 px mit Aura und Banner (III–I).
  * `animated`: Funken, Flügelschlag, Augenglühen, Funkeln (respektiert „Bewegung reduzieren“).
  */
 export function RankBadge({ elo, info, size = 44, glow = false, unranked = false, halo = false, animated = false, ornate }: { elo?: number; info?: TierInfo; size?: number; glow?: boolean; unranked?: boolean; halo?: boolean; animated?: boolean; ornate?: boolean }) {
@@ -37,11 +38,16 @@ export function RankBadge({ elo, info, size = 44, glow = false, unranked = false
       <defs>
         <EmblemDefs id={id} c={c} gl={gl} />
       </defs>
-      <Emblem tierId={t.tier.id} id={id} c={c} gl={gl} rich={rich} />
+      <Emblem tierId={t.tier.id} id={id} c={c} gl={gl} rich={rich} lv={t.division} />
       {rich && (
         <g>
           <path d="M34 104 L86 104 L92 111 L86 118 L34 118 L28 111Z" fill={`url(#m${id})`} stroke={shade(c, 0.3)} strokeWidth="1" />
-          <path d="M28 111 L20 106 L24 111 L20 116Z M92 111 L100 106 L96 111 L100 116Z" fill={shade(c, 0.55)} />
+          {t.division >= 1 && <path d="M28 111 L20 106 L24 111 L20 116Z M92 111 L100 106 L96 111 L100 116Z" fill={shade(c, 0.55)} />}
+          {t.division >= 2 && (
+            <g className="em-gems">
+              <path d="M30 111 L33 108 L36 111 L33 114Z M84 111 L87 108 L90 111 L87 114Z" fill={gl} stroke={shade(c, 0.3)} strokeWidth=".5" />
+            </g>
+          )}
           <text x="60" y="115.2" textAnchor="middle" fontSize="11" fontWeight="700" fontFamily="ui-serif, Georgia, 'Times New Roman', serif" fill="#120d06" letterSpacing="1">{ROMAN[t.division]}</text>
         </g>
       )}
