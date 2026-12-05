@@ -10,6 +10,9 @@
  *  - Lokale Benachrichtigung, wenn die Satzpause vorbei ist – auch bei gesperrtem Bildschirm (@capacitor/local-notifications)
  */
 
+import type { PhotoSettings } from '../photos/types';
+import { PHOTO_REMINDER_IDS, photoReminderTimes } from '../photos/reminders';
+
 interface CapacitorGlobal {
   isNativePlatform?: () => boolean;
   getPlatform?: () => 'ios' | 'android' | 'web';
@@ -180,6 +183,84 @@ interface LiftRankNativePlugin {
   setAppIcon(o: { name: string }): Promise<{ changed: boolean }>;
   getSignature(): Promise<{ expires: number | null; created?: number }>;
   shareFile(o: { name: string; base64: string }): Promise<{ completed: boolean }>;
+  authenticate(o: { reason: string }): Promise<{ ok: boolean; error?: 'cancel' | 'failed' | 'unavailable' }>;
+  saveToPhotos(o: { name: string; base64: string; kind: 'image' | 'video' }): Promise<{ saved: boolean; error?: string }>;
+  openExternal(o: { url: string; universalOnly: boolean }): Promise<{ opened: boolean; viaApp: boolean }>;
+}
+
+// ---------------------------------------------------------------- Externe Links (z. B. YouTube-Music-Playlist)
+/**
+ * Öffnet einen Link: in der iPhone-App zuerst als Universal Link (öffnet die installierte App, z. B. YouTube Music),
+ * sonst in Safari. Im Browser ein neuer Tab.
+ */
+export async function openExternal(url: string): Promise<'app' | 'browser' | 'failed'> {
+  const p = plugin<LiftRankNativePlugin>('LiftRankNative');
+  if (p && platform() === 'ios') {
+    try {
+      const r = await p.openExternal({ url, universalOnly: true });
+      return r?.opened ? (r.viaApp ? 'app' : 'browser') : 'failed';
+    } catch {
+      return 'failed';
+    }
+  }
+  try {
+    const w = typeof window !== 'undefined' ? window.open(url, '_blank', 'noopener') : null;
+    // mit „noopener“ liefern manche Browser null zurück, obwohl der Tab aufgeht
+    return w === undefined ? 'failed' : 'browser';
+  } catch {
+    return 'failed';
+  }
+}
+
+function toBase64(bytes: Uint8Array): string {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+// ---------------------------------------------------------------- Fortschrittsfotos: Face ID, Mediathek
+/** Face ID / Touch ID mit Code als Ausweichweg. Browser und Android: 'unavailable' (dann zeigt die UI einen Vorhang). */
+export async function authenticate(reason: string): Promise<'ok' | 'cancel' | 'failed' | 'unavailable'> {
+  const p = plugin<LiftRankNativePlugin>('LiftRankNative');
+  if (!p || platform() !== 'ios') return 'unavailable';
+  try {
+    const r = await p.authenticate({ reason });
+    if (r?.ok) return 'ok';
+    return r?.error === 'cancel' || r?.error === 'unavailable' ? r.error : 'failed';
+  } catch {
+    return 'unavailable';
+  }
+}
+
+/** Bild oder Video in die iPhone-Mediathek sichern (nur auf ausdrücklichen Wunsch). */
+export async function saveToPhotos(name: string, bytes: Uint8Array, kind: 'image' | 'video'): Promise<boolean | 'unavailable'> {
+  const p = plugin<LiftRankNativePlugin>('LiftRankNative');
+  if (!p || platform() !== 'ios') return 'unavailable';
+  try {
+    const r = await p.saveToPhotos({ name, base64: toBase64(bytes), kind });
+    return !!r?.saved;
+  } catch {
+    return false;
+  }
+}
+
+// ---------------------------------------------------------------- Fortschrittsfotos: Erinnerungen
+/** Plant die Foto-Erinnerungen neu (IDs 4900–4906). Erlaubnis wird nur bei `ask` erfragt. */
+export async function schedulePhotoReminders(settings: PhotoSettings, opts: { hasPhotoToday: boolean; now?: number; ask?: boolean }): Promise<'ok' | 'denied' | 'unavailable'> {
+  const ln = plugin<LocalNotificationsPlugin>('LocalNotifications');
+  if (!ln) return 'unavailable';
+  try {
+    await ln.cancel({ notifications: PHOTO_REMINDER_IDS.map((id) => ({ id })) });
+    const list = photoReminderTimes(settings, opts);
+    if (!list.length) return 'ok';
+    let perm = (await ln.checkPermissions()).display;
+    if (opts.ask && (perm === 'prompt' || perm === 'prompt-with-rationale')) perm = (await ln.requestPermissions()).display;
+    if (perm !== 'granted') return 'denied';
+    await ln.schedule({ notifications: list.map((r) => ({ id: r.id, title: 'Mein Weg', body: 'Zeit für dein Fortschrittsfoto 📸', schedule: { at: new Date(r.at), allowWhileIdle: true } })) });
+    return 'ok';
+  } catch {
+    return 'unavailable';
+  }
 }
 
 /** Ablauf der App-Signatur in ms (AltStore mit kostenloser Apple-ID: 7 Tage). null = Browser / unbekannt. */
@@ -198,10 +279,8 @@ export async function getSignatureExpiry(): Promise<number | null> {
 export async function nativeShareFile(name: string, bytes: Uint8Array): Promise<boolean | 'cancelled'> {
   const p = plugin<LiftRankNativePlugin>('LiftRankNative');
   if (!p || platform() !== 'ios') return false;
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   try {
-    const r = await p.shareFile({ name, base64: btoa(bin) });
+    const r = await p.shareFile({ name, base64: toBase64(bytes) });
     return r?.completed ? true : 'cancelled';
   } catch {
     return false;
