@@ -89,6 +89,21 @@ if (existsSync(IOS_PLIST)) {
   copyFileSync('native/ios/App/LRShared.swift', 'ios/App/LiftRankWidget/LRShared.swift');
   console.log('✓ Swift-Plugin, Widget und alternative Symbole nach ios/ kopiert');
 
+  // capacitor.config.json im App-Paket: eigenes Plugin in die packageClassList aufnehmen.
+  // Capacitor registriert beim Start nur Klassen aus dieser Liste (von `cap sync` aus den npm-Plugins erzeugt) und
+  // schreibt nur für sie die PluginHeaders in die WebView. Ein später per registerPluginInstance angemeldetes Plugin
+  // fehlt dort → registerPlugin() in JS meldet „not implemented on ios“ (im Simulator nachgewiesen, 2026-12-05).
+  // Muss nach `npx cap sync ios` laufen (sync schreibt die Datei neu).
+  const CAP_CFG = 'ios/App/App/capacitor.config.json';
+  if (existsSync(CAP_CFG)) {
+    const cfg = JSON.parse(readFileSync(CAP_CFG, 'utf8'));
+    const list = Array.isArray(cfg.packageClassList) ? cfg.packageClassList : [];
+    if (!list.includes('LiftRankNativePlugin')) list.push('LiftRankNativePlugin');
+    cfg.packageClassList = list;
+    writeFileSync(CAP_CFG, JSON.stringify(cfg, null, '\t') + '\n');
+    console.log(`✓ capacitor.config.json: packageClassList = ${list.join(', ')}`);
+  } else console.log('! ios/App/App/capacitor.config.json fehlt – vorher „npx cap sync ios“ ausführen');
+
   // Storyboard: eigene Hauptansicht, die das Plugin anmeldet
   const SB = 'ios/App/App/Base.lproj/Main.storyboard';
   if (existsSync(SB)) {

@@ -46,6 +46,12 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             | tail -n 40
           test -d build/Build/Products/Release-iphoneos/App.app
+      - name: Eigenes Plugin angemeldet?
+        run: |
+          # Ohne diesen Eintrag kennt die WebView „LiftRankNative“ nicht (Symbol, Widgets, Teilen, Face ID …)
+          grep -q '"LiftRankNativePlugin"' build/Build/Products/Release-iphoneos/App.app/capacitor.config.json \
+            || { echo "::error::LiftRankNativePlugin fehlt in packageClassList"; exit 1; }
+          echo "✓ LiftRankNativePlugin in packageClassList"
       - name: .ipa verpacken (Berechtigungen einbetten)
         run: |
           brew install ldid

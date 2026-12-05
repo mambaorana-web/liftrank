@@ -53,3 +53,10 @@ test('Shop-Widgets sind im iOS-Widget-Paket registriert und zeigen gesperrt eine
   assert.match(widget, /Im Shop freischalten/);
   assert.ok(!widget.includes('Text("RANG")'), 'keine Großbuchstaben-Labels');
 });
+
+test('native-setup trägt das eigene Plugin in die packageClassList ein', () => {
+  const setup = readFileSync('scripts/native-setup.mjs', 'utf8');
+  assert.match(setup, /packageClassList/);
+  assert.match(setup, /'LiftRankNativePlugin'/);
+  assert.match(readFileSync('native/ios/App/LiftRankNativePlugin.swift', 'utf8'), /@objc\(LiftRankNativePlugin\)/);
+});

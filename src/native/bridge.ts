@@ -54,10 +54,14 @@ const cache = new Map<string, unknown>();
 function plugin<T>(name: string): T | null {
   if (!isNative()) return null;
   if (cache.has(name)) return cache.get(name) as T;
-  const c = cap();
+  const c = cap() as (CapacitorGlobal & { PluginHeaders?: { name: string }[] }) | undefined;
   let p: unknown = null;
   const reg = core()?.registerPlugin ?? c?.registerPlugin;
-  if (reg) {
+  // Ohne PluginHeader würde registerPlugin bei jedem Aufruf „not implemented“ werfen – dann direkt die rohe Brücke nehmen
+  // (die native Seite kennt das Plugin trotzdem, wenn es per registerPluginInstance angemeldet wurde).
+  const headers = c?.PluginHeaders;
+  const hasHeader = !Array.isArray(headers) || headers.some((h) => h.name === name);
+  if (reg && hasHeader) {
     try {
       p = reg(name);
     } catch {

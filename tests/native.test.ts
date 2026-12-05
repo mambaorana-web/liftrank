@@ -140,3 +140,22 @@ test('Widgets und Home-Symbol: nur in der iOS-App, ohne doppelte Aufrufe', async
   _resetBridge();
   _resetNativeExtras();
 });
+
+test('Eigenes Plugin ohne PluginHeader: rohe Brücke statt registerPlugin (sonst „not implemented on ios“)', async () => {
+  const g = globalThis as unknown as { Capacitor?: unknown };
+  const calls: string[] = [];
+  g.Capacitor = {
+    isNativePlatform: () => true,
+    getPlatform: () => 'ios',
+    PluginHeaders: [{ name: 'Haptics' }],
+    registerPlugin: () => ({ setAppIcon: async () => { throw new Error('"LiftRankNative" plugin is not implemented on ios'); } }),
+    nativePromise: async (plugin: string, method: string) => { calls.push(`${plugin}.${method}`); return { changed: true }; },
+  };
+  _resetBridge();
+  _resetNativeExtras();
+  assert.equal(await setAppIcon('krone'), 'changed');
+  assert.deepEqual(calls, ['LiftRankNative.setAppIcon']);
+  delete g.Capacitor;
+  _resetBridge();
+  _resetNativeExtras();
+});

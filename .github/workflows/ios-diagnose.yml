@@ -68,7 +68,7 @@ jobs:
           kill $(cat pid) 2>/dev/null || true
           echo "== Capacitor / LiftRank =="; grep -E '⚡️|\[LiftRank\]|Error|error|not implemented' console.log | head -80
           echo "== Alternatives Symbol =="; xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "App"' 2>/dev/null | grep -iE 'LiftRank|plugin|icon' | head -40 || true
-          grep -q 'LiftRankNative=ok' console.log && echo "ERGEBNIS: Plugin antwortet" || echo "ERGEBNIS: Plugin antwortet NICHT"
+          if grep -q 'LiftRankNative=ok' console.log; then echo "ERGEBNIS: Plugin antwortet"; else echo "ERGEBNIS: Plugin antwortet NICHT"; exit 1; fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:
