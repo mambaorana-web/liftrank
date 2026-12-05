@@ -63,9 +63,16 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$APP"
-          ( xcrun simctl launch --console-pty "$UDID" de.liftrank.app > console.log 2>&1 & echo $! > pid )
-          sleep 60
-          kill $(cat pid) 2>/dev/null || true
+          # Der Konsolen-Mitschnitt bricht gelegentlich ab – bis zu 3 Versuche, bis „native-check“ im Log steht
+          for try in 1 2 3; do
+            xcrun simctl terminate "$UDID" de.liftrank.app 2>/dev/null || true
+            ( xcrun simctl launch --console-pty "$UDID" de.liftrank.app > console.log 2>&1 & echo $! > pid )
+            for s in $(seq 1 30); do sleep 2; grep -q 'native-check' console.log && break; done
+            sleep 20
+            kill $(cat pid) 2>/dev/null || true
+            grep -q 'native-check' console.log && break
+            echo "Versuch $try: kein Mitschnitt, neuer Start"
+          done
           echo "== Capacitor / LiftRank =="; grep -E '⚡️|\[LiftRank\]|Error|error|not implemented' console.log | head -80
           echo "== Alternatives Symbol =="; xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "App"' 2>/dev/null | grep -iE 'LiftRank|plugin|icon' | head -40 || true
           grep -E 'selftest' console.log || true
