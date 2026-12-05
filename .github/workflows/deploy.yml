@@ -1,7 +1,8 @@
 name: Deploy to GitHub Pages
+# Nur manuell starten (Actions → „Deploy to GitHub Pages“ → Run workflow).
+# Vorher einmal GitHub Pages einschalten: Settings → Pages → Source: „GitHub Actions“.
+# Bis dahin würde jeder Push mit „Pages not enabled“ fehlschlagen – deshalb kein automatischer Start.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
