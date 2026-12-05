@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { addBodyweight, buildBackupWithPhotos, deleteBodyweight, deleteMeasurement, saveMeasurement, type Measurement, getState, markBackupDone, parseBackup, resetAll, restoreBackup, setsCsv, updateEquipment, updateProfile, useAppState } from '../../app/store';
 import { ageAt } from '../../ranking/engine';
 import { STANDARDS_VERSION } from '../../ranking/standards';
@@ -10,6 +10,7 @@ import { ComparisonToggle, RankingInfo } from './Ranking';
 import { EquipmentSettings } from './ExerciseDetail';
 import { InstallGuide, isInstalled } from './Onboarding';
 import { CoinPill, openShop } from '../components/Coins';
+import { Avatar, AvatarSheet } from '../components/Avatar';
 import { Flame, flameStage } from '../components/Flame';
 import { navigate } from '../../app/router';
 import { play, setSoundEnabled } from '../sound';
@@ -29,6 +30,8 @@ export function ProfileScreen() {
   const [info, setInfo] = useState(false);
   const [devices, setDevices] = useState(false);
   const [install, setInstall] = useState(false);
+  const [avatar, setAvatar] = useState(false);
+  const closeAvatar = useCallback(() => setAvatar(false), []);
   const [confirmReset, setConfirmReset] = useState(false);
   const [pendingImport, setPendingImport] = useState<ReturnType<typeof parseBackup> | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -51,12 +54,16 @@ export function ProfileScreen() {
   return (
     <div className="screen">
       <div className="header">
-        <div>
-          <h1>Profil</h1>
-          <div className="sub">{age != null ? `${age} Jahre` : 'Alter nicht gesetzt'}{p.bodyweightKg ? ` · ${fmtKg(p.bodyweightKg)} kg` : ''}</div>
+        <div className="row" style={{ gap: 14, alignItems: 'center' }}>
+          <Avatar size={68} onClick={() => setAvatar(true)} label={p.avatar ? 'Profilbild ändern' : 'Profilbild hinzufügen'} />
+          <div>
+            <h1>{p.name?.trim() || 'Profil'}</h1>
+            <div className="sub">{age != null ? `${age} Jahre` : 'Alter nicht gesetzt'}{p.bodyweightKg ? ` · ${fmtKg(p.bodyweightKg)} kg` : ''}</div>
+          </div>
         </div>
         <CoinPill />
       </div>
+      <AvatarSheet open={avatar} onClose={closeAvatar} />
 
       <div className="section-title">Coins & Streak</div>
       <div className="card">

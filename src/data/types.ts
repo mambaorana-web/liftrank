@@ -136,4 +136,6 @@ export interface Profile extends Entity {
   /** Playlist beim Trainingsstart automatisch öffnen */
   musicAutoOpen?: boolean;
   legsHintDismissed?: boolean;
+  /** Profilbild: quadratisches JPEG (320 px) als data-URL – lokal, im Backup enthalten */
+  avatar?: string;
 }
