@@ -3,6 +3,7 @@
 ## 2.7.1 – Verbergen nach Wahl, Favoriten-Stern, Meldungen immer vorne
 - **Verbergen** im Foto-Editor neu: statt eines festen Balkens frei verschieb- und skalierbare Formen (Oval, Balken – beliebig viele), Pinsel zum Übermalen und Radierer; Rückgängig und „Alles entfernen“. Vier Looks mit weicher Kante: Weich, Verpixelt (Mosaik), Milchglas, Nachtblau mit Gold-Linie. Live-Vorschau entspricht exakt dem gespeicherten Bild (`src/photos/cover.ts`).
 - **Galerie**: Stern unten rechts auf jedem Bild markiert direkt einen Favoriten (mit Funkeln). Das Datenschutz-Popup vor dem ersten Foto und der Kasten „Gut zu wissen“ sind entfallen – „+ Foto“ führt direkt zur Aufnahme.
+- **Fotos löschen**: „Auswählen“ in der Galerie (oder Bild lange drücken) → mehrere Fotos auf einmal löschen, mit Rückgängig. Papierkorb oben in der Vollbild-Ansicht mit Rückfrage. „Zuletzt gelöscht“ hat „Alle endgültig löschen“.
 - **Geschenk**: einmalig +1000 Coins beim ersten Start von 2.7.1 (`claimGift`, gemerkt in `wallet.gifts`).
 - **Meldungen (Toasts) liegen jetzt über offenen Fenstern** statt dahinter. Schritte: Fehlt der Health-Zugriff, steht zusätzlich direkt im Fenster, wo man ihn erlaubt.
 

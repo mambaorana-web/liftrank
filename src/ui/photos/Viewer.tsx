@@ -127,9 +127,12 @@ export function PhotoViewer() {
           <div className="serif">Tag {dayNumber(s.photos, p.date)}</div>
           <div className="tiny muted">{i + 1} von {list.length}</div>
         </div>
-        <button className={'icon-btn' + (p.favorite ? ' fav-on' : '')} onClick={() => { updatePhoto(p.id, { favorite: !p.favorite }); haptic('tap'); }} aria-pressed={p.favorite} aria-label={p.favorite ? 'Favorit entfernen' : 'Als Favorit markieren'} data-testid="viewer-fav">
-          <span style={{ fontSize: 22, lineHeight: 1 }}>{p.favorite ? '★' : '☆'}</span>
-        </button>
+        <div className="row" style={{ gap: 2 }}>
+          <button className={'icon-btn' + (p.favorite ? ' fav-on' : '')} onClick={() => { updatePhoto(p.id, { favorite: !p.favorite }); haptic('tap'); }} aria-pressed={p.favorite} aria-label={p.favorite ? 'Favorit entfernen' : 'Als Favorit markieren'} data-testid="viewer-fav">
+            <span style={{ fontSize: 22, lineHeight: 1 }}>{p.favorite ? '★' : '☆'}</span>
+          </button>
+          <button className="icon-btn" onClick={() => setConfirmDel(true)} aria-label="Foto löschen" data-testid="viewer-trash"><Icon name="trash" /></button>
+        </div>
       </div>
 
       <div className="pv-stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} data-testid="viewer-stage">
@@ -162,12 +165,17 @@ export function PhotoViewer() {
         <div className="pv-actions">
           {firstOfPose && firstOfPose.id !== p.id && <button className="btn sm" onClick={() => { closeViewer(); openCompare(firstOfPose.id, p.id); }} data-testid="viewer-compare">Mit Tag 1 vergleichen</button>}
           <button className="btn sm" onClick={() => exportToLibrary(p)}><Icon name="download" /> In Fotos</button>
-          {confirmDel ? (
-            <button className="btn sm danger" onClick={() => { const id = p.id; deletePhoto(id); setConfirmDel(false); toast('In „Zuletzt gelöscht“ verschoben', { label: 'Rückgängig', run: () => restorePhoto(id) }); if (list.length <= 1) closeViewer(); }} data-testid="viewer-delete-confirm">Wirklich löschen</button>
-          ) : (
-            <button className="btn sm ghost" onClick={() => setConfirmDel(true)} data-testid="viewer-delete"><Icon name="trash" /> Löschen</button>
-          )}
+          {!confirmDel && <button className="btn sm ghost" onClick={() => setConfirmDel(true)} data-testid="viewer-delete"><Icon name="trash" /> Löschen</button>}
         </div>
+        {confirmDel && (
+          <div className="pv-confirm" role="alertdialog" aria-label="Foto löschen?" data-testid="viewer-confirm">
+            <div className="small"><b>Foto löschen?</b> Es liegt danach noch 30 Tage in „Zuletzt gelöscht“.</div>
+            <div className="grid2">
+              <button className="btn sm ghost" onClick={() => setConfirmDel(false)}>Abbrechen</button>
+              <button className="btn sm danger" onClick={() => { const id = p.id; deletePhoto(id); setConfirmDel(false); haptic('warn'); toast('Foto gelöscht', { label: 'Rückgängig', run: () => restorePhoto(id) }, 6000); if (list.length <= 1) closeViewer(); }} data-testid="viewer-delete-confirm">Löschen</button>
+            </div>
+          </div>
+        )}
       </div>
     </div>,
     document.body,

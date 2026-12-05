@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { purgePhoto, restorePhoto, updatePhoto, useAppState } from '../../app/store';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { deletePhoto, purgePhoto, restorePhoto, updatePhoto, useAppState } from '../../app/store';
 import { authenticate, isNative } from '../../native/bridge';
 import { groupByMonth, photoDays, photoWeekStreak } from '../../photos/logic';
 import type { ProgressPhoto } from '../../photos/types';
@@ -12,15 +12,52 @@ import { fmtPhotoDate, usePhotoUrl } from './media';
 import '../photos.css';
 
 
-export function Thumb({ photo, onClick, label, testId }: { photo: ProgressPhoto; onClick?: () => void; label?: string; testId?: string }) {
+export function Thumb({ photo, onClick, label, testId, selecting, picked, onLongPress }: { photo: ProgressPhoto; onClick?: () => void; label?: string; testId?: string; selecting?: boolean; picked?: boolean; onLongPress?: () => void }) {
   const url = usePhotoUrl(photo.id, 'thumb');
+  // Lange drücken startet die Auswahl (wie in der Fotos-App); der Klick danach wird geschluckt
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fired = useRef(false);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const cancel = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  };
+  const base = label ?? `Foto vom ${fmtPhotoDate(photo.date)}, ${poseLabel(photo.pose)}${photo.favorite ? ', Favorit' : ''}`;
   return (
-    <div className="ph-cell">
-      <button className="ph-thumb" onClick={onClick} aria-label={label ?? `Foto vom ${fmtPhotoDate(photo.date)}, ${poseLabel(photo.pose)}${photo.favorite ? ', Favorit' : ''}`} data-testid={testId}>
+    <div className={'ph-cell' + (selecting ? ' selecting' : '') + (picked ? ' picked' : '')}>
+      <button
+        className="ph-thumb"
+        onClick={() => {
+          if (fired.current) {
+            fired.current = false;
+            return;
+          }
+          onClick?.();
+        }}
+        onPointerDown={(e) => {
+          fired.current = false;
+          start.current = { x: e.clientX, y: e.clientY };
+          if (!onLongPress || selecting) return;
+          cancel();
+          timer.current = setTimeout(() => {
+            fired.current = true;
+            onLongPress();
+          }, 450);
+        }}
+        onPointerMove={(e) => start.current && Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 10 && cancel()}
+        onPointerUp={cancel}
+        onPointerLeave={cancel}
+        onPointerCancel={cancel}
+        onContextMenu={(e) => onLongPress && e.preventDefault()}
+        aria-label={selecting ? `${base}${picked ? ', ausgewählt' : ''}` : base}
+        aria-pressed={selecting ? !!picked : undefined}
+        data-testid={testId}
+      >
         {url ? <img src={url} alt="" loading="lazy" draggable={false} /> : <span className="ph-skel" />}
         <span className="ph-date">{fmtPhotoDate(photo.date).replace(/\s\d{4}$/, '')}</span>
+        {selecting && <span className="ph-check" aria-hidden="true">{picked && <Icon name="check" size={16} stroke={3} />}</span>}
       </button>
-      <FavStar photo={photo} />
+      {!selecting && <FavStar photo={photo} />}
     </div>
   );
 }
@@ -68,10 +105,40 @@ export function GallerySheet() {
   const ok = mayShow(ui, s.photoSettings.lock);
   const [filter, setFilter] = useState<string>('alle');
   const [trash, setTrash] = useState(false);
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [confirmDel, setConfirmDel] = useState(false);
+  const [confirmPurge, setConfirmPurge] = useState(false);
 
   useEffect(() => {
     if (open) setTrash(false);
+    setSelecting(false);
+    setPicked(new Set());
   }, [open]);
+  useEffect(() => setConfirmDel(false), [picked, selecting]);
+
+  const startSelect = (id?: string) => {
+    setSelecting(true);
+    setPicked(new Set(id ? [id] : []));
+    if (id) haptic('tap');
+  };
+  const stopSelect = () => {
+    setSelecting(false);
+    setPicked(new Set());
+  };
+  const togglePick = (id: string) => {
+    const n = new Set(picked);
+    if (n.has(id)) n.delete(id);
+    else n.add(id);
+    setPicked(n);
+  };
+  const deletePicked = () => {
+    const ids = [...picked];
+    ids.forEach((id) => deletePhoto(id));
+    haptic('warn');
+    toast(ids.length === 1 ? 'Foto gelöscht – 30 Tage in „Zuletzt gelöscht“' : `${ids.length} Fotos gelöscht – 30 Tage in „Zuletzt gelöscht“`, { label: 'Rückgängig', run: () => ids.forEach((id) => restorePhoto(id)) }, 6000);
+    stopSelect();
+  };
 
   const alive = s.photos.filter((p) => !p.deletedAt);
   const deleted = s.photos.filter((p) => p.deletedAt).sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
@@ -109,12 +176,15 @@ export function GallerySheet() {
             <button className="btn sm" onClick={lapseStart} data-testid="gallery-timelapse"><Icon name="play" /> Zeitraffer</button>
           </div>
           {alive.length > 0 && (
+            <div className="ph-toolbar">
             <div className="ph-filters" role="group" aria-label="Fotos filtern">
               {['alle', ...poses, 'fav'].map((f) => (
                 <button key={f} className={'chip' + (filter === f ? ' accent' : '')} onClick={() => setFilter(f)} aria-pressed={filter === f}>
                   {f === 'alle' ? 'Alle' : f === 'fav' ? '★ Favoriten' : poseLabel(f)}
                 </button>
               ))}
+            </div>
+            <button className={'btn sm ph-select' + (selecting ? ' primary' : ' ghost')} onClick={() => (selecting ? stopSelect() : startSelect())} data-testid="gallery-select">{selecting ? 'Fertig' : 'Auswählen'}</button>
             </div>
           )}
           {alive.length === 0 && (
@@ -129,7 +199,7 @@ export function GallerySheet() {
             <section key={g.key}>
               <div className="section-title">{g.label}<span className="tiny muted" style={{ order: 2, marginLeft: 8 }}>{g.photos.length} {g.photos.length === 1 ? 'Foto' : 'Fotos'}</span></div>
               <div className="ph-grid">
-                {g.photos.map((p) => <Thumb key={p.id} photo={p} onClick={() => openViewer(p.id, ids)} testId="gallery-thumb" />)}
+                {g.photos.map((p) => <Thumb key={p.id} photo={p} onClick={() => (selecting ? togglePick(p.id) : openViewer(p.id, ids))} onLongPress={() => startSelect(p.id)} selecting={selecting} picked={picked.has(p.id)} testId="gallery-thumb" />)}
               </div>
             </section>
           ))}
@@ -142,6 +212,30 @@ export function GallerySheet() {
                 <Icon name="chevron" className="chev" />
               </button>
               {trash && deleted.map((p) => <TrashRow key={p.id} photo={p} />)}
+              {trash && (
+                <div className="list-item">
+                  {confirmPurge ? (
+                    <div className="grid2 grow">
+                      <button className="btn sm ghost" onClick={() => setConfirmPurge(false)}>Abbrechen</button>
+                      <button className="btn sm danger" onClick={async () => { const n = deleted.length; for (const p of deleted) await purgePhoto(p.id); setConfirmPurge(false); setTrash(false); toast(n === 1 ? 'Foto endgültig gelöscht' : `${n} Fotos endgültig gelöscht`); }} data-testid="trash-purge-confirm">Endgültig löschen</button>
+                    </div>
+                  ) : (
+                    <button className="btn sm ghost block grow" style={{ color: 'var(--danger)' }} onClick={() => setConfirmPurge(true)} data-testid="trash-purge-all"><Icon name="trash" /> Alle endgültig löschen</button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {selecting && (
+            <div className="ph-selbar" role="toolbar" aria-label="Auswahl" data-testid="select-bar">
+              <button className="btn sm ghost" onClick={() => setPicked(picked.size === shown.length ? new Set() : new Set(shown.map((p) => p.id)))}>{picked.size === shown.length && shown.length > 0 ? 'Keine' : 'Alle'}</button>
+              <div className="grow center small"><b className="num">{picked.size}</b> ausgewählt</div>
+              {confirmDel ? (
+                <button className="btn sm danger" onClick={deletePicked} data-testid="select-delete-confirm">{picked.size === 1 ? 'Foto löschen' : `${picked.size} Fotos löschen`}</button>
+              ) : (
+                <button className="btn sm danger" disabled={!picked.size} onClick={() => setConfirmDel(true)} data-testid="select-delete"><Icon name="trash" /> Löschen</button>
+              )}
             </div>
           )}
         </div>

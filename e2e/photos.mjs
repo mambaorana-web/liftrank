@@ -171,6 +171,16 @@ async function run(name, ctxOpts) {
   await page.getByRole('button', { name: '★ Favoriten' }).click();
   check((await thumbs.count()) === 1, 'Filter „Favoriten“ zeigt das markierte Foto');
   await page.getByRole('button', { name: 'Alle', exact: true }).click();
+  // Auswählen → Löschen → Rückgängig
+  await page.getByTestId('gallery-select').click();
+  await thumbs.first().click();
+  check(/1/.test(await page.getByTestId('select-bar').innerText()), 'Auswahl: 1 Foto ausgewählt');
+  await page.getByTestId('select-delete').click();
+  await page.getByTestId('select-delete-confirm').click();
+  check((await thumbs.count()) === 1, 'Ausgewähltes Foto gelöscht');
+  await page.getByRole('button', { name: 'Rückgängig' }).click();
+  await page.waitForTimeout(300);
+  check((await thumbs.count()) === 2, 'Rückgängig holt das Foto zurück');
 
   // Vollbild + wischen
   await thumbs.first().click();
