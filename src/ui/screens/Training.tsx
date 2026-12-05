@@ -28,6 +28,9 @@ import { StepsCard } from './Steps';
 import { Flame } from '../components/Flame';
 import { useFoodDb } from '../../nutrition/useFoods';
 import { sumEntries } from '../../nutrition/foodmath';
+import { PhotoHomeCard, PhotoLookback, SummaryPhotoCard } from './Photos';
+import { RecapEntryCard } from './Recap';
+import { GymMusicButton } from '../components/GymMusic';
 
 const TYPE_LABEL: Record<SetType, string> = { warmup: 'Aufwärmen', work: 'Arbeitssatz', drop: 'Drop-Set', failure: 'Bis Versagen' };
 
@@ -99,6 +102,11 @@ function TrainingHome() {
       <FuelToday />
 
       <StepsCard />
+
+      <RecapEntryCard />
+
+      <PhotoHomeCard />
+      <PhotoLookback />
 
       <MuscleWeek />
 
@@ -185,6 +193,7 @@ function ActiveWorkout({ w, onFinished }: { w: Workout; onFinished: (d: SummaryD
             <div className="clock num">{fmtClock(now - w.startedAt)}</div>
           </div>
           <div className="row">
+            <GymMusicButton className="btn sm" compact />
             <button className="btn primary sm" onClick={() => setConfirmEnd(true)} data-testid="finish">
               Beenden
             </button>
@@ -745,6 +754,7 @@ function SummarySheet({ data, onClose }: { data: SummaryData; onClose: () => voi
             </div>
           ))}
         </div>
+        <SummaryPhotoCard workoutId={data.workout.id} onOpen={onClose} />
         {!data.workout.templateId && <SaveAsPlan workoutId={data.workout.id} />}
         <button className="btn primary block mt2" onClick={onClose}>Fertig</button>
         <button className="btn ghost block mt" onClick={() => { onClose(); navigate('ranking'); }}>Zum Ranking</button>

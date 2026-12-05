@@ -2,7 +2,7 @@
  * Ergänzt die nativen Projekte (nach `npx cap add ios|android` bzw. `cap sync`) um alles, was LiftRank braucht.
  * Idempotent – kann beliebig oft laufen.
  *  iOS:     Apple-Health-Begründungen (Schritte), Kamera-Begründung (Pflicht für den Barcode-Scanner, sonst stürzt die App beim Kamera-Zugriff ab),
- *           Fotomediathek-Begründung (Barcode aus Foto), nur Hochformat, keine Export-Verschlüsselung.
+ *           Fotomediathek-Begründung (Barcode aus Foto), Face ID (Sperre der Fortschrittsfotos), Mediathek-Export (nur Hinzufügen), nur Hochformat, keine Export-Verschlüsselung.
  *  Android: Kamera- und Benachrichtigungs-Berechtigung.
  */
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -48,10 +48,12 @@ export function removePlistKey(xml, key) {
 }
 
 const iosKeys = {
-  NSCameraUsageDescription: '<string>LiftRank nutzt die Kamera nur, um Barcodes von Lebensmitteln zu scannen. Es werden keine Bilder gespeichert oder hochgeladen.</string>',
+  NSCameraUsageDescription: '<string>LiftRank nutzt die Kamera für Barcodes von Lebensmitteln und für deine Fortschrittsfotos. Fotos bleiben nur auf deinem iPhone und werden nie hochgeladen.</string>',
   NSPhotoLibraryUsageDescription: '<string>LiftRank liest den Barcode aus einem Foto, das du auswählst. Das Foto verlässt dein Gerät nicht.</string>',
   NSHealthShareUsageDescription: '<string>LiftRank liest deine Schritte aus Apple Health, um dein Schrittziel und deine Serie anzuzeigen. Die Daten bleiben auf deinem iPhone.</string>',
   NSHealthUpdateUsageDescription: '<string>LiftRank schreibt nichts in Apple Health, ohne dich vorher zu fragen.</string>',
+  NSFaceIDUsageDescription: '<string>LiftRank schützt deine Fortschrittsfotos mit Face ID.</string>',
+  NSPhotoLibraryAddUsageDescription: '<string>LiftRank speichert nur Fotos oder Zeitraffer, die du selbst exportierst, in deiner Mediathek.</string>',
   ITSAppUsesNonExemptEncryption: '<false/>',
   UISupportedInterfaceOrientations: '<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t</array>',
 };
@@ -64,7 +66,7 @@ if (existsSync(IOS_PLIST)) {
     plist = plist.replace(/<\/dict>\s*<\/plist>\s*$/, `\t<key>${key}</key>\n\t${value}\n</dict>\n</plist>\n`);
   }
   writeFileSync(IOS_PLIST, plist);
-  console.log('✓ iOS Info.plist ergänzt (Health, Kamera, Fotos, Hochformat, Verschlüsselung)');
+  console.log('✓ iOS Info.plist ergänzt (Health, Kamera, Fotos, Face ID, Mediathek-Export, Hochformat, Verschlüsselung)');
   // Berechtigungen (Entitlements): App Group für die Widgets, optional HealthKit (LR_HEALTHKIT=0 lässt es weg)
   const withHealth = process.env.LR_HEALTHKIT !== '0';
   const ENT_HEAD = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n';

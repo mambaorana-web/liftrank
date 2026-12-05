@@ -3,8 +3,8 @@
  * Schema-Versionierung über DB_VERSION + upgrade-Funktion.
  */
 export const DB_NAME = 'liftrank';
-export const DB_VERSION = 2;
-export const STORES = ['profile', 'equipment', 'exercises', 'templates', 'workouts', 'bodyweights', 'meta', 'foodlog', 'foods', 'measurements'] as const;
+export const DB_VERSION = 3;
+export const STORES = ['profile', 'equipment', 'exercises', 'templates', 'workouts', 'bodyweights', 'meta', 'foodlog', 'foods', 'measurements', 'photos', 'photoblobs'] as const;
 export type StoreName = (typeof STORES)[number];
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -17,6 +17,10 @@ function upgrade(db: IDBDatabase, oldVersion: number) {
   // v1 → v2: Ernährung (Tagebuch, eigene/Online-Lebensmittel) und Körpermaße
   if (oldVersion < 2) {
     for (const s of ['foodlog', 'foods', 'measurements']) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
+  }
+  // v2 → v3: Fortschrittsfotos (Metadaten getrennt von den Bilddaten, damit die Galerie schnell lädt)
+  if (oldVersion < 3) {
+    for (const s of ['photos', 'photoblobs']) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
   }
 }
 
@@ -62,6 +66,10 @@ export function getAll<T>(store: StoreName): Promise<T[]> {
   return tx<T[]>(store, 'readonly', (s) => s.getAll() as IDBRequest<T[]>).then((r) => r ?? []);
 }
 
+export function get<T>(store: StoreName, id: string): Promise<T | undefined> {
+  return tx<T>(store, 'readonly', (s) => s.get(id) as IDBRequest<T>);
+}
+
 export function put<T extends { id: string }>(store: StoreName, value: T): Promise<void> {
   return tx(store, 'readwrite', (s) => s.put(value)).then(() => undefined);
 }
@@ -77,12 +85,14 @@ export function remove(store: StoreName, id: string): Promise<void> {
   return tx(store, 'readwrite', (s) => s.delete(id)).then(() => undefined);
 }
 
-export function clearAll(): Promise<void> {
+/** Alle Stores leeren – optional bis auf `except` (z. B. Fotos beim Einspielen eines Backups ohne Bilder). */
+export function clearAll(except: readonly StoreName[] = []): Promise<void> {
+  const list = STORES.filter((s) => !except.includes(s));
   return openDb().then(
     (db) =>
       new Promise<void>((resolve, reject) => {
-        const t = db.transaction([...STORES], 'readwrite');
-        for (const s of STORES) t.objectStore(s).clear();
+        const t = db.transaction([...list], 'readwrite');
+        for (const s of list) t.objectStore(s).clear();
         t.oncomplete = () => resolve();
         t.onerror = () => reject(t.error);
       }),

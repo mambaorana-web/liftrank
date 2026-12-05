@@ -21,6 +21,8 @@ import { DailyReward } from '../ui/components/DailyReward';
 import { Shop } from '../ui/screens/Shop';
 import { applyAppearance, logoSrc } from './appearance';
 import { ExpiryBanner } from '../ui/components/Expiry';
+import { PhotosHost } from '../ui/screens/Photos';
+import { RecapHost } from '../ui/screens/Recap';
 
 export function App({ updateReady }: { updateReady: () => boolean }) {
   const s = useAppState();
@@ -101,6 +103,8 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
       <DailyReward />
       <Shop />
       <CinematicsHost />
+      <PhotosHost />
+      <RecapHost />
       <ToastHost />
     </div>
   );

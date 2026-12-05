@@ -1,6 +1,6 @@
 {
   "name": "liftrank",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "private": true,
   "description": "LiftRank – Gym-Tracker mit Elo-Ranking, Ernährung und Barcode-Scanner (PWA + native App für iOS/Android via Capacitor)",
   "type": "module",
@@ -12,7 +12,7 @@
     "icons": "tsx scripts/icons.ts",
     "test": "node --import tsx --test tests/*.test.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.ui.json",
-    "e2e": "node e2e/smoke.mjs && node e2e/nutrition.mjs && tsx e2e/barcode.mjs && node e2e/steps.mjs && node e2e/layout.mjs && node e2e/installed.mjs && node e2e/gallery.mjs",
+    "e2e": "node e2e/smoke.mjs && node e2e/nutrition.mjs && tsx e2e/barcode.mjs && node e2e/steps.mjs && node e2e/layout.mjs && node e2e/installed.mjs && node e2e/gallery.mjs && node e2e/photos.mjs && node e2e/recap.mjs",
     "check": "npm run typecheck && npm test && npm run build && npm run e2e",
     "foods": "tsx scripts/build-foods.ts",
     "native:add:ios": "npm run build && npx cap add ios && node scripts/native-setup.mjs && npx @capacitor/assets generate --ios",

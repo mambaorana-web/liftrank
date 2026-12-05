@@ -3,6 +3,8 @@
  * Klangidee „Metall und Gold“: Hantelscheiben-Klirren, warme Glocken, ein tiefer Kino-Schlag beim Rang-Aufstieg.
  * Abschaltbar unter Profil → Töne. iOS: Der Stumm-Schalter des iPhones schaltet sie mit aus.
  */
+import { setAmbientAudio } from './audioSession';
+
 export type SoundName = 'tick' | 'check' | 'success' | 'warn' | 'coin' | 'pr' | 'rankUp' | 'flame' | 'timer' | 'steps' | 'unlock' | 'flip';
 
 let ctx: AudioContext | null = null;
@@ -23,6 +25,8 @@ function audio(): AudioContext | null {
     if (!ctx) {
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AC) return null;
+      // Über laufende Musik (z. B. YouTube Music) legen statt sie anzuhalten – siehe audioSession.ts
+      setAmbientAudio();
       ctx = new AC();
       master = ctx.createGain();
       master.gain.value = 0.55;

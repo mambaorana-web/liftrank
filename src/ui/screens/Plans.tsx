@@ -5,6 +5,7 @@ import { MUSCLE_GROUPS, type Exercise, type MuscleGroup, type Template } from '.
 import { fmtDate } from '../format';
 import { Icon } from '../icons';
 import { Empty, haptic, Sheet, toast } from '../components/kit';
+import { maybeAutoOpenMusic } from '../components/GymMusic';
 
 const MAX_NAME = 40;
 const groupLabel = (g: MuscleGroup) => MUSCLE_GROUPS.find((x) => x.id === g)!.label;
@@ -33,6 +34,7 @@ export function PlanSection() {
   const [programs, setPrograms] = useState(false);
   const start = (id?: string) => {
     haptic('success');
+    maybeAutoOpenMusic();
     startWorkout(id);
   };
   const [hero, ...rest] = plans;

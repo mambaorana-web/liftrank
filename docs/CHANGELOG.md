@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.7.0 – Mein Weg (Fortschrittsfotos), Monatsrückblick mit Musik, Gym-Musik
+- **Fortschrittsfotos „Mein Weg“** (Auftrag `docs/prompts/2026-12-05-fortschrittsfotos.md`): Aufnahme nach dem Training, auf der Startseite oder in der Galerie. Kamera mit Geister-Bild des letzten Fotos derselben Pose, Selbstauslöser 3/10 s, Gitter; Fotos auch aus der Mediathek. Posen (Vorne, Seite, Rücken, Bizeps, eigene), Zuschneiden 3:4, Drehen, Spiegeln, Helligkeit, Gesicht verbergen, Notiz.
+- **Coins**: +5 für das erste Foto des Tages (pro Datum, nicht pro Foto; Löschen + Neu und nachgetragene Mediathek-Fotos geben keine Coins). Meilensteine 7/30/100 Foto-Tage: +15/+50/+150.
+- **Galerie**: Monatsgruppen, Pose-/Favoriten-Filter, Wochen-Serie, Vollbild zum Durchwischen, Vergleich mit Schieberegler oder nebeneinander (mit Rangaufstiegen der Zeit), Zeitraffer 2–12 Bilder/s mit Video-Export in die Mediathek, „Zuletzt gelöscht“ (30 Tage), Rückblick „Vor 30/90/365 Tagen“, Punkte im Verlauf-Kalender.
+- **Datenschutz**: Fotos bleiben nur auf dem Gerät (kein Upload, kein Teilen, keine Fotos in Widgets/Rangkarte), EXIF/Ort entfernt, Galerie-Sperre mit Face ID (Browser: unscharfer Vorhang). Keine Bewertung des Aussehens; Hinweis zu Körperbild mit Nummer gegen Kummer 116 111.
+- **Foto-Backup** als eigene ZIP-Datei (Sichern/Importieren); normales Backup optional mit Fotos. Foto-Erinnerungen: nach dem Training, täglich oder wöchentlich.
+- **Monatsrückblick** zum Durchtippen (Trainings, bewegte Kilos, Lieblingsübung, größte Verbesserung, Rang-Aufstiege, Fotos, Zusammenfassung) mit eigener, in der App erzeugter Musik; als Bild teilbar (ohne Fotos). Startseite vom 1. bis 14., im Verlauf jederzeit „bisher“.
+- **Gym-Musik**: Knopf öffnet die eigene YouTube-Music-Playlist in der YouTube-Music-App (optional automatisch beim Trainingsstart). App-Töne mischen sich jetzt über laufende Musik, statt sie zu stoppen (iOS 17+).
+
 ## 2.6.0 – Erinnerung vor dem Ablauf, Rangkarte teilen, Mahlzeiten, Prognose
 - **AltStore-Ablauf**: Die iPhone-App liest ihr Ablaufdatum selbst aus (embedded.mobileprovision). Ab 2 Tagen vorher Hinweis oben in der App mit Anleitung und „Vorher Backup sichern“; Mitteilungen 24 h und 3 h vorher; das Rang-Widget zeigt „Morgen erneuern“ / „Heute erneuern“; im Profil steht, bis wann die App läuft.
 - **Teilen-Menü in der App**: Backup, CSV und Bilder gehen jetzt über das iOS-Teilen-Menü (In „Dateien“ sichern, Bild sichern, Nachrichten …). In der App gab es vorher keinen Download.

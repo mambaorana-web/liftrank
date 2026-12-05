@@ -208,7 +208,7 @@ async function run(name, ctxOpts) {
   const p = await file.path();
   const backup = JSON.parse(readFileSync(p, 'utf8'));
   check(backup.app === 'LiftRank' && backup.data.workouts.length === 1 && backup.data.templates.some((t) => t.name === 'Push'), 'Backup enthält Training und Plan');
-  await page.locator('input[type=file]').setInputFiles(p);
+  await page.locator('input[type=file][accept*="json"]').setInputFiles(p);
   await page.getByRole('button', { name: 'Ersetzen & importieren' }).click();
   await page.getByText('Backup wiederhergestellt').waitFor();
   check(true, 'Backup-Import funktioniert');

@@ -53,7 +53,7 @@ try {
   }];
   const f = join(shots, '_gallery-backup.json');
   writeFileSync(f, JSON.stringify(b));
-  await page.locator('input[type=file]').setInputFiles(f);
+  await page.locator('input[type=file][accept*="json"]').setInputFiles(f);
   await page.getByRole('button', { name: 'Ersetzen & importieren' }).click();
   await page.getByText('Backup wiederhergestellt').waitFor();
 

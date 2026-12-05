@@ -129,3 +129,12 @@ Web-Apps (PWA) können weder Widgets noch das Home-Symbol ändern – das ist ei
 - **Ablaufdatum aus embedded.mobileprovision** statt aus dem Installationsdatum: AltStore schreibt beim Signieren ein frisches Profil mit `ExpirationDate`; das ist genau und braucht keine Netzverbindung. Erinnerungen als lokale Mitteilungen (laufen auch, wenn die App schon abgelaufen ist).
 - **Eigenes natives Teilen (UIActivityViewController)** statt Web-Share-API: In der Capacitor-App gibt es keine Downloads, und `navigator.share` mit Dateien ist in WKWebView nicht verlässlich.
 - **Rangkarte per Canvas** gezeichnet, Emblem als bereits gerendertes SVG übernommen (Verläufe stecken in dessen `<defs>`): keine zusätzliche Bibliothek, gleiche Embleme wie in der App.
+
+## 2026-12-05 – 2.7.0
+- **Fortschrittsfotos ohne Teilen-Funktion**: Nutzer ist 17, Körperfotos; ein geteiltes Bild lässt sich nicht zurückholen. Nur bewusster Export in die eigene Mediathek mit Hinweis. Alternative (Teilen-Menü) verworfen.
+- **Coins pro Datum statt pro Foto** (`wallet.photoCoinDates`), nur für Fotos mit Datum = heute: verhindert Spammen, Löschen-und-neu und rückwirkendes Nachtragen. Meilensteine nur zusammen mit dem Coin-Foto des Tages.
+- **Bilder getrennt von Metadaten** (Stores `photos` und `photoblobs`, DB-Version 3): Galerie lädt nur 360-px-Vorschauen, Vollbild (1440 px, JPEG 0,82) erst beim Öffnen – Speicher auf dem iPhone.
+- **Eigener ZIP-Writer/-Reader (unkomprimiert)** statt Bibliothek: JPEGs lassen sich ohnehin kaum komprimieren, kein zusätzlicher Code im Bundle.
+- **`restoreBackup` löscht keine Fotos**: Ein Backup ohne Bilder darf vorhandene Fotos nicht vernichten.
+- **Rückblick-Musik selbst erzeugt (WebAudio)** statt echter Songs: keine Lizenzen nötig, offline, pro Monat leicht anders (Seed).
+- **YouTube Music nur per Universal Link** (`openExternal`): Es gibt keine offizielle Schnittstelle zum Abspielen oder Steuern; ein eingebetteter Player würde gegen die YouTube-Nutzungsbedingungen verstoßen. `navigator.audioSession.type = 'ambient'`, damit LiftRank-Töne die Musik nicht anhalten.

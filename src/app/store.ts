@@ -7,6 +7,10 @@ import { DEFAULT_LOGO, DEFAULT_THEME, item } from '../rewards/catalog';
 import { todayStr } from '../ui/format';
 import { scheduleRestEnd } from '../native/bridge';
 import type { Food, LogEntry, MealSlot, NutritionProfile } from '../nutrition/types';
+import { bodyweightAt } from '../ranking/engine';
+import { defaultPhotoSettings, type AddPhotoResult, type NewPhotoInput, type PhotoBlobs, type PhotoSettings, type ProgressPhoto } from '../photos/types';
+import { localDate, milestoneReached, photoCoinsFor, photoDays, photoFileName, purgeable } from '../photos/logic';
+import { createZip, readZip } from '../ui/zip';
 
 export interface Measurement {
   id: string;
@@ -53,14 +57,19 @@ export interface Wallet extends StreakState {
   rewardedTier?: Record<string, number>;
   /** zuletzt gefeierte Flammenstufe je Serie (für die Evolutions-Animation) */
   flameSeen?: Partial<Record<'login' | 'weeks' | 'steps', number>>;
+  /** Tage (lokal), an denen ein Fortschrittsfoto schon Coins gebracht hat – pro Datum, nicht pro Foto */
+  photoCoinDates?: string[];
+  /** bereits ausgezahlte Foto-Meilensteine (Anzahl Foto-Tage) */
+  photoMilestones?: number[];
 }
 
 export function defaultWallet(): Wallet {
-  return { id: 'wallet', coins: 0, streak: 0, bestStreak: 0, lastClaimDate: null, freezes: 0, owned: [DEFAULT_THEME, DEFAULT_LOGO], theme: DEFAULT_THEME, logo: DEFAULT_LOGO, widgets: [], history: [] };
+  return { id: 'wallet', coins: 0, streak: 0, bestStreak: 0, lastClaimDate: null, freezes: 0, owned: [DEFAULT_THEME, DEFAULT_LOGO], theme: DEFAULT_THEME, logo: DEFAULT_LOGO, widgets: [], history: [], photoCoinDates: [], photoMilestones: [] };
 }
 
 export const SEED_VERSION = 3;
-export const BACKUP_SCHEMA = 1;
+/** 2 (seit 2.7): Fortschrittsfotos (Metadaten, Einstellungen, optional Bilder). Schema-1-Backups bleiben importierbar. */
+export const BACKUP_SCHEMA = 2;
 
 export type StepSource = 'health' | 'live' | 'manual';
 export interface StepDay {
@@ -101,6 +110,9 @@ export interface AppState {
   steps: StepsState;
   /** Ablauf der App-Signatur in ms (nur iOS-App über AltStore), sonst null. Nicht gespeichert – kommt bei jedem Start frisch vom iPhone. */
   signatureExpires: number | null;
+  /** Fortschrittsfotos – nur Metadaten; Bilder per getPhotoBlob */
+  photos: ProgressPhoto[];
+  photoSettings: PhotoSettings;
   version: number;
 }
 
@@ -118,6 +130,8 @@ let state: AppState = {
   measurements: [],
   steps: defaultSteps(),
   signatureExpires: null,
+  photos: [],
+  photoSettings: defaultPhotoSettings(),
   version: 0,
 };
 
@@ -144,6 +158,7 @@ export function uid(): string {
 
 const sortEx = (a: Exercise, b: Exercise) => a.order - b.order || a.name.localeCompare(b.name);
 const sortW = (a: Workout, b: Workout) => b.startedAt - a.startedAt;
+const sortPhotos = (a: ProgressPhoto, b: ProgressPhoto) => (a.date === b.date ? a.takenAt - b.takenAt : a.date < b.date ? -1 : 1);
 const persistErr = (e: unknown) => {
   console.error(e);
   emit({ error: 'Speichern fehlgeschlagen: ' + (e instanceof Error ? e.message : String(e)) });
@@ -152,7 +167,14 @@ const persistErr = (e: unknown) => {
 // ---------------------------------------------------------------- Laden & Seed
 export async function initStore() {
   try {
-    const [foodlog, customFoods, measurements] = await Promise.all([db.getAll<LogEntry>('foodlog'), db.getAll<Food>('foods'), db.getAll<Measurement>('measurements')]);
+    const [foodlog, customFoods, measurements, photoList] = await Promise.all([db.getAll<LogEntry>('foodlog'), db.getAll<Food>('foods'), db.getAll<Measurement>('measurements'), db.getAll<ProgressPhoto>('photos')]);
+    // Fotos, die länger als 30 Tage in „Zuletzt gelöscht“ liegen, endgültig entfernen (auch die Bilddaten)
+    const expired = purgeable(photoList);
+    for (const p of expired) {
+      await db.remove('photos', p.id);
+      await db.remove('photoblobs', p.id);
+    }
+    const photos = photoList.filter((p) => !expired.includes(p)).sort(sortPhotos);
     const [profiles, equipment, exercises, templates, workouts, bodyweights, meta] = await Promise.all([
       db.getAll<Profile>('profile'),
       db.getAll<Equipment>('equipment'),
@@ -167,6 +189,7 @@ export async function initStore() {
     const restMeta = meta.find((m) => m.id === 'rest') as { id: string; timer: RestTimer | null } | undefined;
     const walletMeta = meta.find((m) => m.id === 'wallet') as Wallet | undefined;
     const stepsMeta = meta.find((m) => m.id === 'steps') as StepsState | undefined;
+    const photoMeta = meta.find((m) => m.id === 'photoSettings') as (PhotoSettings & { id: string }) | undefined;
     const nutriMeta = meta.find((m) => m.id === 'nutri') as (Omit<NutriState, 'log' | 'custom'> & { id: string }) | undefined;
     const eqMap: Record<string, Equipment> = Object.fromEntries(equipment.map((e) => [e.id, e]));
     let exList = exercises;
@@ -213,6 +236,8 @@ export async function initStore() {
       },
       measurements: measurements.sort((a, b) => a.date.localeCompare(b.date)),
       steps: { ...defaultSteps(), ...(stepsMeta ?? {}) },
+      photos,
+      photoSettings: cleanPhotoSettings(photoMeta),
     });
   } catch (e) {
     emit({ ready: true, error: 'Datenbank konnte nicht geöffnet werden: ' + (e instanceof Error ? e.message : String(e)) });
@@ -677,6 +702,203 @@ export function setSignatureExpires(ms: number | null) {
   if (state.signatureExpires !== ms) emit({ signatureExpires: ms });
 }
 
+// ---------------------------------------------------------------- Fortschrittsfotos („Mein Weg“)
+function cleanPhotoSettings(m: Partial<PhotoSettings> & { id?: string } | undefined | null): PhotoSettings {
+  const out: PhotoSettings & { id?: string } = { ...defaultPhotoSettings(), ...(m ?? {}) };
+  delete out.id;
+  return out;
+}
+
+function savePhotoSettings(ps: PhotoSettings) {
+  emit({ photoSettings: ps });
+  db.put('meta', { id: 'photoSettings', ...ps }).catch(persistErr);
+}
+
+export function updatePhotoSettings(patch: Partial<PhotoSettings>) {
+  savePhotoSettings({ ...state.photoSettings, ...patch });
+}
+
+/** Gibt es heute schon ein (nicht gelöschtes) Fortschrittsfoto? */
+export function hasPhotoToday(s: AppState, today: string = localDate(new Date())): boolean {
+  return s.photos.some((p) => !p.deletedAt && p.date === today);
+}
+
+/**
+ * Neues Foto speichern. Coins: +5 für das erste Foto des heutigen Tages (pro Datum, nicht pro Foto),
+ * dazu einmalige Meilenstein-Boni bei 7 / 30 / 100 Foto-Tagen. Import und alte Mediathek-Bilder bringen nichts.
+ */
+export async function addPhoto(input: NewPhotoInput): Promise<AddPhotoResult> {
+  const now = Date.now();
+  const today = localDate(new Date(now));
+  const bw = bodyweightAt(state.bodyweights, state.profile.bodyweightKg, input.takenAt);
+  const photo: ProgressPhoto = {
+    id: uid(),
+    date: input.date,
+    takenAt: input.takenAt,
+    pose: input.pose,
+    width: input.width,
+    height: input.height,
+    ...(input.workoutId ? { workoutId: input.workoutId } : {}),
+    ...(bw.known ? { bodyweightKg: bw.kg } : {}),
+    ...(input.note ? { note: input.note.slice(0, 140) } : {}),
+    favorite: false,
+    ...(input.fromLibrary ? { fromLibrary: true } : {}),
+    createdAt: now,
+    updatedAt: now,
+    deletedAt: null,
+  };
+  const blobs: PhotoBlobs = { id: photo.id, full: input.full, thumb: input.thumb };
+  await db.put('photoblobs', blobs);
+  await db.put('photos', photo);
+
+  const prevDays = photoDays(state.photos).length;
+  const photos = [...state.photos, photo].sort(sortPhotos);
+  const newDays = photoDays(photos).length;
+  emit({ photos });
+  if (state.photoSettings.lastPose !== input.pose) savePhotoSettings({ ...state.photoSettings, lastPose: input.pose });
+
+  const w = state.wallet;
+  const coinDates = w.photoCoinDates ?? [];
+  const coins = photoCoinsFor({ today, photoDate: input.date, fromLibrary: input.fromLibrary, coinDates });
+  // Meilensteine nur mit echten neuen Foto-Tagen von heute – rückwirkend nachgetragene Bilder zählen nicht
+  const milestone = coins > 0 ? milestoneReached(prevDays, newDays, w.photoMilestones ?? []) : null;
+  if (coins > 0 || milestone) {
+    const history = [
+      ...(milestone ? [{ at: now, amount: milestone.coins, reason: `Foto-Meilenstein ${milestone.days} Tage` }] : []),
+      ...(coins > 0 ? [{ at: now, amount: coins, reason: 'Fortschrittsfoto' }] : []),
+      ...w.history,
+    ].slice(0, 60);
+    saveWallet({
+      ...w,
+      coins: w.coins + coins + (milestone?.coins ?? 0),
+      history,
+      photoCoinDates: coins > 0 ? [...coinDates, today].slice(-400) : coinDates,
+      photoMilestones: milestone ? [...(w.photoMilestones ?? []), milestone.days] : (w.photoMilestones ?? []),
+    });
+  }
+  return { photo, coins, milestone };
+}
+
+export function updatePhoto(id: string, patch: Partial<Pick<ProgressPhoto, 'note' | 'favorite' | 'pose' | 'date'>>) {
+  const cur = state.photos.find((p) => p.id === id);
+  if (!cur) return;
+  const next: ProgressPhoto = { ...cur, ...patch, updatedAt: Date.now() };
+  if (patch.note !== undefined) {
+    const n = patch.note.trim().slice(0, 140);
+    if (n) next.note = n;
+    else delete next.note;
+  }
+  emit({ photos: state.photos.map((p) => (p.id === id ? next : p)).sort(sortPhotos) });
+  db.put('photos', next).catch(persistErr);
+}
+
+/** In „Zuletzt gelöscht“ verschieben (30 Tage wiederherstellbar) */
+export function deletePhoto(id: string) {
+  const cur = state.photos.find((p) => p.id === id);
+  if (!cur) return;
+  const next = { ...cur, deletedAt: Date.now(), updatedAt: Date.now() };
+  emit({ photos: state.photos.map((p) => (p.id === id ? next : p)) });
+  db.put('photos', next).catch(persistErr);
+}
+
+export function restorePhoto(id: string) {
+  const cur = state.photos.find((p) => p.id === id);
+  if (!cur) return;
+  const next = { ...cur, deletedAt: null, updatedAt: Date.now() };
+  emit({ photos: state.photos.map((p) => (p.id === id ? next : p)) });
+  db.put('photos', next).catch(persistErr);
+}
+
+/** Endgültig löschen (Metadaten und Bild) */
+export async function purgePhoto(id: string) {
+  emit({ photos: state.photos.filter((p) => p.id !== id) });
+  try {
+    await db.remove('photos', id);
+    await db.remove('photoblobs', id);
+  } catch (e) {
+    persistErr(e);
+  }
+}
+
+export async function getPhotoBlob(id: string, kind: 'full' | 'thumb'): Promise<Blob | null> {
+  try {
+    const b = await db.get<PhotoBlobs>('photoblobs', id);
+    return (b?.[kind] ?? b?.full) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function blobBytes(b: Blob): Promise<Uint8Array> {
+  return new Uint8Array(await b.arrayBuffer());
+}
+
+/** Foto-Sicherung als ZIP: photos.json (Metadaten) + JJJJ-MM-TT_pose_id.jpg. Gelöschte Fotos bleiben draußen. */
+export async function exportPhotosZip(): Promise<Blob> {
+  const list = state.photos.filter((p) => !p.deletedAt);
+  const files: { name: string; data: Uint8Array; date?: Date }[] = [];
+  const meta: (ProgressPhoto & { file: string })[] = [];
+  for (const p of list) {
+    const b = await getPhotoBlob(p.id, 'full');
+    if (!b) continue;
+    const file = photoFileName(p);
+    files.push({ name: file, data: await blobBytes(b), date: new Date(p.takenAt) });
+    meta.push({ ...p, file });
+  }
+  const json = JSON.stringify({ app: 'LiftRank', kind: 'photos', schema: 1, exportedAt: new Date().toISOString(), photos: meta }, null, 1);
+  files.unshift({ name: 'photos.json', data: new TextEncoder().encode(json) });
+  const zip = createZip(files);
+  updatePhotoSettings({ lastPhotoBackupAt: Date.now() });
+  return new Blob([zip as BlobPart], { type: 'application/zip' });
+}
+
+async function thumbFor(full: Blob): Promise<Blob> {
+  if (typeof document === 'undefined') return full;
+  try {
+    const { makeThumb } = await import('../photos/process');
+    return await makeThumb(full);
+  } catch {
+    return full;
+  }
+}
+
+/** Foto-Sicherung (ZIP) einlesen. Vorhandene IDs werden übersprungen, Coins gibt es dafür keine. */
+export async function importPhotosZip(file: Blob): Promise<{ added: number; skipped: number }> {
+  const entries = readZip(new Uint8Array(await file.arrayBuffer()));
+  const index = entries.find((e) => e.name === 'photos.json');
+  if (!index) throw new Error('In der ZIP-Datei fehlt photos.json – ist das eine LiftRank-Foto-Sicherung?');
+  let parsed: { app?: string; kind?: string; photos?: (ProgressPhoto & { file?: string })[] };
+  try {
+    parsed = JSON.parse(new TextDecoder().decode(index.data));
+  } catch {
+    throw new Error('photos.json ist beschädigt.');
+  }
+  if (parsed.app !== 'LiftRank' || parsed.kind !== 'photos' || !Array.isArray(parsed.photos)) throw new Error('Das ist keine LiftRank-Foto-Sicherung.');
+  const byName = new Map(entries.map((e) => [e.name, e.data]));
+  const have = new Set(state.photos.map((p) => p.id));
+  let added = 0;
+  let skipped = 0;
+  const fresh: ProgressPhoto[] = [];
+  for (const raw of parsed.photos) {
+    const data = raw.file ? byName.get(raw.file) : undefined;
+    if (!raw.id || have.has(raw.id) || !data) {
+      skipped++;
+      continue;
+    }
+    const { file: _file, ...meta } = raw;
+    void _file;
+    const photo: ProgressPhoto = { ...meta, favorite: !!meta.favorite, deletedAt: null };
+    const full = new Blob([data as BlobPart], { type: 'image/jpeg' });
+    await db.put('photoblobs', { id: photo.id, full, thumb: await thumbFor(full) });
+    await db.put('photos', photo);
+    fresh.push(photo);
+    have.add(photo.id);
+    added++;
+  }
+  if (fresh.length) emit({ photos: [...state.photos, ...fresh].sort(sortPhotos) });
+  return { added, skipped };
+}
+
 // ---------------------------------------------------------------- Pausentimer
 export function setRest(timer: RestTimer | null) {
   emit({ rest: timer });
@@ -712,7 +934,23 @@ export interface Backup {
   app: 'LiftRank';
   schema: number;
   exportedAt: string;
-  data: { profile: Profile; equipment: Equipment[]; exercises: Exercise[]; templates: Template[]; workouts: Workout[]; bodyweights: BodyweightEntry[]; wallet?: Wallet; nutri?: NutriState; measurements?: Measurement[]; steps?: StepsState };
+  data: {
+    profile: Profile;
+    equipment: Equipment[];
+    exercises: Exercise[];
+    templates: Template[];
+    workouts: Workout[];
+    bodyweights: BodyweightEntry[];
+    wallet?: Wallet;
+    nutri?: NutriState;
+    measurements?: Measurement[];
+    steps?: StepsState;
+    /** seit Schema 2: Foto-Metadaten (ohne Bilder) */
+    photos?: ProgressPhoto[];
+    photoSettings?: PhotoSettings;
+    /** nur wenn „Fotos ins Backup aufnehmen“ an ist: Bilder als Base64 (JPEG) */
+    photoBlobs?: { id: string; full: string; thumb?: string }[];
+  };
 }
 
 export function buildBackup(): Backup {
@@ -731,8 +969,40 @@ export function buildBackup(): Backup {
       nutri: state.nutri,
       measurements: state.measurements,
       steps: state.steps,
+      photos: state.photos.filter((p) => !p.deletedAt),
+      photoSettings: state.photoSettings,
     },
   };
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+function base64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/**
+ * Backup für den Export: wie buildBackup, und wenn „Fotos ins Backup aufnehmen“ an ist, zusätzlich die Bilder.
+ * (buildBackup bleibt synchron und klein – die Bilder sind groß und müssen asynchron gelesen werden.)
+ */
+export async function buildBackupWithPhotos(): Promise<Backup> {
+  const b = buildBackup();
+  if (!state.photoSettings.includeInBackup) return b;
+  const photoBlobs: NonNullable<Backup['data']['photoBlobs']> = [];
+  for (const p of b.data.photos ?? []) {
+    const full = await getPhotoBlob(p.id, 'full');
+    if (!full) continue;
+    const thumb = await getPhotoBlob(p.id, 'thumb');
+    photoBlobs.push({ id: p.id, full: bytesToBase64(await blobBytes(full)), ...(thumb && thumb !== full ? { thumb: bytesToBase64(await blobBytes(thumb)) } : {}) });
+  }
+  return { ...b, data: { ...b.data, photoBlobs } };
 }
 
 export function markBackupDone() {
@@ -756,7 +1026,23 @@ export function parseBackup(text: string): Backup {
 }
 
 export async function restoreBackup(b: Backup) {
-  await db.clearAll();
+  // Fotos auf dem Gerät nie durch ein Backup ohne Bilder verlieren: Foto-Stores bleiben stehen,
+  // Bilder aus dem Backup werden ergänzt, Metadaten nur übernommen, wenn das Bild vorhanden ist.
+  const keepSettings = state.photoSettings;
+  await db.clearAll(['photos', 'photoblobs']);
+  const jpeg = (b64: string) => new Blob([base64ToBytes(b64) as BlobPart], { type: 'image/jpeg' });
+  const blobById = new Map((b.data.photoBlobs ?? []).map((x) => [x.id, x]));
+  for (const p of b.data.photos ?? []) {
+    const inBackup = blobById.get(p.id);
+    if (inBackup) {
+      const full = jpeg(inBackup.full);
+      await db.put('photoblobs', { id: p.id, full, thumb: inBackup.thumb ? jpeg(inBackup.thumb) : full });
+      await db.put('photos', { ...p, deletedAt: null });
+    } else if (await db.get<PhotoBlobs>('photoblobs', p.id)) {
+      await db.put('photos', p);
+    }
+  }
+  await db.put('meta', { id: 'photoSettings', ...cleanPhotoSettings(b.data.photoSettings ?? keepSettings) });
   await db.put('profile', { ...b.data.profile, id: 'profile' });
   await db.putMany('equipment', b.data.equipment);
   await db.putMany('exercises', b.data.exercises);

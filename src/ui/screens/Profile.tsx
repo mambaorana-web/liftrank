@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { addBodyweight, buildBackup, deleteBodyweight, deleteMeasurement, saveMeasurement, type Measurement, getState, markBackupDone, parseBackup, resetAll, restoreBackup, setsCsv, updateEquipment, updateProfile, useAppState } from '../../app/store';
+import { addBodyweight, buildBackupWithPhotos, deleteBodyweight, deleteMeasurement, saveMeasurement, type Measurement, getState, markBackupDone, parseBackup, resetAll, restoreBackup, setsCsv, updateEquipment, updateProfile, useAppState } from '../../app/store';
 import { ageAt } from '../../ranking/engine';
 import { STANDARDS_VERSION } from '../../ranking/standards';
 import { fmtDate, fmtKg, todayStr } from '../format';
@@ -16,6 +16,8 @@ import { play, setSoundEnabled } from '../sound';
 
 export { saveFile } from '../share';
 import { SignatureCard } from '../components/Expiry';
+import { GymMusicSettings } from '../components/GymMusic';
+import { PhotoSettingsCard } from './Photos';
 import { isNative, notificationPermission, scheduleRestEnd } from '../../native/bridge';
 import { saveFile } from '../share';
 
@@ -39,7 +41,7 @@ export function ProfileScreen() {
   });
 
   const doExport = async () => {
-    const ok = await saveFile(`liftrank-backup-${todayStr()}.json`, JSON.stringify(buildBackup()), 'application/json');
+    const ok = await saveFile(`liftrank-backup-${todayStr()}.json`, JSON.stringify(await buildBackupWithPhotos()), 'application/json');
     if (ok) {
       markBackupDone();
       toast('Backup erstellt');
@@ -162,6 +164,12 @@ export function ProfileScreen() {
         <button className="btn block" onClick={() => navigate('ernaehrung')}><Icon name="food" /> Ernährungsziel & Plan</button>
         <div className="tiny faint">Kalorien- und Makroziele sind Richtwerte, keine Ernährungsberatung. Bei Fragen zu Gewicht oder Essen: Eltern, Ärztin oder Arzt.</div>
       </div>
+
+      <div className="section-title">Mein Weg</div>
+      <PhotoSettingsCard />
+
+      <div className="section-title">Gym-Musik</div>
+      <GymMusicSettings />
 
       <div className="section-title">Daten & Backup</div>
       <SignatureCard />

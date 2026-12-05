@@ -5,6 +5,10 @@ import { weekStreak } from '../../ranking/progress';
 import { fmtDate, fmtDateLong, fmtDuration, fmtKg, fmtTime, monthLabel } from '../format';
 import { Icon } from '../icons';
 import { Empty, Sheet, toast } from '../components/kit';
+import { photosByDate } from './Photos';
+import { openViewer } from '../photos/bus';
+import { localDate } from '../../photos/logic';
+import { RecapLink } from './Recap';
 
 const TYPE_SHORT = { warmup: 'A', work: '', drop: 'D', failure: 'V' } as const;
 
@@ -25,6 +29,8 @@ export function HistoryScreen() {
   today.setHours(0, 0, 0, 0);
   const start = new Date(today);
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7) - (weeks - 1) * 7);
+  const photoMap = photosByDate(s.photos);
+  const photoIds = [...s.photos].filter((p) => !p.deletedAt).sort((a, b) => (a.date === b.date ? b.takenAt - a.takenAt : a.date < b.date ? 1 : -1)).map((p) => p.id);
   const perDay = new Map<string, number>();
   for (const w of done) {
     const k = new Date(w.startedAt).toDateString();
@@ -34,7 +40,7 @@ export function HistoryScreen() {
     const d = new Date(start);
     d.setDate(start.getDate() + i);
     const n = perDay.get(d.toDateString()) ?? 0;
-    return { d, n, future: d > today };
+    return { d, n, future: d > today, photos: photoMap.get(localDate(d)) };
   });
 
   const byMonth = new Map<string, typeof done>();
@@ -52,6 +58,7 @@ export function HistoryScreen() {
           <div className="sub">{done.length} Trainings insgesamt</div>
         </div>
       </div>
+      {done.length > 0 && <div style={{ marginBottom: 14 }}><RecapLink /></div>}
       <div className="grid3">
         <div className="kpi"><div className="v">{thisMonth}</div><div className="l">diesen Monat</div></div>
         <div className="kpi"><div className="v">{streak}</div><div className="l">Wochen-Streak (≥ {s.profile.streakTarget}×)</div></div>
@@ -61,11 +68,15 @@ export function HistoryScreen() {
       <div className="section-title">Trainingstage</div>
       <div className="card">
         <div className="heat" aria-label="Trainingstage der letzten 18 Wochen">
-          {cells.map((c, i) => (
-            <i key={i} className={c.n >= 2 ? 'l3' : c.n === 1 ? 'l2' : ''} style={c.future ? { opacity: 0.25 } : undefined} title={c.d.toLocaleDateString('de-DE')} />
-          ))}
+          {cells.map((c, i) =>
+            c.photos ? (
+              <button key={i} className={'heat-ph ' + (c.n >= 2 ? 'l3' : c.n === 1 ? 'l2' : '')} onClick={() => openViewer(c.photos![0], photoIds)} aria-label={`Fortschrittsfoto vom ${c.d.toLocaleDateString('de-DE')} ansehen`} data-testid="heat-photo" />
+            ) : (
+              <i key={i} className={c.n >= 2 ? 'l3' : c.n === 1 ? 'l2' : ''} style={c.future ? { opacity: 0.25 } : undefined} title={c.d.toLocaleDateString('de-DE')} />
+            ),
+          )}
         </div>
-        <div className="spread tiny faint mt"><span>vor 18 Wochen</span><span>heute</span></div>
+        <div className="spread tiny faint mt"><span>vor 18 Wochen</span>{photoMap.size > 0 && <span className="row" style={{ gap: 5 }}><span className="heat-ph-legend" aria-hidden="true" />Foto</span>}<span>heute</span></div>
       </div>
 
       {done.length === 0 && (

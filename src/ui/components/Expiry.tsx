@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { buildBackup, markBackupDone, useAppState } from '../../app/store';
+import { buildBackupWithPhotos, markBackupDone, useAppState } from '../../app/store';
 import { scheduleExpiryReminders } from '../../native/bridge';
 import { expiryState, fmtExpiry } from '../../native/expiry';
 import { Icon } from '../icons';
@@ -11,7 +11,7 @@ const HOUR = 3_600_000;
 export async function exportBackupNow(): Promise<void> {
   const d = new Date();
   const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const ok = await saveFile(`liftrank-backup-${day}.json`, JSON.stringify(buildBackup()), 'application/json');
+  const ok = await saveFile(`liftrank-backup-${day}.json`, JSON.stringify(await buildBackupWithPhotos()), 'application/json');
   if (ok) {
     markBackupDone();
     toast('Backup erstellt');
