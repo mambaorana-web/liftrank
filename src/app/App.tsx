@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { activeWorkout, getState, setSignatureExpires, useAppState } from './store';
+import { activeWorkout, claimGift, getState, setSignatureExpires, useAppState } from './store';
 import { TABS, navigate, useTab } from './router';
 import { Icon } from '../ui/icons';
-import { haptic, ToastHost } from '../ui/components/kit';
+import { haptic, toast, ToastHost } from '../ui/components/kit';
 import { RestBar } from '../ui/components/RestBar';
 import { TrainingScreen } from '../ui/screens/Training';
 import { HistoryScreen } from '../ui/screens/History';
@@ -14,7 +14,7 @@ import { CinematicsHost } from '../ui/components/Cinematics';
 import { startHealthAutoSync } from '../steps/sync';
 import { getSignatureExpiry, isNative, pushWidgetData, scheduleExpiryReminders, setAppIcon } from '../native/bridge';
 import { buildWidgetSnapshot } from '../native/widgets';
-import { setSoundEnabled } from '../ui/sound';
+import { play, setSoundEnabled } from '../ui/sound';
 import { Onboarding } from '../ui/screens/Onboarding';
 import { CineBackground, Intro } from '../ui/components/Cinema';
 import { DailyReward } from '../ui/components/DailyReward';
@@ -32,6 +32,18 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
     if (s.ready) applyAppearance(s.wallet.theme, s.wallet.logo);
   }, [s.ready, s.wallet.theme, s.wallet.logo]);
   useEffect(() => setSoundEnabled(s.profile.sound !== false), [s.profile.sound]);
+  // Einmal-Geschenk mit 2.7.1: 1000 Coins (pro Gerät nur einmal, siehe wallet.gifts)
+  useEffect(() => {
+    if (!s.ready || !s.profile.onboarded) return;
+    const t = setTimeout(() => {
+      const got = claimGift('2026-12-05-geschenk-1000', 1000, 'Geschenk');
+      if (got) {
+        toast(`Geschenk: +${got} Coins`, undefined, 5000);
+        play('coin');
+      }
+    }, 1200);
+    return () => clearTimeout(t);
+  }, [s.ready, s.profile.onboarded]);
   // Native iOS-App: Home-Symbol passend zum Logo, Daten für die Widgets (leicht verzögert, damit schnelle Eingaben nicht jedes Mal rechnen)
   useEffect(() => {
     if (s.ready && isNative()) setAppIcon(s.wallet.logo);

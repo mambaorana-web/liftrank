@@ -201,3 +201,12 @@ test('Gelöschte Fotos nach 30 Tagen beim Start endgültig weg', async () => {
   assert.equal(getState().photos.some((x) => x.id === p.id), false);
   assert.equal(await getPhotoBlob(p.id, 'full'), null);
 });
+
+test('Einmal-Geschenk: 1000 Coins genau einmal', () => {
+  const c0 = getState().wallet.coins;
+  assert.equal(store.claimGift('test-geschenk', 1000, 'Geschenk'), 1000);
+  assert.equal(getState().wallet.coins, c0 + 1000);
+  assert.equal(getState().wallet.history[0].reason, 'Geschenk');
+  assert.equal(store.claimGift('test-geschenk', 1000, 'Geschenk'), 0);
+  assert.equal(getState().wallet.coins, c0 + 1000);
+});

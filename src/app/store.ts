@@ -61,6 +61,8 @@ export interface Wallet extends StreakState {
   photoCoinDates?: string[];
   /** bereits ausgezahlte Foto-Meilensteine (Anzahl Foto-Tage) */
   photoMilestones?: number[];
+  /** schon eingelöste Einmal-Geschenke (IDs) – jedes gibt es nur einmal pro Gerät */
+  gifts?: string[];
 }
 
 export function defaultWallet(): Wallet {
@@ -465,6 +467,15 @@ export function claimDaily(today: string): { reward: Reward; freezesUsed: number
   const history = [{ at: Date.now(), amount: r.reward.amount, reason: r.reward.kind === 'daily' ? `Tag ${r.reward.day}` : r.reward.label }, ...w.history].slice(0, 60);
   saveWallet({ ...w, ...r.state, coins: w.coins + r.reward.amount, history });
   return { reward: r.reward, freezesUsed: r.freezesUsed, broken: r.broken };
+}
+
+/** Einmal-Geschenk gutschreiben. Gibt die Menge zurück oder 0, wenn es schon eingelöst wurde. */
+export function claimGift(id: string, amount: number, reason: string): number {
+  const w = state.wallet;
+  if (w.gifts?.includes(id)) return 0;
+  const history = [{ at: Date.now(), amount, reason }, ...w.history].slice(0, 60);
+  saveWallet({ ...w, coins: w.coins + amount, history, gifts: [...(w.gifts ?? []), id] });
+  return amount;
 }
 
 export type BuyResult = { ok: true } | { ok: false; reason: string };
