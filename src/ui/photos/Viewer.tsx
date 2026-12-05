@@ -74,7 +74,7 @@ export function PhotoViewer() {
     setZoom({ on: false, x: 50, y: 50 });
   }
   if (!v || !list.length) return null;
-  if (!mayShow(ui, s.photoSettings.lock) || !s.photoSettings.introSeen) return null;
+  if (!mayShow(ui, s.photoSettings.lock)) return null;
   const p = list[i];
 
   const onDown = (e: RPointerEvent<HTMLDivElement>) => {

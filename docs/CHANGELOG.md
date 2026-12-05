@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.1 – Verbergen nach Wahl, Favoriten-Stern, Meldungen immer vorne
+- **Verbergen** im Foto-Editor neu: statt eines festen Balkens frei verschieb- und skalierbare Formen (Oval, Balken – beliebig viele), Pinsel zum Übermalen und Radierer; Rückgängig und „Alles entfernen“. Vier Looks mit weicher Kante: Weich, Verpixelt (Mosaik), Milchglas, Nachtblau mit Gold-Linie. Live-Vorschau entspricht exakt dem gespeicherten Bild (`src/photos/cover.ts`).
+- **Galerie**: Stern unten rechts auf jedem Bild markiert direkt einen Favoriten (mit Funkeln). Das Datenschutz-Popup vor dem ersten Foto und der Kasten „Gut zu wissen“ sind entfallen – „+ Foto“ führt direkt zur Aufnahme.
+- **Meldungen (Toasts) liegen jetzt über offenen Fenstern** statt dahinter. Schritte: Fehlt der Health-Zugriff, steht zusätzlich direkt im Fenster, wo man ihn erlaubt.
+
 ## 2.7.0 – Mein Weg (Fortschrittsfotos), Monatsrückblick mit Musik, Gym-Musik
 - **Fortschrittsfotos „Mein Weg“** (Auftrag `docs/prompts/2026-12-05-fortschrittsfotos.md`): Aufnahme nach dem Training, auf der Startseite oder in der Galerie. Kamera mit Geister-Bild des letzten Fotos derselben Pose, Selbstauslöser 3/10 s, Gitter; Fotos auch aus der Mediathek. Posen (Vorne, Seite, Rücken, Bizeps, eigene), Zuschneiden 3:4, Drehen, Spiegeln, Helligkeit, Gesicht verbergen, Notiz.
 - **Coins**: +5 für das erste Foto des Tages (pro Datum, nicht pro Foto; Löschen + Neu und nachgetragene Mediathek-Fotos geben keine Coins). Meilensteine 7/30/100 Foto-Tage: +15/+50/+150.

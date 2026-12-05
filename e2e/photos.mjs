@@ -104,17 +104,29 @@ async function run(name, ctxOpts) {
   check(await page.getByTestId('summary-photo').isVisible(), 'Zusammenfassung fragt „Fortschrittsfoto machen?“');
   const before = await coins(page);
   await page.getByTestId('summary-photo-go').click();
-  await page.getByTestId('photo-intro').waitFor();
-  check(/nur auf diesem iPhone/.test(await page.getByTestId('photo-intro').innerText()), 'Datenschutz-Hinweis beim ersten Foto');
-  await page.getByTestId('photo-intro-ok').click();
   await page.getByTestId('capture-start').waitFor();
+  check((await page.getByTestId('photo-intro').count()) === 0, 'Aufnahme öffnet direkt ohne Hinweis-Popup');
   await page.waitForTimeout(400);
   await shot('30-aufnahme-start');
   await page.getByTestId('photo-file').setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: imgA });
   await page.getByTestId('photo-editor').waitFor();
   await page.locator('.pe-view img').waitFor();
   await page.getByTestId('face-toggle').click();
+  await page.getByTestId('cover-panel').waitFor();
+  check((await page.getByTestId('cover-shape').count()) === 1, 'Verbergen startet mit einem Oval');
+  await page.getByTestId('cover-add-bar').click();
+  check((await page.getByTestId('cover-shape').count()) === 2, 'Zweite Form (Balken) hinzugefügt');
+  await page.getByTestId('cover-style-night').click();
+  await page.getByTestId('cover-undo').click();
+  check((await page.getByTestId('cover-shape').count()) === 1, 'Rückgängig entfernt den Balken wieder');
   await page.waitForTimeout(400);
+  const covered = await page.getByTestId('cover-preview').evaluate((c) => {
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 200) n++;
+    return n / (c.width * c.height);
+  });
+  check(covered > 0.03 && covered < 0.5, `Live-Vorschau verdeckt einen Teil des Bildes (${(covered * 100).toFixed(1)} %)`);
   await shot('31-bearbeiten');
   await page.getByTestId('photo-note').fill('Push-Tag');
   await page.getByTestId('photo-save').click();
@@ -154,6 +166,11 @@ async function run(name, ctxOpts) {
   check((await thumbs.count()) === 2, `Galerie zeigt 2 Fotos (${await thumbs.count()})`);
   await page.waitForTimeout(400);
   await shot('34-galerie');
+  await page.getByTestId('thumb-fav').first().click();
+  check((await page.getByTestId('thumb-fav').first().getAttribute('aria-pressed')) === 'true', 'Stern auf dem Galeriebild markiert den Favoriten');
+  await page.getByRole('button', { name: '★ Favoriten' }).click();
+  check((await thumbs.count()) === 1, 'Filter „Favoriten“ zeigt das markierte Foto');
+  await page.getByRole('button', { name: 'Alle', exact: true }).click();
 
   // Vollbild + wischen
   await thumbs.first().click();
@@ -245,7 +262,6 @@ async function run(name, ctxOpts) {
   await p2.getByText(/2 Fotos importiert/).waitFor({ timeout: 8000 });
   check(true, 'Import: „2 Fotos importiert“');
   await p2.getByTestId('profile-open-gallery').click();
-  await p2.getByTestId('photo-intro-ok').click();
   await p2.getByTestId('gallery-lock').click();
   await p2.getByTestId('gallery').waitFor();
   check((await p2.getByTestId('gallery-thumb').count()) === 2, 'Importierte Fotos erscheinen in der Galerie');

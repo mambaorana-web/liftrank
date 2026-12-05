@@ -127,7 +127,7 @@ export function PhotoTimelapse() {
   }, [frame, loaded, key]);
 
   if (!t) return null;
-  if (!mayShow(ui, s.photoSettings.lock) || !s.photoSettings.introSeen) return null;
+  if (!mayShow(ui, s.photoSettings.lock)) return null;
 
   const exportVideo = async () => {
     if (!mime || !canvas.current || recording) return;

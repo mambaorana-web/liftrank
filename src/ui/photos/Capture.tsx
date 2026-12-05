@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
 import { addPhoto, updatePhotoSettings, useAppState } from '../../app/store';
 import { decodeImage, processImage } from '../../photos/process';
+import { BRUSH_MAX, BRUSH_MIN, clampShape, COVER_STYLES, emptyCover, extendStroke, hasCover, newShape, renderCover, resizeTo, type Cover, type CoverKind, type CoverShape } from '../../photos/cover';
 import { dayNumber, findLookback, localDate } from '../../photos/logic';
 import { DEFAULT_POSES, POSE_LABEL, type AddPhotoResult, type ProgressPhoto } from '../../photos/types';
 import { Camera, cameraAvailable } from '../components/Camera';
-import { haptic, Sheet, toast } from '../components/kit';
+import { haptic, Segmented, Sheet, toast } from '../components/kit';
 import { Icon } from '../icons';
 import { play } from '../sound';
 import { closeCapture, openCompare, openGallery, usePhotoUi } from './bus';
 import { fmtPhotoDate, usePhotoUrl } from './media';
-import { PrivacyIntro } from './PrivacyIntro';
 import '../photos.css';
 
 type Drawable = HTMLCanvasElement | HTMLImageElement | ImageBitmap | HTMLVideoElement;
@@ -73,8 +73,7 @@ export function CaptureSheet() {
   return (
     <Sheet open={open} onClose={close} title={step === 'done' ? 'Gespeichert' : step === 'edit' ? 'Zuschneiden' : 'Fortschrittsfoto'} wide tall>
       <input ref={fileRef} type="file" accept="image/*" hidden data-testid="photo-file" onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = ''; }} />
-      {open && !s.photoSettings.introSeen && <PrivacyIntro />}
-      {open && s.photoSettings.introSeen && step === 'start' && (
+      {open && step === 'start' && (
         <div className="stack" data-testid="capture-start">
           <div>
             <div className="small muted" style={{ marginBottom: 8 }}>Pose – immer gleich stehen macht die Bilder vergleichbar</div>
@@ -130,6 +129,13 @@ function GhostHint({ photo }: { photo: ProgressPhoto }) {
 
 // ---------------------------------------------------------------- Bearbeiten
 interface Crop { cx: number; cy: number; z: number }
+type CoverTool = 'shapes' | 'brush' | 'erase';
+type DragMode = 'pan' | 'move' | 'size' | 'paint';
+const COVER_HINT: Record<CoverTool, string> = {
+  shapes: 'Form antippen und ziehen · goldener Punkt an der Ecke ändert die Größe · Bild mit zwei Fingern zoomen',
+  brush: 'Mit dem Finger über alles malen, was verdeckt werden soll · zwei Finger zoomen',
+  erase: 'Über Verdecktes malen, um es wieder sichtbar zu machen',
+};
 
 /** Bild wie in process.ts drehen/spiegeln – für die Vorschau (max. 1200 px) */
 function rotatedPreview(src: Drawable, rotate: 0 | 90 | 180 | 270, mirror: boolean): HTMLCanvasElement {
@@ -175,14 +181,18 @@ function Editor({ source, pose, workoutId, onRetake, onSaved }: { source: Source
   const [bright, setBright] = useState(0);
   const [crop, setCrop] = useState<Crop>({ cx: 0.5, cy: 0.5, z: 1 });
   const [face, setFace] = useState(false);
-  const [faceStyle, setFaceStyle] = useState<'black' | 'blur'>('blur');
-  const [faceBar, setFaceBar] = useState({ y: 0.02, h: 0.2 });
+  const [cover, setCover] = useState<Cover>(() => emptyCover());
+  const [hist, setHist] = useState<Cover[]>([]);
+  const [tool, setTool] = useState<CoverTool>('shapes');
+  const [sel, setSel] = useState<string | null>(null);
+  const [brush, setBrush] = useState(0.05);
+  const coverRef = useRef<HTMLCanvasElement>(null);
   const [date, setDate] = useState(fileDate > today ? today : fileDate);
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const view = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; y: number; cx: number; cy: number; mode: 'pan' | 'face'; fy: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; cx: number; cy: number; mode: DragMode; start?: CoverShape; before?: Cover; moved?: boolean } | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ d: number; z: number } | null>(null);
 
@@ -219,17 +229,97 @@ function Editor({ source, pose, workoutId, onRetake, onSaved }: { source: Source
   const aspect = preview ? preview.width / preview.height : ASPECT;
   const r = cropFrom(crop, aspect);
 
-  const onDown = (e: RPointerEvent<HTMLDivElement>, mode: 'pan' | 'face') => {
+  // ---- Verbergen: Verlauf, Formen, Pinsel
+  const remember = (c: Cover) => setHist((h) => [...h.slice(-29), c]);
+  const change = (next: Cover) => {
+    remember(cover);
+    setCover(next);
+  };
+  const addShape = (kind: CoverKind) => {
+    const sh = newShape(kind, cover.shapes.length);
+    change({ ...cover, shapes: [...cover.shapes, sh] });
+    setSel(sh.id);
+    haptic('tap');
+  };
+  const removeShape = (id: string) => {
+    change({ ...cover, shapes: cover.shapes.filter((x) => x.id !== id) });
+    setSel(null);
+  };
+  const putShape = (sh: CoverShape) => setCover((c) => ({ ...c, shapes: c.shapes.map((x) => (x.id === sh.id ? sh : x)) }));
+  const undo = () => {
+    if (!hist.length) return;
+    setCover(hist[hist.length - 1]);
+    setHist(hist.slice(0, -1));
+    setSel(null);
+  };
+  const clearAll = () => {
+    change({ ...cover, shapes: [], strokes: [] });
+    setSel(null);
+  };
+  const toggleFace = () => {
+    const on = !face;
+    setFace(on);
+    if (on && !hasCover(cover)) {
+      // Startvorschlag: ein Oval oben in der Mitte – danach frei verschieben, vergrößern, ergänzen
+      const sh = newShape('oval');
+      setCover((c) => ({ ...c, shapes: [sh], strokes: [] }));
+      setSel(sh.id);
+      setTool('shapes');
+    }
+  };
+  const keyShape = (e: RKeyboardEvent<HTMLDivElement>, sh: CoverShape) => {
+    const st = e.shiftKey ? 0.05 : 0.01;
+    const moves: Record<string, Partial<CoverShape>> = {
+      ArrowLeft: { cx: sh.cx - st }, ArrowRight: { cx: sh.cx + st }, ArrowUp: { cy: sh.cy - st }, ArrowDown: { cy: sh.cy + st },
+      '+': { w: sh.w * 1.08, h: sh.h * 1.08 }, '-': { w: sh.w / 1.08, h: sh.h / 1.08 },
+    };
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      return removeShape(sh.id);
+    }
+    const m = moves[e.key];
+    if (!m) return;
+    e.preventDefault();
+    change({ ...cover, shapes: cover.shapes.map((x) => (x.id === sh.id ? clampShape({ ...sh, ...m }) : x)) });
+  };
+  const toLocal = (e: { clientX: number; clientY: number }) => {
+    const b = view.current!.getBoundingClientRect();
+    return { px: (e.clientX - b.left) / b.width, py: (e.clientY - b.top) / b.height, hOverW: b.height / b.width };
+  };
+
+  const onDown = (e: RPointerEvent<HTMLElement>, mode: DragMode, id?: string) => {
     e.stopPropagation();
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 2) {
+      // zweiter Finger = Zoomen; ein gerade begonnener Pinselstrich wird verworfen
+      const d = drag.current;
+      if (d?.mode === 'paint' && d.before) {
+        setCover(d.before);
+        setHist((h) => h.slice(0, -1));
+      }
       const [a, b] = [...pointers.current.values()];
       pinch.current = { d: Math.hypot(a.x - b.x, a.y - b.y), z: crop.z };
       drag.current = null;
       return;
     }
-    drag.current = { x: e.clientX, y: e.clientY, cx: r.x + r.w / 2, cy: r.y + r.h / 2, mode, fy: faceBar.y };
+    let m = mode;
+    if (m === 'pan' && face && tool !== 'shapes') m = 'paint';
+    else if (m === 'pan' && face) setSel(null);
+    const base = { x: e.clientX, y: e.clientY, cx: r.x + r.w / 2, cy: r.y + r.h / 2, mode: m, before: cover };
+    if (m === 'move' || m === 'size') {
+      const start = cover.shapes.find((x) => x.id === id);
+      if (!start) return;
+      setSel(start.id);
+      drag.current = { ...base, start };
+      return;
+    }
+    if (m === 'paint') {
+      const { px, py } = toLocal(e);
+      remember(cover);
+      setCover({ ...cover, strokes: [...cover.strokes, { r: brush, pts: [px, py], erase: tool === 'erase' }] });
+    }
+    drag.current = base;
   };
   const onMove = (e: RPointerEvent<HTMLDivElement>) => {
     if (!pointers.current.has(e.pointerId)) return;
@@ -245,9 +335,26 @@ function Editor({ source, pose, workoutId, onRetake, onSaved }: { source: Source
     const d = drag.current;
     if (!d) return;
     const { width, height } = el.getBoundingClientRect();
-    if (d.mode === 'face') {
-      const y = Math.min(1 - faceBar.h, Math.max(0, d.fy + (e.clientY - d.y) / height));
-      setFaceBar((f) => ({ ...f, y }));
+    if ((d.mode === 'move' || d.mode === 'size') && d.start) {
+      if (!d.moved) {
+        d.moved = true; // Verlauf erst beim ersten echten Verschieben – bloßes Antippen wählt nur aus
+        if (d.before) remember(d.before);
+      }
+      if (d.mode === 'move') putShape(clampShape({ ...d.start, cx: d.start.cx + (e.clientX - d.x) / width, cy: d.start.cy + (e.clientY - d.y) / height }));
+      else {
+        const { px, py } = toLocal(e);
+        putShape(resizeTo(d.start, px, py));
+      }
+      return;
+    }
+    if (d.mode === 'paint') {
+      const { px, py, hOverW } = toLocal(e);
+      setCover((c) => {
+        const st = c.strokes[c.strokes.length - 1];
+        if (!st) return c;
+        const next = extendStroke(st, px, py, hOverW);
+        return next === st ? c : { ...c, strokes: [...c.strokes.slice(0, -1), next] };
+      });
       return;
     }
     // Bild folgt dem Finger: Ausschnitt wandert in Gegenrichtung
@@ -261,11 +368,38 @@ function Editor({ source, pose, workoutId, onRetake, onSaved }: { source: Source
     if (pointers.current.size === 0) drag.current = null;
   };
 
+  // Live-Vorschau der Verdeckung: dieselbe Rechnung wie beim Speichern, nur in Bildschirmgröße
+  useEffect(() => {
+    const cv = coverRef.current;
+    const el = view.current;
+    if (!cv || !el) return;
+    const raf = requestAnimationFrame(() => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.max(1, Math.round(el.clientWidth * dpr));
+      const h = Math.max(1, Math.round(el.clientHeight * dpr));
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w;
+        cv.height = h;
+      }
+      const ctx = cv.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+      if (!face || !preview || !hasCover(cover)) return;
+      const base = document.createElement('canvas');
+      base.width = w;
+      base.height = h;
+      base.getContext('2d')!.drawImage(preview, r.x * preview.width, r.y * preview.height, r.w * preview.width, r.h * preview.height, 0, 0, w, h);
+      const layer = renderCover(base, cover);
+      if (layer) ctx.drawImage(layer, 0, 0);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [face, preview, cover, r.x, r.y, r.w, r.h]);
+
   const save = async () => {
     if (!drawable || saving) return;
     setSaving(true);
     try {
-      const out = await processImage(source.kind === 'file' ? source.file : source.frame, { crop: r, rotate, mirror, brightness: bright, faceBar: face ? faceBar : null, faceBarStyle: faceStyle });
+      const out = await processImage(source.kind === 'file' ? source.file : source.frame, { crop: r, rotate, mirror, brightness: bright, cover: face && hasCover(cover) ? cover : null });
       const takenAt = source.kind === 'file' && date === fileDate && source.file.lastModified ? source.file.lastModified : date === today ? Date.now() : new Date(`${date}T12:00:00`).getTime();
       const res = await addPhoto({ date, takenAt, pose, full: out.full, thumb: out.thumb, width: out.width, height: out.height, workoutId: date === today ? workoutId : undefined, note: note.trim() || undefined, fromLibrary: source.kind === 'file' });
       haptic('success', res.coins ? 'coin' : 'success');
@@ -294,36 +428,76 @@ function Editor({ source, pose, workoutId, onRetake, onSaved }: { source: Source
   return (
     <div className="stack" data-testid="photo-editor">
       <div className="pe-wrap">
-        <div ref={view} className="pe-view" onPointerDown={(e) => onDown(e, 'pan')} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onWheel={(e) => setCrop((c) => ({ ...c, z: Math.min(4, Math.max(1, c.z * (e.deltaY < 0 ? 1.08 : 0.93))) }))} aria-label="Bild verschieben, mit zwei Fingern zoomen">
+        <div ref={view} className={'pe-view' + (face && tool !== 'shapes' ? ' painting' : '')} onPointerDown={(e) => onDown(e, 'pan')} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onWheel={(e) => setCrop((c) => ({ ...c, z: Math.min(4, Math.max(1, c.z * (e.deltaY < 0 ? 1.08 : 0.93))) }))} aria-label="Bild verschieben, mit zwei Fingern zoomen">
           {previewUrl ? (
             <img src={previewUrl} alt="" draggable={false} style={{ width: `${dispW}%`, height: `${dispH}%`, left: `${-r.x * dispW}%`, top: `${-r.y * dispH}%`, filter: bright ? `brightness(${1 + bright})` : undefined }} />
           ) : (
             <div className="cam-wait">Bild wird geladen …</div>
           )}
+          <canvas ref={coverRef} className="pe-cover" style={{ filter: bright ? `brightness(${1 + bright})` : undefined }} aria-hidden="true" data-testid="cover-preview" />
           <div className="pe-thirds" aria-hidden="true" />
-          {face && (
-            <div className={'pe-face ' + faceStyle} style={{ top: `${faceBar.y * 100}%`, height: `${faceBar.h * 100}%` }} onPointerDown={(e) => onDown(e, 'face')} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} role="slider" aria-label="Gesichtsbalken verschieben" aria-valuenow={Math.round(faceBar.y * 100)}>
-              <span>Ziehen zum Verschieben</span>
+          {face && tool === 'shapes' && cover.shapes.map((sh) => (
+            <div
+              key={sh.id}
+              className={'pe-shape ' + sh.kind + (sel === sh.id ? ' sel' : '')}
+              style={{ left: `${(sh.cx - sh.w / 2) * 100}%`, top: `${(sh.cy - sh.h / 2) * 100}%`, width: `${sh.w * 100}%`, height: `${sh.h * 100}%` }}
+              onPointerDown={(e) => onDown(e, 'move', sh.id)}
+              onKeyDown={(e) => keyShape(e, sh)}
+              onFocus={() => setSel(sh.id)}
+              tabIndex={0}
+              role="button"
+              aria-label={`${sh.kind === 'oval' ? 'Oval' : 'Balken'} – ziehen zum Verschieben, Pfeiltasten bewegen, Plus/Minus ändert die Größe, Entf löscht`}
+              data-testid="cover-shape"
+            >
+              {sel === sh.id && (
+                <>
+                  <button type="button" className="pe-del" onPointerDown={(e) => e.stopPropagation()} onClick={() => removeShape(sh.id)} aria-label="Form entfernen" data-testid="cover-remove">
+                    <Icon name="x" size={14} />
+                  </button>
+                  <span className="pe-handle" onPointerDown={(e) => onDown(e, 'size', sh.id)} aria-hidden="true" data-testid="cover-handle" />
+                </>
+              )}
             </div>
-          )}
+          ))}
         </div>
       </div>
 
       <div className="pe-tools">
         <button className="btn sm" onClick={() => setRotate(((rotate + 90) % 360) as 0 | 90 | 180 | 270)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6" /><path d="M20 4v4h-4" /></svg> Drehen</button>
         <button className={'btn sm' + (mirror ? ' primary' : '')} onClick={() => setMirror(!mirror)} aria-pressed={mirror}>Spiegeln</button>
-        <button className={'btn sm' + (face ? ' primary' : '')} onClick={() => setFace(!face)} aria-pressed={face} data-testid="face-toggle">Gesicht verbergen</button>
+        <button className={'btn sm' + (face ? ' primary' : '')} onClick={toggleFace} aria-pressed={face} data-testid="face-toggle">Verbergen</button>
       </div>
       <label className="pe-range"><span>Zoom</span><input type="range" min={1} max={4} step={0.01} value={crop.z} onChange={(e) => setCrop((c) => ({ ...c, z: Number(e.target.value) }))} /></label>
       <label className="pe-range"><span>Helligkeit</span><input type="range" min={-0.3} max={0.3} step={0.02} value={bright} onChange={(e) => setBright(Number(e.target.value))} /></label>
       {face && (
-        <>
-          <label className="pe-range"><span>Balkenhöhe</span><input type="range" min={0.08} max={0.4} step={0.01} value={faceBar.h} onChange={(e) => { const h = Number(e.target.value); setFaceBar((f) => ({ h, y: Math.min(f.y, 1 - h) })); }} /></label>
-          <div className="row" style={{ gap: 8 }}>
-            <button className={'chip' + (faceStyle === 'blur' ? ' accent' : '')} onClick={() => setFaceStyle('blur')}>Verpixelt</button>
-            <button className={'chip' + (faceStyle === 'black' ? ' accent' : '')} onClick={() => setFaceStyle('black')}>Schwarz</button>
+        <div className="pe-cover-panel" data-testid="cover-panel">
+          <Segmented label="Werkzeug" value={tool} onChange={(v) => { setTool(v); setSel(null); }} options={[{ value: 'shapes', label: 'Formen' }, { value: 'brush', label: 'Pinsel' }, { value: 'erase', label: 'Radierer' }]} />
+          {tool === 'shapes' ? (
+            <div className="grid2">
+              <button className="btn sm" onClick={() => addShape('oval')} data-testid="cover-add-oval"><span className="cv-ico oval" aria-hidden="true" /> Oval</button>
+              <button className="btn sm" onClick={() => addShape('bar')} data-testid="cover-add-bar"><span className="cv-ico bar" aria-hidden="true" /> Balken</button>
+            </div>
+          ) : (
+            <label className="pe-range">
+              <span>Pinselgröße</span>
+              <input type="range" min={BRUSH_MIN} max={BRUSH_MAX} step={0.005} value={brush} onChange={(e) => setBrush(Number(e.target.value))} data-testid="cover-brush" />
+              <i className="cv-dot" style={{ width: 8 + brush * 220, height: 8 + brush * 220 }} aria-hidden="true" />
+            </label>
+          )}
+          <div className="tiny faint center">{COVER_HINT[tool]}</div>
+          <div className="cv-styles" role="group" aria-label="Aussehen der Verdeckung">
+            {COVER_STYLES.map((st) => (
+              <button key={st.id} className={'chip cv-style' + (cover.style === st.id ? ' accent' : '')} aria-pressed={cover.style === st.id} onClick={() => setCover((c) => ({ ...c, style: st.id }))} data-testid={`cover-style-${st.id}`}>
+                <span className={'cv-sw ' + st.id} aria-hidden="true" />
+                {st.label}
+              </button>
+            ))}
           </div>
-        </>
+          <div className="grid2">
+            <button className="btn sm ghost" onClick={undo} disabled={!hist.length} data-testid="cover-undo">Rückgängig</button>
+            <button className="btn sm ghost" onClick={clearAll} disabled={!cover.shapes.length && !cover.strokes.length} data-testid="cover-clear">Alles entfernen</button>
+          </div>
+        </div>
       )}
 
       <div className="grid2">

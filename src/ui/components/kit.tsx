@@ -191,7 +191,8 @@ export function ToastHost() {
     () => toastState,
   );
   if (!t) return null;
-  return (
+  // Eigenes Portal in <body>: sonst liegt die Meldung in #root (eigene Ebene) und damit HINTER offenen Fenstern
+  return createPortal(
     <div className="toast" role="status" key={t.id}>
       <span>{t.text}</span>
       {t.action && (
@@ -205,7 +206,8 @@ export function ToastHost() {
           {t.action.label}
         </button>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
 

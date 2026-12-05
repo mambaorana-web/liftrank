@@ -138,3 +138,12 @@ Web-Apps (PWA) können weder Widgets noch das Home-Symbol ändern – das ist ei
 - **`restoreBackup` löscht keine Fotos**: Ein Backup ohne Bilder darf vorhandene Fotos nicht vernichten.
 - **Rückblick-Musik selbst erzeugt (WebAudio)** statt echter Songs: keine Lizenzen nötig, offline, pro Monat leicht anders (Seed).
 - **YouTube Music nur per Universal Link** (`openExternal`): Es gibt keine offizielle Schnittstelle zum Abspielen oder Steuern; ein eingebetteter Player würde gegen die YouTube-Nutzungsbedingungen verstoßen. `navigator.audioSession.type = 'ambient'`, damit LiftRank-Töne die Musik nicht anhalten.
+
+## 2026-12-05 · Fotos: Datenschutz-Popup und „Gut zu wissen“ entfernt, Verbergen frei wählbar (2.7.1)
+- **Entscheidung:** Auf Wunsch des Nutzers öffnen „+ Foto“ und die Galerie direkt ohne einmaligen Hinweis; der Info-Kasten unter der Galerie (inkl. Satz zur Nummer gegen Kummer aus dem Foto-Auftrag) entfällt. Das Feld `photoSettings.introSeen` bleibt im Datenmodell (alte Backups), wird aber nicht mehr ausgewertet. Der feste Gesichtsbalken wird durch frei platzierbare Formen + Pinsel ersetzt.
+- **Begründung:** Der Nutzer empfand die Texte als unnötig und den Balken als zu grob. Die Datenschutz-Technik (nur lokal, EXIF entfernt, Galerie-Sperre) bleibt unverändert. Verdeckt wird mit eigener Maske im Canvas (weiche Kante über Schatten-Trick, Weichzeichnen mit `ctx.filter` und Fallback über Verkleinern), damit es auch auf älterem iOS gleich aussieht.
+- **Alternativen:** Hinweis nur in den Einstellungen anzeigen; automatische Gesichtserkennung (verworfen: kein zuverlässiges Offline-Modell im Browser, Nutzer will selbst bestimmen).
+
+## 2026-12-05 · Toasts per Portal über allen Fenstern
+- **Entscheidung:** `ToastHost` rendert per `createPortal` in `<body>` mit `z-index: 150` (über Sheets 61 und Vollbild 120, unter Rang-Feier 200).
+- **Begründung:** `#root` bildet eine eigene Stapelebene (`z-index: 1`); Sheets liegen als Portal darüber, deshalb waren Meldungen hinter offenen Fenstern unsichtbar (z. B. fehlender Health-Zugriff).

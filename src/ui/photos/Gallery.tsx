@@ -1,25 +1,62 @@
 import { useEffect, useMemo, useState } from 'react';
-import { purgePhoto, restorePhoto, useAppState } from '../../app/store';
+import { purgePhoto, restorePhoto, updatePhoto, useAppState } from '../../app/store';
 import { authenticate, isNative } from '../../native/bridge';
 import { groupByMonth, photoDays, photoWeekStreak } from '../../photos/logic';
 import type { ProgressPhoto } from '../../photos/types';
-import { Sheet, toast } from '../components/kit';
+import { haptic, Sheet, toast } from '../components/kit';
 import { Flame } from '../components/Flame';
 import { Icon } from '../icons';
 import { closeGallery, mayShow, openCapture, openCompare, openTimelapse, openViewer, setUnlocked, usePhotoUi } from './bus';
 import { poseLabel } from './Capture';
 import { fmtPhotoDate, usePhotoUrl } from './media';
-import { PrivacyIntro } from './PrivacyIntro';
 import '../photos.css';
 
 
 export function Thumb({ photo, onClick, label, testId }: { photo: ProgressPhoto; onClick?: () => void; label?: string; testId?: string }) {
   const url = usePhotoUrl(photo.id, 'thumb');
   return (
-    <button className="ph-thumb" onClick={onClick} aria-label={label ?? `Foto vom ${fmtPhotoDate(photo.date)}, ${poseLabel(photo.pose)}`} data-testid={testId}>
-      {url ? <img src={url} alt="" loading="lazy" draggable={false} /> : <span className="ph-skel" />}
-      <span className="ph-date">{fmtPhotoDate(photo.date).replace(/\s\d{4}$/, '')}</span>
-      {photo.favorite && <span className="ph-fav" aria-hidden="true">★</span>}
+    <div className="ph-cell">
+      <button className="ph-thumb" onClick={onClick} aria-label={label ?? `Foto vom ${fmtPhotoDate(photo.date)}, ${poseLabel(photo.pose)}${photo.favorite ? ', Favorit' : ''}`} data-testid={testId}>
+        {url ? <img src={url} alt="" loading="lazy" draggable={false} /> : <span className="ph-skel" />}
+        <span className="ph-date">{fmtPhotoDate(photo.date).replace(/\s\d{4}$/, '')}</span>
+      </button>
+      <FavStar photo={photo} />
+    </div>
+  );
+}
+
+/** Stern unten rechts auf jedem Bild: ein Tipp markiert den Favoriten (mit kleinem Funkeln) */
+function FavStar({ photo }: { photo: ProgressPhoto }) {
+  const on = !!photo.favorite;
+  const [burst, setBurst] = useState(0);
+  return (
+    <button
+      type="button"
+      className={'ph-star' + (on ? ' on' : '')}
+      onClick={() => {
+        updatePhoto(photo.id, { favorite: !on });
+        if (!on) setBurst((b) => b + 1);
+        haptic(on ? 'tap' : 'success');
+      }}
+      aria-pressed={on}
+      aria-label={on ? 'Favorit entfernen' : 'Als Favorit markieren'}
+      data-testid="thumb-fav"
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" key={on ? 'on' : 'off'}>
+        <defs>
+          <linearGradient id="phStarGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#FFF3CF" />
+            <stop offset=".45" stopColor="#EAD7A8" />
+            <stop offset="1" stopColor="#B8893F" />
+          </linearGradient>
+        </defs>
+        <path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill={on ? 'url(#phStarGold)' : 'rgba(6,8,20,.25)'} stroke={on ? '#FFF6DA' : 'rgba(255,250,240,.92)'} strokeWidth={on ? 0.8 : 1.6} strokeLinejoin="round" />
+      </svg>
+      {burst > 0 && on && (
+        <span className="ph-burst" key={burst} aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5].map((k) => <i key={k} style={{ ['--a' as string]: `${k * 60}deg` }} />)}
+        </span>
+      )}
     </button>
   );
 }
@@ -58,9 +95,8 @@ export function GallerySheet() {
 
   return (
     <Sheet open={open} onClose={closeGallery} title="Mein Weg" wide tall>
-      {open && !s.photoSettings.introSeen && <PrivacyIntro />}
-      {open && s.photoSettings.introSeen && !ok && <LockGate onUnlock={() => setUnlocked(true)} />}
-      {open && s.photoSettings.introSeen && ok && (
+      {open && !ok && <LockGate onUnlock={() => setUnlocked(true)} />}
+      {open && ok && (
         <div className="stack" data-testid="gallery">
           <div className="ph-stats">
             <div><b className="num">{alive.length}</b><span>Fotos</span></div>
@@ -108,12 +144,6 @@ export function GallerySheet() {
               {trash && deleted.map((p) => <TrashRow key={p.id} photo={p} />)}
             </div>
           )}
-
-          <div className="tip-box">
-            <b>Gut zu wissen</b>
-            <p>Deine Fotos bleiben nur auf diesem Gerät. „Tag n“ zählt jeden Tag mit Foto – Trainings- und Ruhetage gleich.</p>
-            <p>Wenn dich die Fotos eher stressen als motivieren, schalte die Erinnerung aus oder mach nur alle zwei Wochen eins. Bei Sorgen ums Essen oder den Körper: Eltern, Ärztin oder Arzt – oder anonym und kostenlos die Nummer gegen Kummer: 116 111.</p>
-          </div>
         </div>
       )}
     </Sheet>

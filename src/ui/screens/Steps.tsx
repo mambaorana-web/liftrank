@@ -20,6 +20,9 @@ const shift = (d: string, n: number) => todayStr(new Date(new Date(d + 'T12:00:0
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const SOURCE_LABEL = { health: platform() === 'android' ? 'Health Connect' : 'Apple Health', live: 'Live gezählt', manual: 'Eingetragen' } as const;
 
+const IOS_HELP = 'LiftRank darf deine Schritte nicht lesen. So erlaubst du es: Health-App öffnen › oben rechts auf dein Profilbild › Apps › LiftRank › „Schritte“ einschalten. Danach hier auf „Aktualisieren“ tippen.';
+const ANDROID_HELP = 'LiftRank darf deine Schritte nicht lesen. Öffne Health Connect › App-Berechtigungen › LiftRank und erlaube „Schritte“. Danach hier noch einmal tippen.';
+
 function StepRing({ steps, goal, size = 92, stroke = 9 }: { steps: number; goal: number; size?: number; stroke?: number }) {
   const r = size / 2 - stroke;
   const c = 2 * Math.PI * r;
@@ -95,6 +98,8 @@ export function StepsSheet({ open, onClose }: { open: boolean; onClose: () => vo
   const steps = s.steps.days[today]?.steps ?? 0;
   const [native, setNative] = useState(false);
   const [manual, setManual] = useState<number | null>(null);
+  const [healthErr, setHealthErr] = useState(false);
+  const isIOS = platform() === 'ios';
   const [custom, setCustom] = useState(!PRESETS.includes(goal));
   useEffect(() => {
     if (open) {
@@ -177,13 +182,19 @@ export function StepsSheet({ open, onClose }: { open: boolean; onClose: () => vo
                   <b>Mit {SOURCE_LABEL.health} verbunden</b>
                   <div className="tiny muted">Automatisch aktualisiert{s.steps.lastSync ? ` · zuletzt ${new Date(s.steps.lastSync).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : ''}</div>
                 </div>
-                <button className="btn sm" onClick={() => syncHealthSteps(true).then((ok) => toast(ok ? 'Schritte aktualisiert' : 'Keine Daten – Zugriff in den Health-Einstellungen prüfen'))}>Aktualisieren</button>
+                <button className="btn sm" onClick={() => syncHealthSteps(true).then((ok) => { setHealthErr(!ok); toast(ok ? 'Schritte aktualisiert' : 'Kein Zugriff auf die Schritte', undefined, 5000); })}>Aktualisieren</button>
               </div>
             ) : (
               <>
                 <div className="small">LiftRank kann deine Schritte automatisch aus {SOURCE_LABEL.health} übernehmen – auch die deiner Apple Watch. Es wird nur gelesen, nichts verändert.</div>
-                <button className="btn primary block mt" onClick={() => linkHealth().then((ok) => toast(ok ? `Mit ${SOURCE_LABEL.health} verbunden` : 'Zugriff nicht erteilt'))} data-testid="health-link"><Icon name="steps" /> Mit {SOURCE_LABEL.health} verbinden</button>
+                <button className="btn primary block mt" onClick={() => linkHealth().then((ok) => { setHealthErr(!ok); toast(ok ? `Mit ${SOURCE_LABEL.health} verbunden` : 'Zugriff nicht erteilt', undefined, 5000); })} data-testid="health-link"><Icon name="steps" /> Mit {SOURCE_LABEL.health} verbinden</button>
               </>
+            )}
+            {healthErr && (
+              <div className="banner warn mt" style={{ marginBottom: 0 }} role="alert" data-testid="health-denied">
+                <Icon name="alert" />
+                <div className="grow small">{isIOS ? IOS_HELP : ANDROID_HELP}</div>
+              </div>
             )}
           </div>
         ) : (

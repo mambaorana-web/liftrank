@@ -62,7 +62,7 @@ export function PhotoCompare() {
   }, [isOpen]);
   const changes = useRankChanges(older?.date ?? '2000-01-01', newer?.date ?? '2000-01-01');
   if (!c || !older || !newer) return null;
-  if (!mayShow(ui, s.photoSettings.lock) || !s.photoSettings.introSeen) return null;
+  if (!mayShow(ui, s.photoSettings.lock)) return null;
 
   const days = daysBetween(older.date, newer.date);
   const dw = older.bodyweightKg && newer.bodyweightKg && Math.abs(newer.bodyweightKg - older.bodyweightKg) >= 0.1 ? newer.bodyweightKg - older.bodyweightKg : null;

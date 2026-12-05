@@ -299,7 +299,7 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--m
 .banner svg { width: 22px; height: 22px; flex: none; color: var(--gold-2); margin-top: 1px; }
 .banner.warn svg { color: var(--warn); }
 .banner .grow { flex: 1; }
-.toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(var(--safe-top) + 12px); z-index: 80; background: rgba(245,238,223,.96); color: #1a1530; font-weight: 650; padding: 12px 18px; border-radius: 16px; box-shadow: 0 18px 50px rgba(0,0,0,.5); animation: toastIn .4s var(--spring); display: flex; gap: 14px; align-items: center; max-width: calc(100vw - 32px); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); top: calc(var(--safe-top) + 12px); z-index: 150; background: rgba(245,238,223,.96); color: #1a1530; font-weight: 650; padding: 12px 18px; border-radius: 16px; box-shadow: 0 18px 50px rgba(0,0,0,.5); animation: toastIn .4s var(--spring); display: flex; gap: 14px; align-items: center; max-width: calc(100vw - 32px); }
 .toast button { color: #7a5420; font-weight: 800; }
 @keyframes toastIn { from { transform: translate(-50%, -24px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 .empty { text-align: center; padding: 34px 20px; color: var(--muted); }

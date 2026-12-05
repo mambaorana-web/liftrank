@@ -1,8 +1,9 @@
 /**
  * Bildverarbeitung für Fortschrittsfotos (Browser/WKWebView, Canvas).
- * Zuschneiden (Standard 3:4 mittig), Drehen, Spiegeln, Helligkeit, Gesichtsbalken, Verkleinern, JPEG.
+ * Zuschneiden (Standard 3:4 mittig), Drehen, Spiegeln, Helligkeit, Verbergen (cover.ts), Verkleinern, JPEG.
  * Das Neuzeichnen im Canvas entfernt alle EXIF-/GPS-Daten des Originals.
  */
+import { applyCover, type Cover } from './cover';
 import { cropRect, fitSize, type NormRect } from './logic';
 
 export const FULL_MAX = 1440;
@@ -16,9 +17,8 @@ export interface ProcessOptions {
   mirror?: boolean;
   /** −0.3 … 0.3 */
   brightness?: number;
-  /** normalisiert auf das fertige (zugeschnittene, gedrehte) Bild */
-  faceBar?: { y: number; h: number } | null;
-  faceBarStyle?: 'black' | 'blur';
+  /** Was verdeckt wird (Formen + Pinsel), normalisiert auf das fertige (zugeschnittene, gedrehte) Bild */
+  cover?: Cover | null;
 }
 
 export interface ProcessedImage {
@@ -102,23 +102,8 @@ export async function processImage(source: Blob | HTMLVideoElement | HTMLCanvasE
   f.drawImage(mid, Math.round(r.sx * k), Math.round(r.sy * k), out.w, out.h, 0, 0, out.w, out.h);
   f.filter = 'none';
 
-  // 3) Gesicht verbergen
-  if (opts.faceBar && opts.faceBar.h > 0) {
-    const y = Math.round(Math.max(0, opts.faceBar.y) * out.h);
-    const h = Math.round(Math.min(1 - Math.max(0, opts.faceBar.y), opts.faceBar.h) * out.h);
-    if (opts.faceBarStyle === 'blur') {
-      // Verpixeln statt Weichzeichnen: zuverlässig unkenntlich, auch wo ctx.filter fehlt
-      const cells = 12;
-      const tiny = canvas(cells, Math.max(1, Math.round((cells * h) / out.w)));
-      tiny.getContext('2d')!.drawImage(full, 0, y, out.w, h, 0, 0, tiny.width, tiny.height);
-      f.imageSmoothingEnabled = false;
-      f.drawImage(tiny, 0, 0, tiny.width, tiny.height, 0, y, out.w, h);
-      f.imageSmoothingEnabled = true;
-    } else {
-      f.fillStyle = '#000';
-      f.fillRect(0, y, out.w, h);
-    }
-  }
+  // 3) Verbergen – vor dem Verkleinern, damit auch die Vorschau verdeckt ist
+  applyCover(full, opts.cover);
 
   // 4) Vorschau
   const ts = fitSize(out.w, out.h, THUMB_MAX);
