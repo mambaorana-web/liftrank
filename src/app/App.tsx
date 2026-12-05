@@ -12,7 +12,7 @@ import { ProfileScreen } from '../ui/screens/Profile';
 import { NutritionScreen } from '../ui/screens/Nutrition';
 import { CinematicsHost } from '../ui/components/Cinematics';
 import { startHealthAutoSync } from '../steps/sync';
-import { getSignatureExpiry, isNative, pushWidgetData, scheduleExpiryReminders, setAppIcon } from '../native/bridge';
+import { getSignatureExpiry, isNative, nativeSelfCheck, pushWidgetData, scheduleExpiryReminders, setAppIcon } from '../native/bridge';
 import { buildWidgetSnapshot } from '../native/widgets';
 import { play, setSoundEnabled } from '../ui/sound';
 import { Onboarding } from '../ui/screens/Onboarding';
@@ -44,6 +44,9 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
     }, 1200);
     return () => clearTimeout(t);
   }, [s.ready, s.profile.onboarded]);
+  useEffect(() => {
+    if (isNative()) void nativeSelfCheck();
+  }, []);
   // Native iOS-App: Home-Symbol passend zum Logo, Daten für die Widgets (leicht verzögert, damit schnelle Eingaben nicht jedes Mal rechnen)
   useEffect(() => {
     if (!s.ready || !isNative()) return;

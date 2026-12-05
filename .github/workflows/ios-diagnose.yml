@@ -1,0 +1,77 @@
+name: iPhone-App prüfen (Simulator-Diagnose)
+
+# Manuell starten. Baut die App wie ios.yml, prüft das fertige App-Paket und startet einen Debug-Build im iOS-Simulator.
+# Im Log stehen danach: Storyboard-Klasse, Plugin-Symbole im Binary, Info.plist-Einträge und die Zeile
+# „[LiftRank] native-check …“ aus der laufenden App (welche nativen Plugins die WebView kennt).
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Mac-Rechner bei GitHub'
+        type: choice
+        default: macos-15
+        options: [macos-15, macos-15-intel, macos-14]
+
+jobs:
+  diagnose:
+    runs-on: ${{ inputs.runner || 'macos-15' }}
+    timeout-minutes: 50
+    env:
+      LR_HEALTHKIT: '0'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Abhängigkeiten
+        run: npm install --no-audit --no-fund
+      - name: Web-App bauen
+        run: npm run build
+      - name: iOS-Projekt erzeugen
+        run: |
+          npx cap add ios
+          npx cap sync ios
+      - name: LiftRank-Ergänzungen
+        run: |
+          node scripts/native-setup.mjs
+          npx @capacitor/assets generate --ios
+          ruby scripts/ios-patch.rb
+      - name: Projekt prüfen
+        run: |
+          echo "== Storyboard =="; grep -n 'customClass' ios/App/App/Base.lproj/Main.storyboard || true
+          echo "== capacitor.config.json (ios) =="; cat ios/App/App/capacitor.config.json || true
+          echo "== Ziel App: Quellen =="
+          ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open("ios/App/App.xcodeproj"); t=p.targets.find{|x|x.name=="App"}; puts t.source_build_phase.files_references.map(&:path); puts "MODULE=#{t.build_configurations.first.build_settings["PRODUCT_MODULE_NAME"].inspect} PRODUCT=#{t.build_configurations.first.build_settings["PRODUCT_NAME"].inspect}"'
+          echo "== Capacitor-Version =="; node -p "require('@capacitor/ios/package.json').version"
+      - name: Simulator-Build (Debug)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath simbuild \
+            CODE_SIGNING_ALLOWED=NO | tail -n 25
+          APP=simbuild/Build/Products/Debug-iphonesimulator/App.app
+          test -d "$APP"
+          echo "== Bundle =="; ls "$APP" | head -50
+          echo "== Storyboard im Bundle =="; strings -a "$APP/Base.lproj/Main.storyboardc/"* 2>/dev/null | grep -iE 'ViewController' | sort -u
+          echo "== Symbole =="; for b in "$APP/App" "$APP/App.debug.dylib"; do [ -f "$b" ] && { echo "-- $b"; nm "$b" 2>/dev/null | grep -iE 'LiftRankNative|MainViewController' | head -20; }; done
+          echo "== Info.plist =="; plutil -p "$APP/Info.plist" | grep -A12 -E 'CFBundleIcons|ALTAppGroups' | head -40
+          echo "== Widget =="; ls "$APP/PlugIns" || true
+      - name: Im Simulator starten und Konsole mitschneiden
+        run: |
+          APP=simbuild/Build/Products/Debug-iphonesimulator/App.app
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          ( xcrun simctl launch --console-pty "$UDID" de.liftrank.app > console.log 2>&1 & echo $! > pid )
+          sleep 45
+          kill $(cat pid) 2>/dev/null || true
+          echo "== Capacitor / LiftRank =="; grep -E '⚡️|\[LiftRank\]|Error|error|not implemented' console.log | head -80
+          echo "== Alternatives Symbol =="; xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "App"' 2>/dev/null | grep -iE 'LiftRank|plugin|icon' | head -40 || true
+          grep -q 'LiftRankNative=ok' console.log && echo "ERGEBNIS: Plugin antwortet" || echo "ERGEBNIS: Plugin antwortet NICHT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: diagnose-log
+          path: console.log
+          retention-days: 7

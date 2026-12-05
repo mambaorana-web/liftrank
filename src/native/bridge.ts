@@ -73,6 +73,28 @@ function plugin<T>(name: string): T | null {
   return p as T | null;
 }
 
+/**
+ * Einmalige Start-Diagnose (nur in der nativen App): welche Plugins meldet die native Seite,
+ * und antwortet unser eigenes Plugin? Capacitor leitet console.* in Debug-Builds in die Xcode-Konsole
+ * weiter – der Simulator-Lauf im CI (ios-diagnose.yml) liest diese Zeile aus.
+ */
+export async function nativeSelfCheck(): Promise<{ headers: string[]; liftrank: string }> {
+  const c = cap() as (CapacitorGlobal & { PluginHeaders?: { name: string }[] }) | undefined;
+  const headers = (c?.PluginHeaders ?? []).map((h) => h.name);
+  let liftrank = 'kein Plugin';
+  const p = plugin<{ getAppIcon(): Promise<{ name: string }> }>('LiftRankNative');
+  if (p) {
+    try {
+      const r = await p.getAppIcon();
+      liftrank = `ok (Symbol: "${r?.name ?? ''}")`;
+    } catch (e) {
+      liftrank = `Fehler: ${e instanceof Error ? e.message : String(e)}`;
+    }
+  }
+  console.info(`[LiftRank] native-check platform=${platform()} headers=${JSON.stringify(headers)} LiftRankNative=${liftrank}`);
+  return { headers, liftrank };
+}
+
 /** Nur für Tests: Plugin-Cache leeren */
 export function _resetBridge() {
   cache.clear();
