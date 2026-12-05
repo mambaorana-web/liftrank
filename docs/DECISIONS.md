@@ -150,3 +150,9 @@ Web-Apps (PWA) können weder Widgets noch das Home-Symbol ändern – das ist ei
 
 ## 2026-12-05 – 2.7.2: Shop-Widgets als iPhone-Widgets
 - **Gesperrte Anzeige statt Ausblenden**: WidgetKit kann Widget-Arten nicht zur Laufzeit aus der Auswahl nehmen – alle im Widget-Paket registrierten Widgets erscheinen immer. Deshalb zeigen nicht gekaufte Widgets ein Schloss mit Preis; der Kaufstatus kommt mit den Widget-Daten (App Group). Alternative (eigenes Widget-Paket pro Kauf) ist technisch nicht möglich.
+
+## 2026-12-05 – 2.7.3: Registrierung des eigenen Plugins über packageClassList
+- **Belegt:** Im Simulator fehlte „LiftRankNative“ in `Capacitor.PluginHeaders`, obwohl `MainViewController` (mit `capacitorDidLoad` → `registerPluginInstance`) im Storyboard und im Binary steht. Laut Capacitor-Quellcode (8.x, JSExport/registerPluginInstance) hätte das reichen müssen; warum der Header trotzdem fehlte, ist nicht abschließend geklärt.
+- **Entscheidung:** Eintrag in `packageClassList` (gleicher Mechanismus, mit dem die CLI npm-Plugins anmeldet; Klasse über `@objc(LiftRankNativePlugin)` auffindbar) – nachgewiesen wirksam. Muss nach `cap sync` laufen, weil sync die Datei neu schreibt; der iOS-Build bricht ab, wenn der Eintrag fehlt.
+- **Alternativen:** lokales Capacitor-Plugin-Paket (`file:` + Package.swift) – sauberer gegen `cap sync`, aber deutlich mehr Aufwand; nur ViewController-Weg – nachweislich nicht ausreichend.
+- **Offen:** `setAlternateIconName` antwortet im Simulator auf dem CI-Server nicht (ohne Bildschirm, App evtl. nie „aktiv“). Auf dem echten iPhone zu bestätigen.

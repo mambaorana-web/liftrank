@@ -228,25 +228,38 @@ public class LiftRankNativePlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve(["ok": true])
     }
 
-    /// name = nil oder "" → Standard-Symbol (Klassik)
+    /// name = nil oder "" → Standard-Symbol (Klassik).
+    /// iOS wechselt das Symbol nur, wenn die App im Vordergrund aktiv ist – sonst wird bis zum Aktivwerden gewartet.
     @objc func setAppIcon(_ call: CAPPluginCall) {
         let requested = call.getString("name")
         let target: String? = (requested == nil || requested!.isEmpty) ? nil : requested
         DispatchQueue.main.async {
-            let app = UIApplication.shared
-            guard app.supportsAlternateIcons else {
-                call.resolve(["changed": false, "reason": "nicht unterstützt"])
-                return
+            let run: () -> Void = {
+                let app = UIApplication.shared
+                guard app.supportsAlternateIcons else {
+                    call.resolve(["changed": false, "reason": "nicht unterstützt"])
+                    return
+                }
+                if app.alternateIconName == target {
+                    call.resolve(["changed": false])
+                    return
+                }
+                app.setAlternateIconName(target) { error in
+                    if let error = error {
+                        call.reject(error.localizedDescription)
+                    } else {
+                        call.resolve(["changed": true])
+                    }
+                }
             }
-            if app.alternateIconName == target {
-                call.resolve(["changed": false])
-                return
-            }
-            app.setAlternateIconName(target) { error in
-                if let error = error {
-                    call.reject(error.localizedDescription)
-                } else {
-                    call.resolve(["changed": true])
+            if UIApplication.shared.applicationState == .active {
+                run()
+            } else {
+                var token: NSObjectProtocol?
+                token = NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+                    if let t = token { NotificationCenter.default.removeObserver(t) }
+                    token = nil
+                    run()
                 }
             }
         }

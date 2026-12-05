@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.3 – Eigenes iPhone-Plugin wird gefunden (App-Symbol, Widgets, Teilen, Face ID …)
+- **Ursache (im iOS-Simulator nachgewiesen):** „LiftRankNative“ fehlte in `Capacitor.PluginHeaders`. Ohne Header wirft `registerPlugin` bei jedem Aufruf „plugin is not implemented on ios“ – damit waren Symbolwechsel, Widget-Daten, Ablaufdatum, Teilen-Menü, Face ID, Mediathek-Export und YouTube-Music-Öffnen still kaputt.
+- **Fix:** `scripts/native-setup.mjs` trägt `LiftRankNativePlugin` nach `cap sync` in die `packageClassList` von `ios/App/App/capacitor.config.json` ein – Capacitor registriert es so schon beim Start und schreibt den Header. `MainViewController` meldet nur noch nach, falls es fehlt. `bridge.ts` nutzt ohne Header direkt die rohe Brücke.
+- **Nachweis:** neuer Workflow `ios-diagnose.yml` (Simulator): Header enthält „LiftRankNative“, `getAppIcon`, `getSignature` und `setWidgetData` antworten. Der iOS-Build prüft jetzt bei jedem Lauf, dass das Plugin in der packageClassList steht.
+- Symbolwechsel wartet, bis die App aktiv ist, und meldet nach 10 s eine Zeitüberschreitung statt still zu hängen.
+
 ## 2.7.2 – Shop-Widgets auf dem Home-Bildschirm
 - Die drei Shop-Widgets gibt es jetzt auch als echte iPhone-Widgets: **Rang-Uhr** (klein/groß), **Wochenringe** (klein/mittel), **Nächstes Ziel** (mittel/groß) – zusätzlich zu Rang und Schritte.
 - iOS zeigt alle Widgets einer App immer in der Auswahl. Noch nicht gekaufte zeigen deshalb ein Schloss mit „Im Shop freischalten“ und dem Preis; nach dem Kauf erscheint der Inhalt automatisch (Widget-Daten enthalten `owned`, `rings`, `goals`, `tierColor`).

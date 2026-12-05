@@ -389,6 +389,7 @@ export function iconNameFor(logo: string): string {
 }
 
 let lastIcon: string | null = null;
+const ICON_TIMEOUT_MS = 10_000;
 export type IconResult = 'changed' | 'same' | 'unavailable' | { error: string };
 /** Wechselt das Home-Symbol passend zum gewählten Logo (iOS zeigt dabei einmal einen Hinweis). */
 export async function setAppIcon(logo: string): Promise<IconResult> {
@@ -398,7 +399,10 @@ export async function setAppIcon(logo: string): Promise<IconResult> {
   if (!p || platform() !== 'ios') return 'unavailable';
   lastIcon = name;
   try {
-    const r = await p.setAppIcon({ name });
+    const r = await Promise.race([
+      p.setAppIcon({ name }),
+      new Promise<never>((_, rej) => setTimeout(() => rej(new Error('iOS hat nicht geantwortet (Zeitüberschreitung)')), ICON_TIMEOUT_MS)),
+    ]);
     return r?.changed ? 'changed' : 'same';
   } catch (e) {
     lastIcon = null;
