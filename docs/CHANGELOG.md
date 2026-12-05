@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.7.2 – Shop-Widgets auf dem Home-Bildschirm
+- Die drei Shop-Widgets gibt es jetzt auch als echte iPhone-Widgets: **Rang-Uhr** (klein/groß), **Wochenringe** (klein/mittel), **Nächstes Ziel** (mittel/groß) – zusätzlich zu Rang und Schritte.
+- iOS zeigt alle Widgets einer App immer in der Auswahl. Noch nicht gekaufte zeigen deshalb ein Schloss mit „Im Shop freischalten“ und dem Preis; nach dem Kauf erscheint der Inhalt automatisch (Widget-Daten enthalten `owned`, `rings`, `goals`, `tierColor`).
+- Wochenringe und Nächstes Ziel rechnen in App und Widget mit denselben Funktionen (`weekRings`, `nextGoals` in src/native/widgets.ts).
+- Rang-Widget: „Rang“ statt „RANG“.
+- **App-Symbol**: Das aktive Shop-Logo wird zum Home-Bildschirm-Symbol (gab es schon). Neu: Lehnt iOS den Wechsel ab, erscheint eine Meldung mit dem Grund; der Shop-Hinweis bei Logos erklärt das in der App richtig (statt der Safari-Anleitung). Symbole ohne Alphakanal gespeichert.
+
 ## 2.7.1 – Verbergen nach Wahl, Favoriten-Stern, Meldungen immer vorne
 - **Verbergen** im Foto-Editor neu: statt eines festen Balkens frei verschieb- und skalierbare Formen (Oval, Balken – beliebig viele), Pinsel zum Übermalen und Radierer; Rückgängig und „Alles entfernen“. Vier Looks mit weicher Kante: Weich, Verpixelt (Mosaik), Milchglas, Nachtblau mit Gold-Linie. Live-Vorschau entspricht exakt dem gespeicherten Bild (`src/photos/cover.ts`).
 - **Galerie**: Stern unten rechts auf jedem Bild markiert direkt einen Favoriten (mit Funkeln). Das Datenschutz-Popup vor dem ersten Foto und der Kasten „Gut zu wissen“ sind entfallen – „+ Foto“ führt direkt zur Aufnahme.

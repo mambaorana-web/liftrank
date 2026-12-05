@@ -147,3 +147,6 @@ Web-Apps (PWA) können weder Widgets noch das Home-Symbol ändern – das ist ei
 ## 2026-12-05 · Toasts per Portal über allen Fenstern
 - **Entscheidung:** `ToastHost` rendert per `createPortal` in `<body>` mit `z-index: 150` (über Sheets 61 und Vollbild 120, unter Rang-Feier 200).
 - **Begründung:** `#root` bildet eine eigene Stapelebene (`z-index: 1`); Sheets liegen als Portal darüber, deshalb waren Meldungen hinter offenen Fenstern unsichtbar (z. B. fehlender Health-Zugriff).
+
+## 2026-12-05 – 2.7.2: Shop-Widgets als iPhone-Widgets
+- **Gesperrte Anzeige statt Ausblenden**: WidgetKit kann Widget-Arten nicht zur Laufzeit aus der Auswahl nehmen – alle im Widget-Paket registrierten Widgets erscheinen immer. Deshalb zeigen nicht gekaufte Widgets ein Schloss mit Preis; der Kaufstatus kommt mit den Widget-Daten (App Group). Alternative (eigenes Widget-Paket pro Kauf) ist technisch nicht möglich.

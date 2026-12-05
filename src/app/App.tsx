@@ -46,7 +46,10 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
   }, [s.ready, s.profile.onboarded]);
   // Native iOS-App: Home-Symbol passend zum Logo, Daten für die Widgets (leicht verzögert, damit schnelle Eingaben nicht jedes Mal rechnen)
   useEffect(() => {
-    if (s.ready && isNative()) setAppIcon(s.wallet.logo);
+    if (!s.ready || !isNative()) return;
+    setAppIcon(s.wallet.logo).then((r) => {
+      if (typeof r === 'object') toast(`Home-Symbol konnte nicht gewechselt werden: ${r.error}`, undefined, 6000);
+    });
   }, [s.ready, s.wallet.logo]);
   useEffect(() => {
     if (!s.ready || !isNative()) return;

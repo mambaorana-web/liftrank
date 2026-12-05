@@ -8,6 +8,7 @@ import { haptic, Segmented, Sheet, Switch, toast } from '../components/kit';
 import { CoinIcon } from '../components/Coins';
 import { RankBadge } from '../components/RankBadge';
 import { NextGoal, RankWatch, WeekRings } from '../components/Widgets';
+import { isNative } from '../../native/bridge';
 
 type Tab = 'theme' | 'logo' | 'widget' | 'extra';
 const TABS: { value: Tab; label: string }[] = [
@@ -22,6 +23,11 @@ const NOTE: Record<ItemKind, string> = {
   widget: 'Web-Apps können keine echten iPhone- oder Windows-Widgets anlegen – deine Widgets erscheinen oben auf der Startseite „Training“.',
   extra: 'Streak-Schutz wird automatisch verbraucht, wenn du einen Tag verpasst.',
 };
+/** In der iPhone-App gibt es echte Home-Bildschirm-Widgets – gekaufte schalten sich dort frei. */
+const NATIVE_LOGO_NOTE =
+  'Das aktive Logo wird auch dein Home-Bildschirm-Symbol: Einfach „Aktivieren“ tippen – iOS bestätigt den Wechsel kurz mit einem Hinweis.';
+const NATIVE_WIDGET_NOTE =
+  'Gekaufte Widgets erscheinen oben auf der Startseite „Training“ und als echtes iPhone-Widget: Home-Bildschirm lange drücken → + → LiftRank → Rang-Uhr, Wochenringe oder Nächstes Ziel. Noch nicht gekaufte zeigen dort ein Schloss.';
 
 function ThemePreview({ id }: { id: string }) {
   return (
@@ -113,7 +119,7 @@ export function Shop() {
         <div className="mt">
           <Segmented value={tab} onChange={setTab} options={TABS} label="Kategorie" />
         </div>
-        <p className="muted small" style={{ margin: '12px 2px' }}>{NOTE[tab]}</p>
+        <p className="muted small" style={{ margin: '12px 2px' }}>{isNative() && tab === 'widget' ? NATIVE_WIDGET_NOTE : isNative() && tab === 'logo' ? NATIVE_LOGO_NOTE : NOTE[tab]}</p>
         <div className="shop-grid">
           {items.map((it) => {
             const owned = it.kind === 'extra' ? false : w.owned.includes(it.id);

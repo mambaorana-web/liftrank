@@ -346,16 +346,21 @@ export function iconNameFor(logo: string): string {
 }
 
 let lastIcon: string | null = null;
+export type IconResult = 'changed' | 'same' | 'unavailable' | { error: string };
 /** Wechselt das Home-Symbol passend zum gewählten Logo (iOS zeigt dabei einmal einen Hinweis). */
-export function setAppIcon(logo: string): void {
+export async function setAppIcon(logo: string): Promise<IconResult> {
   const name = iconNameFor(logo);
-  if (name === lastIcon) return;
+  if (name === lastIcon) return 'same';
   const p = plugin<LiftRankNativePlugin>('LiftRankNative');
-  if (!p || platform() !== 'ios') return;
+  if (!p || platform() !== 'ios') return 'unavailable';
   lastIcon = name;
-  p.setAppIcon({ name })?.catch?.(() => {
+  try {
+    const r = await p.setAppIcon({ name });
+    return r?.changed ? 'changed' : 'same';
+  } catch (e) {
     lastIcon = null;
-  });
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
 }
 
 /** Nur für Tests */

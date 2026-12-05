@@ -131,6 +131,11 @@ test('Widgets und Home-Symbol: nur in der iOS-App, ohne doppelte Aufrufe', async
   _resetNativeExtras();
   pushWidgetData('{"b":1}');
   assert.equal(calls.length, 4);
+  // Fehler von iOS kommen als { error } zurück, damit die App eine Meldung zeigen kann
+  g.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: { LiftRankNative: { setAppIcon: async () => { throw new Error('Symbol fehlt'); } } } };
+  _resetBridge();
+  _resetNativeExtras();
+  assert.deepEqual(await setAppIcon('lorbeer'), { error: 'Symbol fehlt' });
   delete g.Capacitor;
   _resetBridge();
   _resetNativeExtras();

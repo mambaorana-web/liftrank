@@ -1,33 +1,16 @@
 import { useId } from 'react';
 import { useOverview } from '../../app/hooks';
 import { useAppState } from '../../app/store';
-import { dayNumber } from '../../rewards/schedule';
 import { TIERS, tierFor } from '../../ranking/tiers';
-import { fmtKg, todayStr } from '../format';
+import { fmtKg } from '../format';
 import { RankBadge } from './RankBadge';
+import { weekRings } from '../../native/widgets';
 
-function weekStart(): number {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return d.getTime();
-}
 
 // ======================================================================== Wochenringe
 export function WeekRings() {
   const s = useAppState();
-  const ws = weekStart();
-  const done = s.workouts.filter((w) => !w.deletedAt && w.endedAt && w.startedAt >= ws);
-  const sets = done.reduce((a, w) => a + w.exercises.reduce((b, we) => b + we.sets.filter((x) => x.type !== 'warmup').length, 0), 0);
-  const today = todayStr();
-  const mondayIdx = dayNumber(todayStr(new Date(ws)));
-  const last = s.wallet.lastClaimDate ? dayNumber(s.wallet.lastClaimDate) : -1;
-  const daysThisWeek = last >= mondayIdx && dayNumber(today) - last <= 1 ? Math.min(s.wallet.streak, last - mondayIdx + 1) : 0;
-  const rings = [
-    { label: 'Trainings', v: done.length, goal: s.profile.streakTarget, color: 'var(--gold-2)' },
-    { label: 'Arbeitssätze', v: sets, goal: 40, color: '#5fd6c9' },
-    { label: 'Login-Tage', v: daysThisWeek, goal: 7, color: '#ff7a4d' },
-  ];
+  const rings = weekRings(s).map((r, i) => (i === 0 ? { ...r, color: 'var(--gold-2)' } : r));
   return (
     <div className="card widget" data-testid="widget-ringe">
       <div className="row" style={{ gap: 18 }}>

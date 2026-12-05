@@ -32,3 +32,24 @@ test('Native iOS-Dateien: Plugin-Name, Methoden und Widget-Daten passen zur Web-
     readFileSync(`native/ios/icons/icon-${id}@3x.png`);
   }
 });
+
+test('Shop-Widgets: nur gekaufte sind freigeschaltet, Ringe und Ziele sind dabei', () => {
+  const s = getState();
+  const none = buildWidgetSnapshot({ ...s, wallet: { ...s.wallet, owned: ['klassik'] } }, new Date(2026, 11, 4, 12));
+  assert.deepEqual(none.owned, []);
+  assert.deepEqual(Object.keys(none.prices).sort(), ['ringe', 'uhr', 'ziel']);
+  assert.equal(none.rings.length, 3);
+  assert.deepEqual(none.rings.map((r) => r.label), ['Trainings', 'Arbeitssätze', 'Login-Tage']);
+  assert.ok(none.rings.every((r) => /^#[0-9a-fA-F]{6}$/.test(r.color)), 'Ringfarben als Hex (Swift liest nur #RRGGBB)');
+  assert.ok(/^#[0-9a-fA-F]{6}$/.test(none.tierColor));
+  const some = buildWidgetSnapshot({ ...s, wallet: { ...s.wallet, owned: ['klassik', 'uhr', 'ringe', 'krone'] } }, new Date(2026, 11, 4, 12));
+  assert.deepEqual(some.owned.sort(), ['ringe', 'uhr']);
+});
+
+test('Shop-Widgets sind im iOS-Widget-Paket registriert und zeigen gesperrt einen Shop-Hinweis', () => {
+  const widget = readFileSync('native/ios/Widget/LiftRankWidget.swift', 'utf8');
+  for (const w of ['WatchWidget()', 'RingsWidget()', 'GoalWidget()']) assert.ok(widget.includes(w), w);
+  for (const id of ['"uhr"', '"ringe"', '"ziel"']) assert.ok(widget.includes(`isOwned(${id})`), id);
+  assert.match(widget, /Im Shop freischalten/);
+  assert.ok(!widget.includes('Text("RANG")'), 'keine Großbuchstaben-Labels');
+});
