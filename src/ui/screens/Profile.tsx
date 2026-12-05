@@ -12,6 +12,7 @@ import { InstallGuide, isInstalled } from './Onboarding';
 import { CoinPill, openShop } from '../components/Coins';
 import { Flame, flameStage } from '../components/Flame';
 import { navigate } from '../../app/router';
+import { play, setSoundEnabled } from '../sound';
 
 export async function saveFile(name: string, text: string, mime: string): Promise<boolean> {
   const file = new File([text], name, { type: mime });
@@ -157,6 +158,7 @@ export function ProfileScreen() {
           <NumberField value={p.streakTarget} step={1} min={1} max={7} onChange={(v) => updateProfile({ streakTarget: Math.round(v ?? 2) })} ariaLabel="Streak-Ziel" />
         </div>
         <Switch on={p.celebrateRankUps} onChange={(v) => updateProfile({ celebrateRankUps: v })} label="Animation bei Rang-Aufstieg" />
+        <Switch on={p.sound !== false} onChange={(v) => { setSoundEnabled(v); updateProfile({ sound: v }); if (v) play('success'); }} label="Töne" />
         <div className="grid2">
           <button className="btn" onClick={() => setDevices(true)}><Icon name="gear" /> Geräte prüfen</button>
           <button className="btn" onClick={() => navigate('uebungen')}><Icon name="list" /> Übungen</button>

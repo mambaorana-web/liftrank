@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.0 – Hammer-Strength-Geräte, Rang-Galerie, neue Abzeichen, Töne
+- **57 Hammer-Strength-Geräte** (Plate-Loaded, Select, MTS) im neuen Bereich „Hammer-Strength-Geräte“, nach Muskelgruppen sortiert; jedes Gerät per Knopf in „Mein Gym“ übernehmbar. 2000-Ziele aus den eigenen Zielen skaliert (Steckgewicht 2,35 × Median, Scheiben 2,8 × Median), Referenzdaten für 22 neue Übungen von Strength Level (u. a. Hack Squat, Beinpresse, Maschinen-Schulterdrücken, Maschinen-Rudern, Beinstrecker/-beuger, Waden, Ab-/Adduktoren).
+- **Rang-Galerie** im Ranking: eine Karte pro Übung mit Stufe, Elo, Abzeichen, bestem Satz (kg und Wdh.), Fortschrittsbalken und Abstand zur nächsten Unterstufe; Suche und Muskelgruppen-Filter.
+- **Neue Rang-Abzeichen**: jede Stufe mit eigenem Ornament – Nieten (Eisen), Lorbeer (Bronze), Klingen (Silber), Flügel und Krone (Gold), Edelstein (Platin), Kristalle (Diamant), Hörner (Meister), Strahlenkranz (Legende). Animiert: Lichtreflex, Flügelschlag, funkelnder Stein, Strahlen.
+- **Rang-Aufstieg** neu inszeniert: Flügel entfalten sich, Druckwelle und Lichtblitz genau beim Kino-Schlag; deckt jetzt die ganze App ab.
+- **Töne** (live synthetisiert, abschaltbar unter Profil → Töne): Hantelscheiben-Klirren beim Abhaken, Glocken beim Pausenende, Münzen, Freischalten, Rekord-Arpeggio, Flammen-Rauschen, Kino-Schlag beim Aufstieg.
+- **Animationen**: Druckwelle und Funken beim Satz-Abhaken, federnde Tab-Symbole, gestaffeltes Einblenden der Galerie-Karten.
+
 ## 2.3.1 – Keine Installationshinweise mehr, wenn LiftRank schon als App läuft
 - In der iPhone-App (AltStore) und in der installierten Web-App entfällt der Einführungsschritt „Fast fertig“ (Installationsanleitung) und der Profil-Eintrag „Auf dem Gerät installieren“. Im normalen Browser bleiben beide.
 - Neuer E2E-Test `e2e/installed.mjs`.

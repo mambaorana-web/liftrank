@@ -14,6 +14,7 @@ import { CinematicsHost } from '../ui/components/Cinematics';
 import { startHealthAutoSync } from '../steps/sync';
 import { isNative, pushWidgetData, setAppIcon } from '../native/bridge';
 import { buildWidgetSnapshot } from '../native/widgets';
+import { setSoundEnabled } from '../ui/sound';
 import { Onboarding } from '../ui/screens/Onboarding';
 import { CineBackground, Intro } from '../ui/components/Cinema';
 import { DailyReward } from '../ui/components/DailyReward';
@@ -27,6 +28,7 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
   useEffect(() => {
     if (s.ready) applyAppearance(s.wallet.theme, s.wallet.logo);
   }, [s.ready, s.wallet.theme, s.wallet.logo]);
+  useEffect(() => setSoundEnabled(s.profile.sound !== false), [s.profile.sound]);
   // Native iOS-App: Home-Symbol passend zum Logo, Daten für die Widgets (leicht verzögert, damit schnelle Eingaben nicht jedes Mal rechnen)
   useEffect(() => {
     if (s.ready && isNative()) setAppIcon(s.wallet.logo);

@@ -46,6 +46,45 @@ tables.smith_machine_incline_bench_press = {
   rows: derivedRows,
 };
 
+// Nur 75-kg-Zeile bekannt: Körpergewichts-Verlauf einer verwandten Tabelle übernehmen (stufenweise Verhältnisse)
+const LOWER = new Set<string>(['sled_leg_press']);
+const avgProfile = (keys: string[]) => tables[keys[0]].rows.map((r, idx) => {
+  const out = [r[0]] as number[];
+  for (let i = 1; i < 6; i++) {
+    const ratios = keys.map((k) => tables[k].rows[idx][i] / tables[k].rows.find((x) => x[0] === 75)![i]);
+    out.push(ratios.reduce((a, b) => a + b, 0) / ratios.length);
+  }
+  return out;
+});
+const profiles = { upper: avgProfile(['chest_press', 'lat_pulldown', 'seated_cable_row', 'machine_chest_fly']), lower: avgProfile(['sled_leg_press']) };
+for (const [key, r] of Object.entries(raw.ref75 ?? {}) as [string, { name: string; url: string; profile: 'upper' | 'lower'; row75: number[] }][]) {
+  if (key.startsWith('_')) continue;
+  if (r.profile === 'lower') LOWER.add(key);
+  tables[key] = {
+    name: r.name,
+    url: r.url,
+    sample: `Strength Level, 75-kg-Zeile; andere Körpergewichte mit dem ${r.profile === 'upper' ? 'Oberkörper-Maschinen' : 'Beinpressen'}-Verlauf skaliert`,
+    rows: profiles[r.profile].map((p) => [p[0], ...r.row75.map((v, i) => Math.round(v * p[i + 1] * 10) / 10)] as Row),
+  };
+}
+const ratioTable = (key: string, name: string, base: string, num: string, den: string) => {
+  tables[key] = {
+    name,
+    url: [tables[base].url, tables[num].url, tables[den].url].join(' | '),
+    sample: `Abgeleitet: ${base} × (${num} ÷ ${den}) je Körpergewicht und Stufe`,
+    rows: tables[base].rows.map((r, idx) => [r[0], ...[1, 2, 3, 4, 5].map((i) => Math.round(r[i] * (tables[num].rows[idx][i] / tables[den].rows[idx][i]) * 10) / 10)] as Row),
+  };
+};
+ratioTable('machine_incline_press', 'Schrägbankdrücken an der Maschine (abgeleitet)', 'chest_press', 'incline_bench_press', 'bench_press');
+ratioTable('machine_decline_press', 'Negativdrücken an der Maschine (abgeleitet)', 'chest_press', 'decline_bench_press', 'bench_press');
+tables.machine_super_incline_press = {
+  name: 'Steiles Schrägdrücken an der Maschine (abgeleitet)',
+  url: [tables.chest_press.url, tables.machine_shoulder_press.url].join(' | '),
+  sample: 'Abgeleitet: geometrisches Mittel aus Maschinen-Schrägbank und Maschinen-Schulterdrücken',
+  rows: tables.machine_incline_press.rows.map((r, idx) => [r[0], ...[1, 2, 3, 4, 5].map((i) => Math.round(Math.sqrt(r[i] * tables.machine_shoulder_press.rows[idx][i]) * 10) / 10)] as Row),
+};
+const DERIVED = new Set(['smith_machine_incline_bench_press', 'machine_incline_press', 'machine_decline_press', 'machine_super_incline_press']);
+
 const upper = raw.ageFactors.upperBody as number;
 const out: Record<string, unknown> = {};
 for (const [key, t] of Object.entries(tables)) {
@@ -57,11 +96,12 @@ for (const [key, t] of Object.entries(tables)) {
     name: t.name,
     url: t.url,
     sample: t.sample,
-    derived: key === 'smith_machine_incline_bench_press',
+    derived: DERIVED.has(key) || !!raw.ref75?.[key],
+    lower: LOWER.has(key),
     fit75: { mu: +fit.mu.toFixed(4), sigma: +fit.sigma.toFixed(4), maxResidualLn: +fit.maxResidual.toFixed(4) },
     groups: {
       men_all: toLn(t.rows, 1),
-      men_age17: toLn(t.rows, upper),
+      men_age17: toLn(t.rows, LOWER.has(key) ? (raw.ageFactors.lowerBody as number) : upper),
     },
     rows: t.rows,
   };

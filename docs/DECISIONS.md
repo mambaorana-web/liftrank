@@ -108,3 +108,10 @@ Format: Datum · Entscheidung · Begründung · Alternativen
 
 ## Eigene native iOS-App für den Eigengebrauch (2.3.0)
 Web-Apps (PWA) können weder Widgets noch das Home-Symbol ändern – das ist eine iOS-Grenze. Deshalb: Capacitor-App + WidgetKit, gebaut per GitHub Actions (kein Mac), installiert über AltStore. Datenübernahme per Backup-Datei, da die native App eine eigene Datenbank hat. App-Group-Kennung wird zur Laufzeit aus `ALTAppGroups` gelesen, weil AltStore sie anpasst. HealthKit ist im Workflow abschaltbar, falls die kostenlose Apple-ID es ablehnt.
+
+## 2026-12-05 – Hammer-Strength-Katalog und skalierte 2000-Ziele (2.4.0)
+- **Entscheidung:** 57 Hammer-Strength-Geräte (Plate-Loaded, Select, MTS laut Life-Fitness-Katalog) als eigener Bereich „Hammer-Strength-Geräte“; per Knopf in „Mein Gym“ übernehmbar. Geräte, die schon in „Mein Gym“ stehen, sind nicht doppelt drin.
+- **Ziele:** Aus den eigenen Zielen des Nutzers abgeleitet. Ziel-1RM ÷ Median (Strength Level, 75 kg): Butterfly 2,30, Rudern 2,33, Latzug 2,39 → Steckgewicht **2,35**; Brustpresse 3,14, Preacher-Maschine 2,42 → Scheiben **2,8**. Neues Ziel = Faktor × Median × 0,75 (10 Wdh.), gerundet. Damit ist 2000 bei jedem neuen Gerät ungefähr gleich weit vom Durchschnitt entfernt wie bei den eigenen Geräten.
+- **Referenzdaten:** Für 21 neue Übungen nur die 75-kg-Zeile von Strength Level abgerufen (2026-12-05); andere Körpergewichte mit dem Verlauf der Oberkörper-Maschinen bzw. der Sled Leg Press (vollständige Tabelle) skaliert. Abgeleitet: Maschinen-Schrägbank/-Negativ = Brustpresse × (Schrägbank bzw. Negativ ÷ Bankdrücken); Super-Incline = geometrisches Mittel aus Maschinen-Schrägbank und Maschinen-Schulterdrücken. Beine nutzen den Altersfaktor 0,94.
+- **Ohne Daten:** Pullover (Median geschätzt 65 kg ≈ 0,8 × Latzug), kniender Beinbeuger (halber liegender Beinbeuger), Crunch-Maschinen (kein Rang, wie bisher). Konfidenz „niedrig“.
+- **Alternativen:** Feste Werte von Hand (nicht nachvollziehbar); eine Skala für alle Geräte (passt nicht zu den unterschiedlich harten eigenen Zielen bei Steckgewicht und Scheiben).

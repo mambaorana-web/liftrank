@@ -3,27 +3,6 @@ import { setRest, useAppState } from '../../app/store';
 import { fmtClock } from '../format';
 import { haptic, useNow } from './kit';
 
-function beep() {
-  try {
-    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return;
-    const ctx = new AC();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = 'sine';
-    o.frequency.value = 880;
-    g.gain.setValueAtTime(0.0001, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
-    o.connect(g).connect(ctx.destination);
-    o.start();
-    o.stop(ctx.currentTime + 0.4);
-    setTimeout(() => ctx.close(), 600);
-  } catch {
-    /* kein Audio */
-  }
-}
-
 /** Pausentimer: zeitstempelbasiert, läuft also auch weiter, wenn die App kurz im Hintergrund war. */
 export function RestBar() {
   const { rest } = useAppState();
@@ -34,8 +13,7 @@ export function RestBar() {
     if (!rest) return;
     if (left <= 0 && fired.current !== rest.endsAt) {
       fired.current = rest.endsAt;
-      haptic('success');
-      beep();
+      haptic('success', 'timer');
       const t = setTimeout(() => setRest(null), 2500);
       return () => clearTimeout(t);
     }

@@ -5,12 +5,13 @@ import { MUSCLE_GROUPS, type MuscleGroup } from '../../data/types';
 import { eloHistory } from '../../ranking/engine';
 import { AGE_FACTOR, hasStandard, STANDARDS_VERSION } from '../../ranking/standards';
 import { TIERS } from '../../ranking/tiers';
-import { fmtKg, fmtPct } from '../format';
+import { fmtKg } from '../format';
 import { Icon } from '../icons';
-import { AnimatedNumber, ConfidenceChip, Empty, Segmented, Sheet } from '../components/kit';
+import { AnimatedNumber, Empty, Segmented, Sheet } from '../components/kit';
 import { BodyMap } from '../components/BodyMap';
 import { LineChart } from '../components/LineChart';
-import { RankBadge } from '../components/RankBadge';
+import { RankBadge, tierRgba } from '../components/RankBadge';
+import { primaryOf } from './Exercises';
 import { ExerciseDetail } from './ExerciseDetail';
 import { navigate } from '../../app/router';
 
@@ -37,8 +38,6 @@ export function RankingScreen() {
   const [group, setGroup] = useState<MuscleGroup | null>(null);
   const overallHist = useMemo(() => eloHistory(rankCtx(s), { kind: 'overall' }), [s.workouts, s.profile.comparisonMode, s.bodyweights, s.equipment, s.exercises]);
 
-  const ranked = s.exercises.filter((e) => ov.exercises[e.id]).sort((a, b) => ov.exercises[b.id].elo - ov.exercises[a.id].elo);
-  const unranked = s.exercises.filter((e) => !ov.exercises[e.id] && e.section === 'mein-gym' && !e.archived && !e.deletedAt);
   const groupElos = Object.fromEntries(Object.entries(ov.groups).map(([k, v]) => [k, v!.elo])) as Partial<Record<MuscleGroup, number>>;
   const missingLabels = ov.overall?.missing.map((m) => MUSCLE_GROUPS.find((g) => g.id === m)!.label) ?? [];
   const legsMissing = !!ov.overall?.missing.includes('beine');
@@ -67,7 +66,7 @@ export function RankingScreen() {
         <>
           <div className="card glow mt" style={{ ['--glow' as string]: ov.overall.tier.tier.glow + '40' }} data-testid="overall">
             <div className="hero" style={{ ['--tier' as string]: ov.overall.tier.tier.glow }}>
-              <RankBadge info={ov.overall.tier} size={104} glow halo />
+              <RankBadge info={ov.overall.tier} size={118} glow animated />
               <div style={{ flex: 1 }}>
                 <div className="muted small">Gesamtrang</div>
                 <div className="elo">
@@ -132,43 +131,8 @@ export function RankingScreen() {
             })}
           </div>
 
-          <div className="section-title">Übungen</div>
-          <div className="card flush" data-testid="exercise-ranks">
-            {ranked.map((e) => {
-              const r = ov.exercises[e.id];
-              return (
-                <button key={e.id} className="rank-row" onClick={() => setDetail(e.id)}>
-                  <RankBadge info={r.tier} size={42} />
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.name}</div>
-                    <div className="muted small" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {r.tier.label}{r.scaleOnly ? '' : ` · stärker als ${fmtPct(r.percentile)} %`}{r.next ? ` · +${fmtKg(r.next.delta)} kg bis ${r.next.label}` : ''}
-                    </div>
-                    <div style={{ marginTop: 4 }}><ConfidenceChip c={r.confidence} /></div>
-                  </div>
-                  <div className="elo-s">{r.elo}</div>
-                </button>
-              );
-            })}
-          </div>
-        </>
-      )}
-
-      {unranked.length > 0 && (
-        <>
-          <div className="section-title">Noch ohne Rang</div>
-          <div className="card flush list">
-            {unranked.map((e) => (
-              <button key={e.id} className="list-item" onClick={() => setDetail(e.id)}>
-                <RankBadge unranked size={34} />
-                <div className="grow">
-                  <div className="title">{e.name}</div>
-                  <div className="meta">{hasStandard(e.standardsKey) ? 'Noch kein Arbeitssatz in den letzten 4 Wochen' : 'Keine Vergleichsdaten'}</div>
-                </div>
-                <Icon name="chevron" className="chev" />
-              </button>
-            ))}
-          </div>
+          <div className="section-title">Rang-Galerie</div>
+          <RankGallery onOpen={setDetail} />
         </>
       )}
 
@@ -191,7 +155,7 @@ function GroupSheet({ group, onClose, onOpenExercise }: { group: MuscleGroup | n
     <Sheet open={!!group} onClose={onClose} title={g.label}>
       {gr ? (
         <div className="hero mb" style={{ ['--tier' as string]: gr.tier.tier.glow }}>
-          <RankBadge info={gr.tier} size={72} glow halo />
+          <RankBadge info={gr.tier} size={96} glow animated />
           <div>
             <div className="elo num" style={{ fontSize: 44 }}>{gr.elo}</div>
             <div className="tier-name" style={{ color: gr.tier.tier.glow }}>{gr.tier.label}</div>
@@ -258,5 +222,76 @@ export function RankingInfo({ open, onClose }: { open: boolean; onClose: () => v
         </p>
       </div>
     </Sheet>
+  );
+}
+
+/** Rang-Galerie: eine Karte pro Übung mit Stufe, Elo, Abzeichen, bestem Satz (kg × Wdh.) und Fortschritt zur nächsten Unterstufe. */
+export function RankGallery({ onOpen }: { onOpen: (id: string) => void }) {
+  const s = useAppState();
+  const ov = useOverview();
+  const [q, setQ] = useState('');
+  const [group, setGroup] = useState<MuscleGroup | 'alle'>('alle');
+  const fits = (e: (typeof s.exercises)[number]) => !e.deletedAt && !e.archived && e.name.toLowerCase().includes(q.toLowerCase()) && (group === 'alle' || primaryOf(e) === group);
+  const ranked = s.exercises.filter((e) => ov.exercises[e.id] && fits(e)).sort((a, b) => ov.exercises[b.id].elo - ov.exercises[a.id].elo);
+  const open = s.exercises.filter((e) => !ov.exercises[e.id] && e.section === 'mein-gym' && fits(e));
+  const groupsWithData = MUSCLE_GROUPS.filter((g) => s.exercises.some((e) => (ov.exercises[e.id] || e.section === 'mein-gym') && primaryOf(e) === g.id));
+  return (
+    <>
+      <div style={{ position: 'relative' }}>
+        <input className="input" placeholder="Übung suchen …" value={q} onChange={(e) => setQ(e.target.value)} style={{ paddingLeft: 42 }} aria-label="Übung in der Galerie suchen" />
+        <span style={{ position: 'absolute', left: 14, top: 14, color: 'var(--faint)' }}><Icon name="search" size={20} /></span>
+      </div>
+      <div className="gallery-tools">
+        {(['alle', ...groupsWithData.map((g) => g.id)] as (MuscleGroup | 'alle')[]).map((g) => (
+          <button key={g} className={'chip' + (group === g ? ' accent' : '')} style={{ padding: '8px 13px', fontSize: 13, flex: 'none' }} onClick={() => setGroup(g)}>
+            {g === 'alle' ? 'Alle' : MUSCLE_GROUPS.find((x) => x.id === g)!.label}
+          </button>
+        ))}
+      </div>
+      <div className="gallery" data-testid="exercise-ranks">
+        {ranked.map((e, i) => {
+          const r = ov.exercises[e.id];
+          const t = r.tier.tier;
+          return (
+            <button
+              key={e.id}
+              className="rcard"
+              data-testid={`rcard-${e.id}`}
+              onClick={() => onOpen(e.id)}
+              style={{
+                ['--i' as string]: Math.min(i, 12),
+                ['--rc-top' as string]: tierRgba(t.color, 0.62),
+                ['--rc-mid' as string]: tierRgba(t.color, 0.2),
+                ['--rc-line' as string]: tierRgba(t.glow, 0.5),
+                ['--rc-glow' as string]: tierRgba(t.glow, 0.55),
+                ['--rc-accent' as string]: t.glow,
+                ['--rc-text' as string]: t.id === 'eisen' ? 'var(--text)' : t.glow,
+              }}
+            >
+              <div className="rc-tier">{r.tier.label}</div>
+              <div className="rc-elo">{r.elo} Elo</div>
+              <div className="rc-badge"><RankBadge info={r.tier} size={112} ornate animated={i < 8} /></div>
+              <div className="rc-name" style={{ color: 'var(--text)' }}>{e.name}</div>
+              <div className="rc-sets">
+                <div><div className="l">Kg</div><div className="v kg">{fmtKg(r.best.weight)}</div></div>
+                <div><div className="l">Wdh.</div><div className="v reps">{r.best.reps}</div></div>
+              </div>
+              <div className="rc-bar" aria-label={`Fortschritt ${Math.round(r.tier.progress * 100)} %`}><i style={{ width: `${Math.max(4, Math.round(r.tier.progress * 100))}%` }} /></div>
+              <div className="rc-next">{r.next ? `+${fmtKg(r.next.delta)} kg bis ${r.next.label}` : r.elo >= 2000 ? 'Ziel erreicht' : `${2000 - r.elo} Elo bis 2000`}</div>
+            </button>
+          );
+        })}
+        {open.map((e, i) => (
+          <button key={e.id} className="rcard unranked" onClick={() => onOpen(e.id)} style={{ ['--i' as string]: Math.min(ranked.length + i, 12) }}>
+            <div className="rc-tier">Noch ohne Rang</div>
+            <div className="rc-elo">–</div>
+            <div className="rc-badge"><RankBadge unranked size={84} /></div>
+            <div className="rc-name">{e.name}</div>
+            <div className="rc-next">{hasStandard(e.standardsKey) || e.eloCapWeight ? 'Arbeitssatz loggen' : 'Keine Vergleichsdaten'}</div>
+          </button>
+        ))}
+      </div>
+      {!ranked.length && !open.length && <div className="muted center mt2">Keine Übung passt zu deiner Suche.</div>}
+    </>
   );
 }

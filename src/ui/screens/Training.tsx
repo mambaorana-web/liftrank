@@ -1,4 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { play } from '../sound';
 import {
   activeWorkout, awardTrainingCoins, discardWorkout, finishWorkout, getState, historyFor, lastSetsFor, newSet, setRest, templateFromWorkout, updateWorkout, useAppState,
 } from '../../app/store';
@@ -165,9 +167,9 @@ function ActiveWorkout({ w, onFinished }: { w: Workout; onFinished: (d: SummaryD
       toast('Training verworfen – keine Sätze abgehakt.');
       return;
     }
-    haptic('success');
     const after = computeOverview(rankCtx(getState()));
     const sum = buildSummary(result, before, after);
+    haptic('success', sum.changes.some((c) => c.before == null || c.after > c.before) ? 'pr' : 'success');
     sum.coins = awardTrainingCoins(todayStr(), sum.changes.filter((c) => c.tierUp));
     onFinished(sum);
   };
@@ -299,7 +301,7 @@ function ExerciseCard({ w, we, index, total, restSeconds }: { w: Workout; we: Wo
       return;
     }
     patchSet(i, { weight, reps, done: true, doneAt: Date.now() });
-    haptic('success');
+    haptic('success', 'check');
     setRest({ endsAt: Date.now() + restSeconds * 1000, duration: restSeconds });
   };
 
@@ -625,7 +627,8 @@ export function ExercisePicker({ open, onClose, onPick }: { open: boolean; onClo
   const list = s.exercises.filter((e) => !e.deletedAt && !e.archived && e.name.toLowerCase().includes(q.toLowerCase()));
   const groups: [string, Exercise[]][] = [
     ['Mein Gym', list.filter((e) => e.section === 'mein-gym')],
-    ['Weitere Übungen', list.filter((e) => e.section !== 'mein-gym')],
+    ['Hammer-Strength-Geräte', list.filter((e) => e.section === 'hammer')],
+    ['Weitere Übungen', list.filter((e) => e.section === 'weitere')],
   ];
   return (
     <Sheet open={open} onClose={onClose} title="Übung hinzufügen">
@@ -688,6 +691,10 @@ function SummarySheet({ data, onClose }: { data: SummaryData; onClose: () => voi
   const s = useAppState();
   const [celebrate, setCelebrate] = useState(s.profile.celebrateRankUps && data.rankUps.length > 0);
   const top = data.rankUps.sort((a, b) => b.elo - a.elo)[0];
+  useEffect(() => {
+    if (celebrate && top) play('rankUp');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [celebrate]);
   return (
     <>
       <Sheet open={!celebrate} onClose={onClose} title="Starkes Training">
@@ -742,19 +749,20 @@ function SummarySheet({ data, onClose }: { data: SummaryData; onClose: () => voi
         <button className="btn primary block mt2" onClick={onClose}>Fertig</button>
         <button className="btn ghost block mt" onClick={() => { onClose(); navigate('ranking'); }}>Zum Ranking</button>
       </Sheet>
-      {celebrate && top && (
+      {celebrate && top && createPortal(
         <div className="celebrate" onClick={() => setCelebrate(false)} role="dialog" aria-label="Rang-Aufstieg" style={{ ['--ray' as string]: tierFor(top.elo).tier.glow + '30' }}>
           <div className="rays" />
           <div className="bars" />
           <Confetti colors={[cssVar('--gold-1'), cssVar('--gold-2'), cssVar('--gold'), tierFor(top.elo).tier.color, tierFor(top.elo).tier.glow]} />
-          <div className="big">
-            <RankBadge elo={top.elo} size={168} glow halo />
+          <div className="big rb-assemble">
+            <RankBadge elo={top.elo} size={200} glow animated ornate />
           </div>
           <div className="eyebrow">Du bist aufgestiegen</div>
           <h2 className="gold-text">{top.label}</h2>
           <div className="who">{top.name}{data.rankUps.length > 1 ? ` und ${data.rankUps.length - 1} weitere` : ''} · {top.elo} Elo</div>
           <button className="btn primary mt2" onClick={() => setCelebrate(false)}>Weiter</button>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

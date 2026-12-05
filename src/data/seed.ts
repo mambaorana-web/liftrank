@@ -1,4 +1,5 @@
 import type { Equipment, Exercise, Profile, Template } from './types';
+import { HAMMER_EQUIPMENT, HAMMER_EXERCISES } from './hammer';
 
 /**
  * Seed-Daten „Mein Gym“ – siehe CLAUDE.md Abschnitt 9.
@@ -276,6 +277,9 @@ export const ELO_CAPS: Record<string, number> = {
   'ex-deadlift': 250,
 };
 for (const e of SEED_EXERCISES) if (ELO_CAPS[e.id] != null) e.eloCapWeight = ELO_CAPS[e.id];
+
+SEED_EQUIPMENT.push(...HAMMER_EQUIPMENT);
+SEED_EXERCISES.push(...HAMMER_EXERCISES);
 
 export const SEED_TEMPLATES: Template[] = [
   {

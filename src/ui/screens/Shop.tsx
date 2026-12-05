@@ -179,7 +179,7 @@ export function Shop() {
               onClick={() => {
                 const r = buyItem(confirm.id);
                 if (!r.ok) return toast(r.reason);
-                haptic('success');
+                haptic('success', 'unlock');
                 toast(confirm.kind === 'extra' ? 'Streak-Schutz gekauft' : `${confirm.name} freigeschaltet`);
                 setConfirm(null);
               }}

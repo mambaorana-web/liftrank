@@ -318,6 +318,7 @@ Bankdrücken (Langhantel), Schrägbankdrücken (Kurzhantel), Schulterdrücken (M
 - `docs/prompts/2026-12-03-coins-und-shop.md` – Coins, Login-Streak & Coin-Shop (umgesetzt in 1.3.0).
 - `docs/prompts/2026-12-03-liftrank-2.0.md` – LiftRank 2.0: Ernährung (Kalorien, Makros, adaptiver Verbrauch, Ernährungsplan, Einkaufsliste, große Lebensmittel-DB + Open Food Facts) und Trainings-Coach (umgesetzt in 2.0.0). Wettbewerbsanalyse: `docs/research/wettbewerb.md`.
 - 2.2: Schritte-Tracker (Apple Health/Health Connect in der App, Live-Zähler im Browser), Serien-Flamme mit 7 Stufen, Kino-Momente.
+- 2.4: 57 Hammer-Strength-Geräte mit skalierten 2000-Zielen (src/data/hammer.ts), Rang-Galerie, neue Abzeichen je Stufe, synthetische Töne (src/ui/sound.ts).
 - 2.1: eigener Barcode-Leser (läuft auf dem iPhone) und App-Store-Vorbereitung mit Capacitor – Anleitung `docs/APPSTORE.md`.
 
 ## 12. Nicht-Ziele (v1)

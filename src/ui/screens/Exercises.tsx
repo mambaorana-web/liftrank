@@ -8,6 +8,11 @@ import { Field, Segmented, Sheet, toast } from '../components/kit';
 import { RankBadge } from '../components/RankBadge';
 import { ExerciseDetail } from './ExerciseDetail';
 
+/** Hauptmuskel einer Übung (höchste Gewichtung) */
+export function primaryOf(e: Exercise): MuscleGroup {
+  return (Object.entries(e.muscles) as [MuscleGroup, number][]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'core';
+}
+
 export function ExercisesScreen() {
   const s = useAppState();
   const ov = useOverview();
@@ -17,7 +22,10 @@ export function ExercisesScreen() {
   const [create, setCreate] = useState(false);
   const match = (e: Exercise) => !e.deletedAt && e.name.toLowerCase().includes(q.toLowerCase());
   const mine = s.exercises.filter((e) => e.section === 'mein-gym' && !e.archived && match(e));
-  const more = s.exercises.filter((e) => e.section !== 'mein-gym' && !e.archived && match(e));
+  const more = s.exercises.filter((e) => e.section === 'weitere' && !e.archived && match(e));
+  const hammer = s.exercises.filter((e) => e.section === 'hammer' && !e.archived && match(e));
+  const [showHammer, setShowHammer] = useState(false);
+  const hammerGroups = MUSCLE_GROUPS.map((g) => [g.label, hammer.filter((e) => primaryOf(e) === g.id)] as const).filter(([, l]) => l.length);
   const archived = s.exercises.filter((e) => e.archived && match(e));
 
   const row = (e: Exercise) => {
@@ -29,7 +37,7 @@ export function ExercisesScreen() {
         <div className="grow">
           <div className="title">{e.name}</div>
           <div className="meta">
-            {eq ? `${eq.brand} · ${eq.model ?? eq.name}` : e.category === 'dumbbell' ? 'Kurzhanteln' : e.category === 'barbell' ? 'Langhantel' : e.category === 'bodyweight' ? 'Körpergewicht' : 'Gerät'}
+            {e.section === 'hammer' && eq ? `${(eq.model ?? '').split(' ')[0]}${e.eloCapWeight ? ` · 2000 bei ${e.eloCapWeight} kg × 10` : ' · ohne Rang'}` : eq ? `${eq.brand} · ${eq.model ?? eq.name}` : e.category === 'dumbbell' ? 'Kurzhanteln' : e.category === 'barbell' ? 'Langhantel' : e.category === 'bodyweight' ? 'Körpergewicht' : 'Gerät'}
             {eq && !eq.confirmed ? ' · ungeprüft' : ''}
           </div>
         </div>
@@ -59,6 +67,22 @@ export function ExercisesScreen() {
       </div>
       <div className="section-title">Mein Gym</div>
       <div className="card flush list">{mine.length ? mine.map(row) : <div className="list-item muted">Keine Treffer</div>}</div>
+
+      <div className="section-title">
+        Hammer-Strength-Geräte
+        <button onClick={() => setShowHammer(!showHammer)} data-testid="toggle-hammer">{showHammer || q ? 'Einklappen' : `Anzeigen (${hammer.length})`}</button>
+      </div>
+      {(showHammer || q) && hammer.length > 0 && (
+        <>
+          <div className="tiny muted" style={{ margin: '-4px 4px 10px' }}>Tippe ein Gerät an und füge es zu „Mein Gym“ hinzu, wenn es in deinem Studio steht. Die 2000-Ziele sind so skaliert, dass sie ungefähr so schwer sind wie deine eigenen.</div>
+          {hammerGroups.map(([label, list]) => (
+            <div key={label}>
+              <div className="tiny faint" style={{ margin: '10px 6px 6px', fontWeight: 650 }}>{label}</div>
+              <div className="card flush list">{list.map(row)}</div>
+            </div>
+          ))}
+        </>
+      )}
 
       <div className="section-title">
         Weitere Übungen

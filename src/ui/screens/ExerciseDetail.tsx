@@ -10,7 +10,7 @@ import { hasStandard, standardInfo } from '../../ranking/standards';
 import { TIERS } from '../../ranking/tiers';
 import { fmtDate, fmtKg, fmtPct } from '../format';
 import { Icon } from '../icons';
-import { ConfidenceChip, NumberField, Segmented, Sheet } from '../components/kit';
+import { ConfidenceChip, NumberField, Segmented, Sheet, toast } from '../components/kit';
 import { LineChart } from '../components/LineChart';
 import { RankBadge } from '../components/RankBadge';
 
@@ -162,6 +162,18 @@ export function ExerciseDetail({ exerciseId, onClose }: { exerciseId: string | n
           </div>
         </>
       )}
+      <button
+        className={'btn block mt2' + (ex.section === 'mein-gym' ? '' : ' primary')}
+        data-testid="toggle-mygym"
+        onClick={() => {
+          const home = ex.id.startsWith('hs-') ? 'hammer' : ex.custom ? 'mein-gym' : ex.order <= 11 ? 'mein-gym' : 'weitere';
+          const next = ex.section === 'mein-gym' ? (home === 'mein-gym' ? 'weitere' : home) : 'mein-gym';
+          updateExercise(ex.id, { section: next });
+          toast(next === 'mein-gym' ? 'Zu „Mein Gym“ hinzugefügt' : 'Aus „Mein Gym“ entfernt');
+        }}
+      >
+        <Icon name={ex.section === 'mein-gym' ? 'x' : 'plus'} /> {ex.section === 'mein-gym' ? 'Aus „Mein Gym“ entfernen' : 'Zu „Mein Gym“ hinzufügen'}
+      </button>
       {ex.custom && (
         <button className="btn danger block mt2" onClick={() => { updateExercise(ex.id, { archived: !ex.archived }); onClose(); }}>
           {ex.archived ? 'Wiederherstellen' : 'Übung archivieren'}

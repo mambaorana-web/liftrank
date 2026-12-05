@@ -105,7 +105,7 @@ export function FlameEvolution({ ev, onDone }: { ev: Evolve; onDone: () => void 
   const fromStage = { ...from, index: ev.from };
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const t = setTimeout(() => haptic('success'), reduced() ? 0 : 950);
+    const t = setTimeout(() => haptic('success', 'flame'), reduced() ? 0 : 350);
     const f = setTimeout(() => btn.current?.focus(), 1900);
     return () => {
       clearTimeout(t);
@@ -150,7 +150,7 @@ export function StepsCinematic({ hit, onDone }: { hit: StepsHit; onDone: () => v
       if (k < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    const h = setTimeout(() => haptic('success'), 1150);
+    const h = setTimeout(() => haptic('success', 'steps'), 1150);
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(h);

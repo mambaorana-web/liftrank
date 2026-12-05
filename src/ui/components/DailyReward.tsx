@@ -66,7 +66,7 @@ export function DailyReward() {
   const claim = () => {
     const r = claimDaily(today);
     if (!r) return setOpen(false);
-    haptic('success');
+    haptic('success', 'coin');
     if (btn.current) flyCoins(btn.current.getBoundingClientRect(), r.reward.amount);
     toast(`+${r.reward.amount} Coins`);
     setTimeout(() => setOpen(false), 650);

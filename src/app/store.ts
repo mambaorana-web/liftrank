@@ -50,7 +50,7 @@ export function defaultWallet(): Wallet {
   return { id: 'wallet', coins: 0, streak: 0, bestStreak: 0, lastClaimDate: null, freezes: 0, owned: [DEFAULT_THEME, DEFAULT_LOGO], theme: DEFAULT_THEME, logo: DEFAULT_LOGO, widgets: [], history: [] };
 }
 
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
 export const BACKUP_SCHEMA = 1;
 
 export type StepSource = 'health' | 'live' | 'manual';

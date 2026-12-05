@@ -298,7 +298,8 @@ function MultiPicker({ open, selected, onClose, onConfirm }: { open: boolean; se
   const match = (e: Exercise) => e.name.toLowerCase().includes(q.toLowerCase()) && (group === 'alle' || (e.muscles[group] ?? 0) > 0);
   const sections: [string, Exercise[]][] = [
     ['Mein Gym', pool.filter((e) => e.section === 'mein-gym' && match(e))],
-    ['Weitere Übungen', pool.filter((e) => e.section !== 'mein-gym' && match(e))],
+    ['Hammer-Strength-Geräte', pool.filter((e) => e.section === 'hammer' && match(e))],
+    ['Weitere Übungen', pool.filter((e) => e.section === 'weitere' && match(e))],
   ];
   const added = sel.filter((id) => !selected.includes(id)).length;
   const removed = selected.filter((id) => !sel.includes(id)).length;

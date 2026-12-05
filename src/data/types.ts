@@ -68,7 +68,7 @@ export interface Exercise extends Entity {
   howTo?: string;
   /** Schrittweite für +/− in kg */
   step: number;
-  section: 'mein-gym' | 'weitere';
+  section: 'mein-gym' | 'weitere' | 'hammer';
   order: number;
   archived?: boolean;
   custom?: boolean;
@@ -127,5 +127,7 @@ export interface Profile extends Entity {
   onboarded: boolean;
   lastBackupAt?: number | null;
   celebrateRankUps: boolean;
+  /** Töne an/aus (Standard: an) */
+  sound?: boolean;
   legsHintDismissed?: boolean;
 }

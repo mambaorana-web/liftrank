@@ -3,10 +3,12 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { createPortal } from 'react-dom';
 import type { Confidence } from '../../data/types';
 import { Icon } from '../icons';
+import { play, type SoundName } from '../sound';
 
 // ---------------------------------------------------------------- Haptik
 /** Vibration nur, wo verfügbar (iOS Safari unterstützt die Vibration-API nicht). */
-export function haptic(kind: 'tap' | 'success' | 'warn' = 'tap') {
+export function haptic(kind: 'tap' | 'success' | 'warn' = 'tap', sound?: SoundName | null) {
+  if (sound !== null) play(sound ?? (kind === 'tap' ? 'tick' : kind));
   // In der App-Store-Version: echte Taptic Engine
   if (nativeHaptic(kind)) return;
   try {
