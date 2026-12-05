@@ -8,6 +8,7 @@ import { effectiveLoad, enteredWeightFor } from '../../ranking/load';
 import { recordsFor, sessionsFor } from '../../ranking/progress';
 import { hasStandard, standardInfo } from '../../ranking/standards';
 import { TIERS } from '../../ranking/tiers';
+import { fmtEta, forecastNext } from '../../ranking/forecast';
 import { fmtDate, fmtKg, fmtPct } from '../format';
 import { Icon } from '../icons';
 import { ConfidenceChip, NumberField, Segmented, Sheet, toast } from '../components/kit';
@@ -28,6 +29,7 @@ export function ExerciseDetail({ exerciseId, onClose }: { exerciseId: string | n
   const eloHist = useMemo(() => (ex ? eloHistory(rankCtx(s), { kind: 'exercise', id: ex.id }) : []), [ex, s.workouts, s.profile.comparisonMode, s.equipment, s.bodyweights]);
   if (!ex) return null;
   const r = ov.exercises[ex.id];
+  const fc = r?.next ? forecastNext(sessions.filter((x) => x.bestE1rm != null).map((x) => ({ date: x.date, e1rm: x.bestE1rm! })), r.next.delta) : null;
   const info = ex.standardsKey ? standardInfo(ex.standardsKey) : undefined;
   const lastReps = r?.best.reps && r.best.reps <= 12 ? r.best.reps : 8;
   const unitNote = ex.loadType === 'smithPlates' ? ' (Scheiben, ohne Stange)' : '';
@@ -70,7 +72,7 @@ export function ExerciseDetail({ exerciseId, onClose }: { exerciseId: string | n
             </div>
           )}
           <div className="mt small">
-            Bester Satz (4 Wochen): <b>{fmtKg(r.best.weight)} kg × {r.best.reps}</b> · geschätztes 1RM <b>{fmtKg(r.best.e1rm)} kg</b>{unitNote} · {fmtDate(r.best.date, false)}
+            Bester Satz (3 Wochen): <b>{fmtKg(r.best.weight)} kg × {r.best.reps}</b> · geschätztes 1RM <b>{fmtKg(r.best.e1rm)} kg</b>{unitNote} · {fmtDate(r.best.date, false)}
           </div>
           {r.next && (
             <div className="banner mt" style={{ marginBottom: 0 }}>
@@ -78,6 +80,13 @@ export function ExerciseDetail({ exerciseId, onClose }: { exerciseId: string | n
               <div className="grow small">
                 <b>{r.next.label}</b> ab einem 1RM von {fmtKg(r.next.target1RM)} kg{unitNote} – noch <b>+{fmtKg(r.next.delta)} kg</b>.
                 {exampleWeight != null && <div className="muted">Zum Beispiel {fmtKg(exampleWeight)} kg × {lastReps}.</div>}
+                {fc && (
+                  <div className="mt" data-testid="forecast" style={{ marginTop: 8 }}>
+                    {fc.kind === 'eta' && <>Prognose: Bei deinem Tempo (<b>+{fmtKg(fc.perWeek, 1)} kg pro Woche</b>) schaffst du {r.next.label} <b>{fmtEta(fc.weeks)}</b> – etwa am {fmtDate(fc.date, false)}.</>}
+                    {fc.kind === 'slow' && <span className="muted">Prognose: Gerade kein klarer Aufwärtstrend. Mehr Gewicht oder eine Wiederholung mehr bringt dich wieder nach vorn.</span>}
+                    {fc.kind === 'notEnough' && <span className="muted">Prognose: Ab 3 Trainings über mindestens 10 Tage siehst du hier, wann du {r.next.label} erreichst.</span>}
+                  </div>
+                )}
               </div>
             </div>
           )}

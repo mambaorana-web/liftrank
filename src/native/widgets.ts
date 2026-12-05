@@ -13,6 +13,8 @@ export interface WidgetSnapshot {
   coins: number;
   steps: number;
   goal: number;
+  /** Ablauf der App-Signatur (ms) – das Widget warnt ab 2 Tagen vorher */
+  expires: number | null;
 }
 
 function localDate(now: Date): string {
@@ -31,5 +33,6 @@ export function buildWidgetSnapshot(s: AppState, now = new Date()): WidgetSnapsh
     coins: s.wallet.coins,
     steps: s.steps.days[localDate(now)]?.steps ?? 0,
     goal: s.steps.goal,
+    expires: s.signatureExpires ?? null,
   };
 }

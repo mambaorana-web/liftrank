@@ -7,8 +7,8 @@ import { AGE_FACTOR, AGE_FACTOR_LOWER, anchorsFor, groupKey, hasStandard } from 
 import { percentileFromLnAnchors, weightFromLnAnchors } from './stats';
 import { tierFor, type TierInfo } from './tiers';
 
-/** Zeitfenster für den aktuellen Rang: 4 Wochen – der Rang zeigt, was du *jetzt* drückst. */
-export const WINDOW_DAYS = 28;
+/** Zeitfenster für den aktuellen Rang: 3 Wochen (seit 2.6, vorher 4) – der Rang zeigt, was du *jetzt* drückst. */
+export const WINDOW_DAYS = 21;
 const DAY = 86_400_000;
 export const DEFAULT_BODYWEIGHT = 75;
 

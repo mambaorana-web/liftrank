@@ -3,11 +3,16 @@ import { rankCtx, useOverview } from '../../app/hooks';
 import { updateProfile, useAppState } from '../../app/store';
 import { MUSCLE_GROUPS, type MuscleGroup } from '../../data/types';
 import { eloHistory, WINDOW_DAYS } from '../../ranking/engine';
-import { haptic } from '../components/kit';
+import { haptic, toast } from '../components/kit';
+import { sessionsFor } from '../../ranking/progress';
+import { fmtEta, forecastNext } from '../../ranking/forecast';
+import { renderShareCard } from '../shareCard';
+import { saveFile } from '../share';
+import { groupLabel } from './ExerciseDetail';
 import { play } from '../sound';
 import { AGE_FACTOR, hasStandard, STANDARDS_VERSION } from '../../ranking/standards';
 import { TIERS } from '../../ranking/tiers';
-import { fmtKg } from '../format';
+import { fmtKg, fmtPct } from '../format';
 import { Icon } from '../icons';
 import { AnimatedNumber, Empty, Segmented, Sheet } from '../components/kit';
 import { BodyMap } from '../components/BodyMap';
@@ -201,7 +206,7 @@ export function RankingInfo({ open, onClose }: { open: boolean; onClose: () => v
           Weniger Gewicht oder weniger Wiederholungen ergeben weniger Elo – 200 kg × 9 ist knapp unter 2000. Ziele änderst du unter Übungen → Geräte-Einstellungen.
         </p>
         <p style={{ margin: 0 }}>
-          <b>Aktueller Rang</b> = bester Satz der letzten 4 Wochen. Wer länger pausiert, rutscht zurück; der Allzeit-Rang bleibt gespeichert. Aufwärmsätze und einarmige Sätze an beidarmigen Geräten zählen nie.
+          <b>Aktueller Rang</b> = bester Satz der letzten 3 Wochen. Wer länger pausiert, rutscht zurück; der Allzeit-Rang bleibt gespeichert. Aufwärmsätze und einarmige Sätze an beidarmigen Geräten zählen nie.
         </p>
         <p style={{ margin: 0 }}>
           <b>Vergleichsgruppen.</b> „Alle Männer“ nutzt die Strength-Level-Tabellen (selbst gemeldete Gym-Lifts, nach Körpergewicht). „Altersgruppe ({s.profile.ageGroup})“ skaliert diese
@@ -228,7 +233,7 @@ export function RankingInfo({ open, onClose }: { open: boolean; onClose: () => v
 }
 
 /** Rang-Galerie: eine Karte pro Übung mit Stufe, Elo, Abzeichen, bestem Satz (kg × Wdh.) und Fortschritt zur nächsten Unterstufe.
- * Antippen dreht die Karte um: Rückseite zeigt den Satz, der gerade den Rang bestimmt (bester Satz der letzten 4 Wochen), mit Datum.
+ * Antippen dreht die Karte um: Rückseite zeigt den Satz, der gerade den Rang bestimmt (bester Satz der letzten 3 Wochen), mit Datum.
  * */
 export function RankGallery({ onOpen }: { onOpen: (id: string) => void }) {
   const s = useAppState();
@@ -236,6 +241,39 @@ export function RankGallery({ onOpen }: { onOpen: (id: string) => void }) {
   const [q, setQ] = useState('');
   const [group, setGroup] = useState<MuscleGroup | 'alle'>('alle');
   const [flipped, setFlipped] = useState<string[]>([]);
+  const [sharing, setSharing] = useState(false);
+  const shareCard = async (id: string, btn: HTMLElement) => {
+    if (sharing) return;
+    const ex = s.exercises.find((x) => x.id === id);
+    const r = ov.exercises[id];
+    if (!ex || !r) return;
+    setSharing(true);
+    haptic('tap', null);
+    try {
+      const badge = btn.closest('.rflip')?.querySelector<SVGSVGElement>('.front .rc-badge svg') ?? null;
+      const blob = await renderShareCard(
+        {
+          tierLabel: r.tier.label,
+          tierId: r.tier.tier.id,
+          color: r.tier.tier.color,
+          glow: r.tier.tier.glow,
+          elo: r.elo,
+          exercise: ex.name,
+          weight: fmtKg(r.best.weight),
+          reps: r.best.reps,
+          line: r.scaleOnly ? undefined : `Stärker als ${fmtPct(r.percentile).replace(/^>\s*/, 'über ').replace(/^<\s*/, 'unter ')} % der ${groupLabel(s.profile.comparisonMode, s.profile.ageGroup)}`,
+          date: r.best.date,
+        },
+        badge,
+      );
+      const slug = ex.name.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+      await saveFile(`liftrank-${slug || 'rang'}.png`, blob, 'image/png');
+    } catch {
+      toast('Bild konnte nicht erstellt werden');
+    } finally {
+      setSharing(false);
+    }
+  };
   const fits = (e: (typeof s.exercises)[number]) => !e.deletedAt && !e.archived && e.name.toLowerCase().includes(q.toLowerCase()) && (group === 'alle' || primaryOf(e) === group);
   const ranked = s.exercises.filter((e) => ov.exercises[e.id] && fits(e)).sort((a, b) => ov.exercises[b.id].elo - ov.exercises[a.id].elo);
   const open = s.exercises.filter((e) => !ov.exercises[e.id] && e.section === 'mein-gym' && fits(e));
@@ -306,10 +344,21 @@ export function RankGallery({ onOpen }: { onOpen: (id: string) => void }) {
                     <br />
                     {daysLeft > 0 ? `zählt noch ${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'}` : 'zählt ab morgen nicht mehr'}
                     {r.allTimeElo > r.elo ? <><br />Allzeit-Bestwert: {r.allTimeElo} Elo</> : null}
+                    {on && r.next && (() => {
+                      const ex = e;
+                      const eq = ex.equipmentId ? s.equipment[ex.equipmentId] : undefined;
+                      const fc = forecastNext(sessionsFor(ex, eq, s.workouts, s.bodyweights, s.profile.bodyweightKg).filter((x) => x.bestE1rm != null).map((x) => ({ date: x.date, e1rm: x.bestE1rm! })), r.next.delta);
+                      return fc.kind === 'eta' ? <><br /><span style={{ color: 'var(--rc-accent)' }}>{r.next.label} {fmtEta(fc.weeks)}</span></> : null;
+                    })()}
                   </div>
-                  <button className="rc-stats" onClick={(ev) => { ev.stopPropagation(); onOpen(e.id); }} tabIndex={on ? 0 : -1}>
-                    <Icon name="trophy" size={16} /> Rang-Statistiken
-                  </button>
+                  <div className="rc-actions">
+                    <button className="rc-stats" onClick={(ev) => { ev.stopPropagation(); onOpen(e.id); }} tabIndex={on ? 0 : -1} aria-label="Rang-Statistiken">
+                      <Icon name="trophy" size={16} /> Statistik
+                    </button>
+                    <button className="rc-stats" data-testid={`share-${e.id}`} onClick={(ev) => { ev.stopPropagation(); shareCard(e.id, ev.currentTarget); }} tabIndex={on ? 0 : -1} aria-label="Rangkarte als Bild teilen">
+                      <Icon name="share" size={16} /> Teilen
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

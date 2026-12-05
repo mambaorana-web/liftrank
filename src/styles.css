@@ -716,3 +716,5 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--m
 .rb-assemble .em-wing-r { transform-origin: 74px 50px; animation-name: rbUnfoldR, rbFlapR; }
 @media (prefers-reduced-motion: reduce) { .rb .em-sparks, .rb [class^='em-'], .rb [class*=' em-'] { animation: none !important; } }
 .rcard .rc-stats { white-space: nowrap; font-size: 13px; padding: 10px 6px; }
+.rcard .rc-actions { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; margin-top: 10px; }
+.rcard .rc-actions .rc-stats { margin-top: 0; font-size: 12.5px; padding: 9px 4px; gap: 4px; }

@@ -129,5 +129,7 @@ export interface Profile extends Entity {
   celebrateRankUps: boolean;
   /** Töne an/aus (Standard: an) */
   sound?: boolean;
+  /** Mitteilung zum Pausenende (nur App, Standard: an) */
+  restNotify?: boolean;
   legsHintDismissed?: boolean;
 }

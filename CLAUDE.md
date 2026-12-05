@@ -115,7 +115,7 @@ p wird vor der Formel auf [0,001; 0,9999] begrenzt. Die Funktion liegt in `src/r
    - Einarmige Sätze an beidarmigen Geräten (z. B. Iso-Lateral-Presse mit einem Arm) werden geloggt, aber nicht gerankt.
    - Danach × `calibrationFactor`.
    - Wird `maxStackKg` erreicht und steigen die Wiederholungen über 15, zeigt die App: „Gerät ausgereizt – Ranking über Wiederholungen begrenzt“.
-4. Maßgeblicher Wert pro Übung: **bestes e1RM der letzten 4 Wochen (28 Tage)** („aktueller Rang“). Zusätzlich wird „Allzeit-Rang“ gespeichert und angezeigt.
+4. Maßgeblicher Wert pro Übung: **bestes e1RM der letzten 3 Wochen (21 Tage, seit 2.6.0; vorher 28)** („aktueller Rang“). Zusätzlich wird „Allzeit-Rang“ gespeichert und angezeigt.
 5. Vergleichsgröße: Referenzdaten sind meist **nach Körpergewicht** gestaffelt. Interpoliere linear zwischen den Körpergewichts-Zeilen; außerhalb des Tabellenbereichs Randwerte verwenden und Konfidenz senken.
 
 ### 5.3 Vom 1RM zum Perzentil
@@ -125,7 +125,7 @@ Referenzdaten liefern pro Übung, Körpergewicht und Vergleichsgruppe Ankerpunkt
 - Speichere μ und σ vorab berechnet in den Standards-Dateien (Build-Skript), damit zur Laufzeit nur noch gerechnet wird.
 
 ### 5.4 Muskelgruppen- und Gesamt-Elo
-- Muskelgruppe: gewichteter Mittelwert der Übungs-Elos (primäre Muskeln Gewicht 1,0, sekundäre 0,3), nur Übungen mit Daten der letzten 4 Wochen.
+- Muskelgruppe: gewichteter Mittelwert der Übungs-Elos (primäre Muskeln Gewicht 1,0, sekundäre 0,3), nur Übungen mit Daten der letzten 3 Wochen.
 - Muskelgruppen: **Brust, Rücken, Schultern, Bizeps, Trizeps, Unterarme, Beine, Core** (Bizeps und Trizeps getrennt, weil der Nutzer viel Armtraining macht).
 - Gesamt-Elo: gleich gewichteter Mittelwert über die Gruppen **mit Daten**; fehlende Gruppen werden ausgewiesen („5/8 Gruppen bewertet – Beine fehlen“), nicht als 0 gezählt. Unterarme und Core gehen mit halbem Gewicht ein. Der aktuelle Geräteplan des Nutzers hat **keine Bein- und Core-Übungen** – die App zeigt das einmalig freundlich als Hinweis an, ohne zu nerven.
 - Rohwerte werden nicht im Nachhinein durch neue Referenzdaten überschrieben: Bei einem Datenupdate wird der Elo-Verlauf neu berechnet und ein Hinweis angezeigt.
@@ -319,6 +319,7 @@ Bankdrücken (Langhantel), Schrägbankdrücken (Kurzhantel), Schulterdrücken (M
 - `docs/prompts/2026-12-03-liftrank-2.0.md` – LiftRank 2.0: Ernährung (Kalorien, Makros, adaptiver Verbrauch, Ernährungsplan, Einkaufsliste, große Lebensmittel-DB + Open Food Facts) und Trainings-Coach (umgesetzt in 2.0.0). Wettbewerbsanalyse: `docs/research/wettbewerb.md`.
 - 2.2: Schritte-Tracker (Apple Health/Health Connect in der App, Live-Zähler im Browser), Serien-Flamme mit 7 Stufen, Kino-Momente.
 - 2.4: 57 Hammer-Strength-Geräte mit skalierten 2000-Zielen (src/data/hammer.ts), Rang-Galerie, neue Abzeichen je Stufe, synthetische Töne (src/ui/sound.ts).
+- 2.6: Ablauf-Erinnerung für AltStore (Banner, Mitteilungen, Widget), natives Teilen (Backup/CSV/Bilder), Rangkarte als Bild, gespeicherte Mahlzeiten + „Wie gestern“, Prognose bis zur nächsten Stufe (src/ranking/forecast.ts).
 - 2.1: eigener Barcode-Leser (läuft auf dem iPhone) und App-Store-Vorbereitung mit Capacitor – Anleitung `docs/APPSTORE.md`.
 
 ## 12. Nicht-Ziele (v1)

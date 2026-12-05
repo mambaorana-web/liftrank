@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.6.0 – Erinnerung vor dem Ablauf, Rangkarte teilen, Mahlzeiten, Prognose
+- **AltStore-Ablauf**: Die iPhone-App liest ihr Ablaufdatum selbst aus (embedded.mobileprovision). Ab 2 Tagen vorher Hinweis oben in der App mit Anleitung und „Vorher Backup sichern“; Mitteilungen 24 h und 3 h vorher; das Rang-Widget zeigt „Morgen erneuern“ / „Heute erneuern“; im Profil steht, bis wann die App läuft.
+- **Teilen-Menü in der App**: Backup, CSV und Bilder gehen jetzt über das iOS-Teilen-Menü (In „Dateien“ sichern, Bild sichern, Nachrichten …). In der App gab es vorher keinen Download.
+- **Rangkarte als Bild**: Rückseite der Karte → „Teilen“ erzeugt ein 1080 × 1350-Bild (Stufe, Emblem, Elo, Gewicht × Wdh., Perzentil, Datum).
+- **Pausen-Mitteilung** abschaltbar (Profil → Training), mit Hinweis, falls Mitteilungen in iOS aus sind.
+- **Mahlzeiten speichern**: „Als Mahlzeit speichern“ unter jeder Mahlzeit, beim Hinzufügen neuer Reiter „Mahlzeiten“ – ein Tipp trägt alles ein. Dazu „Wie gestern“ für die gleiche Mahlzeit vom Vortag.
+- **Rangfenster 3 Wochen** statt 4 (bester Satz der letzten 21 Tage).
+- **Prognose** in den Übungsdetails und auf der Kartenrückseite: Tempo in kg pro Woche (Ausgleichsgerade durch die laufende Bestleistung der letzten 8 Wochen) und ungefähres Datum für die nächste Unterstufe.
+
 ## 2.5.2 – Suchblätter bleiben gleich groß
 - Beim Essen-Hinzufügen, „Übung hinzufügen“ und „Übungen auswählen“ hat das Blatt jetzt eine feste Höhe (92 % des Bildschirms, Desktop max. 780 px). Präzisere Suche = weniger Einträge oben, darunter bleibt Platz frei – das Fenster springt nicht mehr.
 - `Sheet` hat dafür die neue Option `tall`; E2E prüft die gleichbleibende Höhe.

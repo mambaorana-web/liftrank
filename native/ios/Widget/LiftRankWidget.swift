@@ -12,6 +12,8 @@ struct LRSnapshot {
     var coins = 0
     var steps = 0
     var goal = 10000
+    /// Ablauf der App-Signatur (AltStore, 7 Tage) – nil = unbekannt / kein Ablauf
+    var expires: Date? = nil
 
     static let sample = LRSnapshot(hasRank: true, elo: 1240, tier: "Gold II", progress: 0.6, streak: 12, coins: 340, steps: 7421, goal: 10000)
 
@@ -28,10 +30,21 @@ struct LRSnapshot {
         s.coins = (o["coins"] as? NSNumber)?.intValue ?? 0
         s.steps = (o["steps"] as? NSNumber)?.intValue ?? 0
         s.goal = max(1, (o["goal"] as? NSNumber)?.intValue ?? 10000)
+        if let ms = (o["expires"] as? NSNumber)?.doubleValue, ms > 0 { s.expires = Date(timeIntervalSince1970: ms / 1000) }
         return s
     }
 
     var stepFraction: Double { min(1, Double(steps) / Double(goal)) }
+
+    /// Hinweis, wenn die App bald abläuft (≤ 2 Tage), sonst nil
+    func expiryNote(now: Date = Date()) -> String? {
+        guard let e = expires else { return nil }
+        let hours = e.timeIntervalSince(now) / 3600
+        if hours > 48 { return nil }
+        if hours <= 0 { return "Abgelaufen – erneuern" }
+        if hours < 24 { return "Heute erneuern" }
+        return "Morgen erneuern"
+    }
 }
 
 struct LREntry: TimelineEntry {
@@ -116,7 +129,11 @@ struct RankView: View {
 
     private var rank: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("RANG").font(.caption2.weight(.semibold)).foregroundColor(.white.opacity(0.6))
+            if let note = snap.expiryNote() {
+                Text(note).font(.caption2.weight(.semibold)).foregroundColor(.orange).lineLimit(1).minimumScaleFactor(0.7)
+            } else {
+                Text("RANG").font(.caption2.weight(.semibold)).foregroundColor(.white.opacity(0.6))
+            }
             Text(snap.hasRank ? "\(snap.elo)" : "–")
                 .font(.system(size: 40, weight: .bold, design: .serif))
                 .foregroundColor(.white)

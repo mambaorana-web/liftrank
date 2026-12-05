@@ -122,3 +122,10 @@ Web-Apps (PWA) können weder Widgets noch das Home-Symbol ändern – das ist ei
 
 ## 2026-12-05 – Unterstufen aufsteigend I → II → III (2.5.1)
 - **Entscheidung:** Auf Wunsch des Nutzers zählen die Unterstufen aufsteigend (I = Einstieg, III = höchste), statt III → I wie bei vielen Ranglisten. Gespeicherte Daten sind nicht betroffen (intern bleibt division 0–2), nur die Beschriftung.
+
+## 2026-12-05 – 2.6.0
+- **Rangfenster 21 statt 28 Tage** (Wunsch des Nutzers): Der aktuelle Rang reagiert schneller auf Pausen und Fortschritt. Allzeit-Rang bleibt. Alternative 28 Tage verworfen.
+- **Prognose über die Hüllkurve** (laufende Bestleistung) statt über alle Einzelwerte: Leichte Tage (nur Technik, Erschöpfung) würden sonst das Tempo kleinrechnen. Mindestens 3 Trainings über ≥ 10 Tage, Zeitraum 8 Wochen, unter 0,1 kg/Woche oder über 52 Wochen keine Datumsangabe. Alternativen: exponentielle Glättung (für 3–8 Punkte zu unruhig), Elo-Verlauf statt kg (nicht linear wegen Elo 2.0-Kurve).
+- **Ablaufdatum aus embedded.mobileprovision** statt aus dem Installationsdatum: AltStore schreibt beim Signieren ein frisches Profil mit `ExpirationDate`; das ist genau und braucht keine Netzverbindung. Erinnerungen als lokale Mitteilungen (laufen auch, wenn die App schon abgelaufen ist).
+- **Eigenes natives Teilen (UIActivityViewController)** statt Web-Share-API: In der Capacitor-App gibt es keine Downloads, und `navigator.share` mit Dateien ist in WKWebView nicht verlässlich.
+- **Rangkarte per Canvas** gezeichnet, Emblem als bereits gerendertes SVG übernommen (Verläufe stecken in dessen `<defs>`): keine zusätzliche Bibliothek, gleiche Embleme wie in der App.

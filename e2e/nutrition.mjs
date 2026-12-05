@@ -78,6 +78,26 @@ async function run(name, ctxOpts) {
   const sum = await page.getByTestId('nutri-summary').innerText();
   const eaten = Number((sum.match(/Gegessen\s*([\d.]+)/) ?? [])[1]?.replace('.', ''));
   check(eaten > 150, `3 Lebensmittel eingetragen, Summe ${eaten} kcal`);
+  // Mahlzeit speichern → gestern per Tipp eintragen → heute „Wie gestern“
+  await page.getByTestId('save-meal-fruehstueck').click();
+  await page.getByTestId('meal-name').fill('Hafer-Skyr');
+  await page.getByTestId('meal-save').click();
+  await page.waitForTimeout(400);
+  await page.getByRole('button', { name: 'Vorheriger Tag' }).click();
+  await page.getByTestId('add-mittag').click();
+  await page.locator('.sheet .seg button, .sheet [role=tab], .sheet button', { hasText: /^Mahlzeiten$/ }).first().click();
+  await page.locator('[data-testid^="meal-"]').filter({ hasText: 'Hafer-Skyr' }).first().click();
+  await page.waitForTimeout(400);
+  const yCard = await page.locator('.section-title', { hasText: 'Mittagessen' }).first().locator('xpath=following-sibling::div[1]').innerText();
+  check(/Haferflocken/.test(yCard) && /Skyr/.test(yCard), 'Gespeicherte Mahlzeit mit einem Tipp eingetragen (gestern, Mittagessen)');
+  await page.getByRole('button', { name: 'Zu heute' }).click();
+  await page.getByTestId('add-mittag').click();
+  await page.getByTestId('like-yesterday').waitFor({ timeout: 3000 });
+  await shot('03b-wie-gestern');
+  await page.getByTestId('like-yesterday').click();
+  await page.waitForTimeout(400);
+  const tCard = await page.locator('.section-title', { hasText: 'Mittagessen' }).first().locator('xpath=following-sibling::div[1]').innerText();
+  check(/Skyr/.test(tCard), '„Wie gestern“ übernimmt das Mittagessen von gestern');
   // Tippfehler-tolerante Suche
   await page.getByTestId('add-snack').click();
   await page.waitForTimeout(600);

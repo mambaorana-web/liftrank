@@ -72,13 +72,24 @@ try {
   check(await smith.evaluate((el) => el.classList.contains('on')), 'Karte dreht sich beim Antippen');
   const date = new Date(Date.now() - 86400000).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', year: 'numeric' });
   check((await smith.locator('.rc-date').innerText()) === date, `Rückseite zeigt Datum des Rang-Satzes (${date})`);
-  check((await smith.locator('.rc-meta').innerText()).includes('zählt noch 27 Tage'), 'Rückseite zeigt, wie lange der Satz noch zählt');
+  check((await smith.locator('.rc-meta').innerText()).includes('zählt noch 20 Tage'), 'Rückseite zeigt, wie lange der Satz noch zählt');
   await page.locator('.section-title', { hasText: 'Rang-Galerie' }).evaluate((el) => el.scrollIntoView());
   await page.waitForTimeout(300);
   await page.screenshot({ path: join(shots, '23-karte-rueckseite.png') });
-  await smith.locator('.rc-stats').click();
+  await smith.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await smith.screenshot({ path: join(shots, '23b-karte-rueckseite-nah.png') });
+  // Als Bild teilen (Desktop: Download)
+  const [shareDl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), smith.getByTestId('share-ex-smith-incline').click()]);
+  const pngPath = join(shots, '24-rangkarte-teilen.png');
+  await shareDl.saveAs(pngPath);
+  const png = readFileSync(pngPath);
+  check(shareDl.suggestedFilename().endsWith('.png') && png.length > 30000 && png.readUInt32BE(16) === 1080 && png.readUInt32BE(20) === 1350, `Rangkarte als Bild 1080 × 1350 (${shareDl.suggestedFilename()}, ${Math.round(png.length / 1024)} KB)`);
+  await smith.getByRole('button', { name: 'Rang-Statistiken' }).click();
   await page.waitForTimeout(500);
   check(await page.locator('.sheet').filter({ hasText: 'Geräte-Einstellungen' }).count() > 0, '„Rang-Statistiken“ öffnet die Übungsdetails');
+  check(await page.getByTestId('forecast').count() === 1, 'Übungsdetails zeigen die Prognose');
+  await page.screenshot({ path: join(shots, '27-prognose.png') });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
   const hack = page.getByTestId('rcard-hs-hack-squat');

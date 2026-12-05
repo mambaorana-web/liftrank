@@ -178,6 +178,75 @@ export async function readDailySteps(days = 14, now = new Date()): Promise<Recor
 interface LiftRankNativePlugin {
   setWidgetData(o: { json: string }): Promise<unknown>;
   setAppIcon(o: { name: string }): Promise<{ changed: boolean }>;
+  getSignature(): Promise<{ expires: number | null; created?: number }>;
+  shareFile(o: { name: string; base64: string }): Promise<{ completed: boolean }>;
+}
+
+/** Ablauf der App-Signatur in ms (AltStore mit kostenloser Apple-ID: 7 Tage). null = Browser / unbekannt. */
+export async function getSignatureExpiry(): Promise<number | null> {
+  const p = plugin<LiftRankNativePlugin>('LiftRankNative');
+  if (!p || platform() !== 'ios') return null;
+  try {
+    const r = await p.getSignature();
+    return typeof r?.expires === 'number' && r.expires > 0 ? r.expires : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Datei über das iOS-Teilen-Menü weitergeben. false = nicht in der App (dann Web-Weg nehmen). */
+export async function nativeShareFile(name: string, bytes: Uint8Array): Promise<boolean | 'cancelled'> {
+  const p = plugin<LiftRankNativePlugin>('LiftRankNative');
+  if (!p || platform() !== 'ios') return false;
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  try {
+    const r = await p.shareFile({ name, base64: btoa(bin) });
+    return r?.completed ? true : 'cancelled';
+  } catch {
+    return false;
+  }
+}
+
+// ---------------------------------------------------------------- Erinnerung vor dem Ablauf (AltStore)
+const EXPIRY_IDS = [4801, 4802];
+/** Zeitpunkte der Ablauf-Erinnerungen: 24 h und 3 h vorher (nur zukünftige). */
+export function expiryReminderTimes(expires: number, now = Date.now()): { id: number; at: number; body: string }[] {
+  return [
+    { id: EXPIRY_IDS[0], at: expires - 24 * 3600_000, body: 'LiftRank läuft morgen ab. Öffne AltStore (PC an, gleiches WLAN) → Meine Apps → Refresh All. Deine Daten bleiben erhalten.' },
+    { id: EXPIRY_IDS[1], at: expires - 3 * 3600_000, body: 'Noch 3 Stunden: LiftRank in AltStore erneuern, sonst startet die App erst nach dem Erneuern wieder.' },
+  ].filter((r) => r.at > now + 60_000);
+}
+
+/** Plant die Ablauf-Erinnerungen neu. `ask`: Erlaubnis für Mitteilungen erfragen, falls noch nicht entschieden. */
+export async function scheduleExpiryReminders(expires: number | null, ask = false): Promise<'ok' | 'denied' | 'unavailable'> {
+  const ln = plugin<LocalNotificationsPlugin>('LocalNotifications');
+  if (!ln) return 'unavailable';
+  try {
+    await ln.cancel({ notifications: EXPIRY_IDS.map((id) => ({ id })) });
+    if (expires == null) return 'ok';
+    let perm = (await ln.checkPermissions()).display;
+    if (ask && (perm === 'prompt' || perm === 'prompt-with-rationale')) perm = (await ln.requestPermissions()).display;
+    if (perm !== 'granted') return 'denied';
+    const list = expiryReminderTimes(expires);
+    if (list.length) await ln.schedule({ notifications: list.map((r) => ({ id: r.id, title: 'App bald erneuern', body: r.body, schedule: { at: new Date(r.at), allowWhileIdle: true } })) });
+    return 'ok';
+  } catch {
+    return 'unavailable';
+  }
+}
+
+/** Mitteilungen erlaubt? (für den Schalter im Profil) */
+export async function notificationPermission(ask = false): Promise<'granted' | 'denied' | 'prompt' | 'unavailable'> {
+  const ln = plugin<LocalNotificationsPlugin>('LocalNotifications');
+  if (!ln) return 'unavailable';
+  try {
+    let perm = (await ln.checkPermissions()).display;
+    if (ask && (perm === 'prompt' || perm === 'prompt-with-rationale')) perm = (await ln.requestPermissions()).display;
+    return perm === 'granted' ? 'granted' : perm === 'denied' ? 'denied' : 'prompt';
+  } catch {
+    return 'unavailable';
+  }
 }
 
 let lastWidgetJson = '';

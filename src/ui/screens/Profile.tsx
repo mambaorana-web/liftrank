@@ -14,28 +14,10 @@ import { Flame, flameStage } from '../components/Flame';
 import { navigate } from '../../app/router';
 import { play, setSoundEnabled } from '../sound';
 
-export async function saveFile(name: string, text: string, mime: string): Promise<boolean> {
-  const file = new File([text], name, { type: mime });
-  const coarse = window.matchMedia?.('(pointer: coarse)').matches;
-  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-  if (coarse && nav.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: name });
-      return true;
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return false;
-    }
-  }
-  const url = URL.createObjectURL(file);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 3000);
-  return true;
-}
+export { saveFile } from '../share';
+import { SignatureCard } from '../components/Expiry';
+import { isNative, notificationPermission, scheduleRestEnd } from '../../native/bridge';
+import { saveFile } from '../share';
 
 export function ProfileScreen() {
   const s = useAppState();
@@ -159,6 +141,20 @@ export function ProfileScreen() {
         </div>
         <Switch on={p.celebrateRankUps} onChange={(v) => updateProfile({ celebrateRankUps: v })} label="Animation bei Rang-Aufstieg" />
         <Switch on={p.sound !== false} onChange={(v) => { setSoundEnabled(v); updateProfile({ sound: v }); if (v) play('success'); }} label="Töne" />
+        {isNative() && (
+          <Switch
+            on={p.restNotify !== false}
+            onChange={async (v) => {
+              updateProfile({ restNotify: v });
+              if (!v) return scheduleRestEnd(null);
+              const perm = await notificationPermission(true);
+              if (perm === 'denied') toast('Mitteilungen sind aus – in den iPhone-Einstellungen → LiftRank → Mitteilungen erlauben');
+              else if (perm === 'granted') toast('Du bekommst eine Mitteilung, wenn die Pause vorbei ist');
+            }}
+            label="Mitteilung, wenn die Pause vorbei ist"
+            desc="Auch bei gesperrtem Bildschirm – mit Ton"
+          />
+        )}
         <div className="grid2">
           <button className="btn" onClick={() => setDevices(true)}><Icon name="gear" /> Geräte prüfen</button>
           <button className="btn" onClick={() => navigate('uebungen')}><Icon name="list" /> Übungen</button>
@@ -168,6 +164,7 @@ export function ProfileScreen() {
       </div>
 
       <div className="section-title">Daten & Backup</div>
+      <SignatureCard />
       <div className="card stack">
         <div className="small muted">
           Alle Daten liegen nur auf diesem Gerät. Letztes Backup: {p.lastBackupAt ? fmtDate(p.lastBackupAt) : 'noch nie'}.

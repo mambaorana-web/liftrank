@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  addBodyweight, addWater, copyEntries, deleteLogEntry, logFood, logQuick, restoreLogEntry, saveCustomFood, setNutritionProfile, setPlanState, toggleFavorite, updateLogEntry, updateProfile, useAppState, type AppState,
+  addBodyweight, addWater, copyEntries, deleteLogEntry, deleteMeal, logFood, logMeal, logQuick, saveMeal, restoreLogEntry, saveCustomFood, setNutritionProfile, setPlanState, toggleFavorite, updateLogEntry, updateProfile, useAppState, type AppState,
 } from '../../app/store';
 import { ageAt, bodyweightAt } from '../../ranking/engine';
 import { adaptiveTdee, weightTrend } from '../../nutrition/adaptive';
@@ -127,6 +127,7 @@ export function NutritionScreen() {
   const [addSlot, setAddSlot] = useState<MealSlot | null>(null);
   const [edit, setEdit] = useState<LogEntry | null>(null);
   const [plan, setPlan] = useState(false);
+  const [saveSlot, setSaveSlot] = useState<MealSlot | null>(null);
   const today = todayStr();
   const entries = s.nutri.log.filter((e) => e.date === date);
   const total = sumEntries(entries, db.map);
@@ -259,6 +260,12 @@ export function NutritionScreen() {
                   <span className="small num">{nf(sum)}</span>
                 </div>
               )}
+              {list.length > 0 && (
+                <button className="list-item" style={{ minHeight: 44 }} onClick={() => setSaveSlot(slot.id)} data-testid={`save-meal-${slot.id}`}>
+                  <Icon name="plus" className="chev" />
+                  <div className="grow small" style={{ color: 'var(--gold-2)' }}>Als Mahlzeit speichern</div>
+                </button>
+              )}
             </div>
           </div>
         );
@@ -282,6 +289,7 @@ export function NutritionScreen() {
       <GoalWizard open={wizard} onClose={() => setWizard(false)} />
       <FoodSearch slot={addSlot} date={date} onClose={() => setAddSlot(null)} />
       <EntryEditor entry={edit} onClose={() => setEdit(null)} />
+      <SaveMealSheet slot={saveSlot} entries={saveSlot ? entries.filter((e) => e.slot === saveSlot) : []} onClose={() => setSaveSlot(null)} />
       <PlanSheet open={plan} onClose={() => setPlan(false)} />
     </div>
   );
@@ -323,6 +331,68 @@ function WeekReport({ t }: { t: NonNullable<ReturnType<typeof useTargets>> }) {
 }
 
 // ======================================================================== Suche & Eintragen
+/** „Wie gestern“ und gespeicherte Mahlzeiten – oben im Hinzufügen-Blatt */
+function MealShortcuts({ date, slot, showSaved, onDone }: { date: string; slot: MealSlot; showSaved: boolean; onDone: () => void }) {
+  const s = useAppState();
+  const db = useFoodDb();
+  const yesterday = shiftDate(date, -1);
+  const yList = s.nutri.log.filter((e) => e.date === yesterday && e.slot === slot);
+  const meals = s.nutri.meals ?? [];
+  const kcalOf = (items: Pick<LogEntry, 'foodId' | 'g' | 'food' | 'quick'>[]) => Math.round(items.reduce((a, it) => a + entryNutrients(it as LogEntry, db.map).kcal, 0));
+  const names = (items: Pick<LogEntry, 'foodId' | 'g' | 'food' | 'quick'>[]) => items.map((it) => it.quick?.label ?? (it.food ?? db.map.get(it.foodId))?.name ?? '?').map((n) => n.split(',')[0]).join(', ');
+  if (!yList.length && !showSaved) return null;
+  return (
+    <div className="card flush list mt" data-testid="meal-shortcuts">
+      {yList.length > 0 && (
+        <button className="list-item" data-testid="like-yesterday" onClick={() => { haptic('success'); toast(`${copyEntries(yesterday, date, slot)} Einträge wie gestern eingetragen`); onDone(); }}>
+          <div className="grow">
+            <div className="title">Wie gestern</div>
+            <div className="meta" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fmtInt(kcalOf(yList))} kcal · {names(yList)}</div>
+          </div>
+          <Icon name="calendar" className="chev" />
+        </button>
+      )}
+      {showSaved && meals.map((m) => (
+        <div key={m.id} className="list-item" style={{ gap: 6 }}>
+          <button className="grow" style={{ background: 'none', border: 0, padding: 0, textAlign: 'left', color: 'inherit', font: 'inherit', minWidth: 0 }} data-testid={`meal-${m.id}`} onClick={() => { haptic('success'); toast(`„${m.name}“ eingetragen (${logMeal(date, slot, m.id)} Einträge)`); onDone(); }}>
+            <div className="title">{m.name}</div>
+            <div className="meta" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fmtInt(kcalOf(m.items))} kcal · {names(m.items)}</div>
+          </button>
+          <button className="icon-btn" aria-label={`„${m.name}“ löschen`} onClick={() => { deleteMeal(m.id); toast('Mahlzeit gelöscht'); }}><Icon name="trash" size={18} /></button>
+        </div>
+      ))}
+      {showSaved && !meals.length && (
+        <div className="list-item muted small">Noch keine gespeicherten Mahlzeiten. Trag eine Mahlzeit ein und tippe in der Übersicht auf „Als Mahlzeit speichern“ – danach reicht ein Tipp.</div>
+      )}
+    </div>
+  );
+}
+
+function SaveMealSheet({ slot, entries, onClose }: { slot: MealSlot | null; entries: LogEntry[]; onClose: () => void }) {
+  const [name, setName] = useState('');
+  useEffect(() => {
+    if (slot) setName(slot === 'snack' ? 'Mein Snack' : `Mein ${slotLabel(slot)}`);
+  }, [slot]);
+  const save = () => {
+    const m = saveMeal(name, entries);
+    if (m) {
+      haptic('success');
+      toast(`„${m.name}“ gespeichert`);
+      onClose();
+    }
+  };
+  return (
+    <Sheet open={!!slot} onClose={onClose} title="Als Mahlzeit speichern">
+      <p className="muted small" style={{ marginTop: 0 }}>{entries.length} {entries.length === 1 ? 'Eintrag' : 'Einträge'}. Du findest sie danach beim Hinzufügen unter „Mahlzeiten“.</p>
+      <label className="field">
+        <span>Name</span>
+        <input className="input" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && save()} data-testid="meal-name" />
+      </label>
+      <button className="btn primary block mt" disabled={!name.trim()} onClick={save} data-testid="meal-save">Speichern</button>
+    </Sheet>
+  );
+}
+
 function FoodRow({ f, onPick }: { f: Food; onPick: (f: Food) => void }) {
   return (
     <button className="list-item" onClick={() => onPick(f)} data-testid={`food-${f.id}`}>
@@ -340,7 +410,7 @@ function FoodSearch({ slot, date, onClose }: { slot: MealSlot | null; date: stri
   const db = useFoodDb();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<FoodCategory | ''>('');
-  const [tab, setTab] = useState<'zuletzt' | 'favoriten' | 'alle'>('zuletzt');
+  const [tab, setTab] = useState<'zuletzt' | 'favoriten' | 'mahlzeiten' | 'alle'>('zuletzt');
   const [picked, setPicked] = useState<Food | null>(null);
   const [online, setOnline] = useState<{ loading: boolean; items: Food[]; error?: string } | null>(null);
   const [mode, setMode] = useState<'search' | 'quick' | 'custom' | 'barcode'>('search');
@@ -396,21 +466,24 @@ function FoodSearch({ slot, date, onClose }: { slot: MealSlot | null; date: stri
             </div>
             {!q.trim() && !cat && (
               <div className="mt">
-                <Segmented value={tab} onChange={setTab} options={[{ value: 'zuletzt', label: 'Zuletzt' }, { value: 'favoriten', label: 'Favoriten' }, { value: 'alle', label: 'Alle' }]} />
+                <Segmented value={tab} onChange={setTab} options={[{ value: 'zuletzt', label: 'Zuletzt' }, { value: 'favoriten', label: 'Favoriten' }, { value: 'mahlzeiten', label: 'Mahlzeiten' }, { value: 'alle', label: 'Alle' }]} />
               </div>
             )}
             <div className="grid2 mt">
               <button className="btn sm" onClick={() => setMode('quick')}><Icon name="flame" /> Nur kcal</button>
               <button className="btn sm" onClick={() => setMode('barcode')} data-testid="barcode-mode"><Icon name="list" /> Barcode</button>
             </div>
-            <div className="card flush list mt">
+            {!q.trim() && !cat && slot && (tab === 'zuletzt' || tab === 'mahlzeiten') && (
+              <MealShortcuts date={date} slot={slot} showSaved={tab === 'mahlzeiten'} onDone={onClose} />
+            )}
+            {(q.trim() || cat || tab !== 'mahlzeiten') && <div className="card flush list mt">
               {list.length === 0 && (
                 <div className="list-item muted small">
                   {q.trim() ? 'Nichts in der Offline-Datenbank gefunden.' : tab === 'favoriten' ? 'Markiere Lebensmittel mit dem Stern, dann erscheinen sie hier.' : 'Noch nichts eingetragen – such oben nach einem Lebensmittel.'}
                 </div>
               )}
               {list.map((f) => <FoodRow key={f.id} f={f} onPick={setPicked} />)}
-            </div>
+            </div>}
             {q.trim().length >= 3 && (
               <div className="mt">
                 {!online && <button className="btn block" onClick={searchOnline} data-testid="off-search"><Icon name="search" /> Markenprodukte online suchen (Open Food Facts)</button>}

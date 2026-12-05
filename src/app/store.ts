@@ -26,9 +26,18 @@ export interface NutriState {
   favorites: string[];
   water: Record<string, number>;
   plan: { weekStart: string; locked: Record<string, string>; checked: string[] } | null;
+  /** Gespeicherte Mahlzeiten („Mein Frühstück“) – mit einem Tipp komplett eintragen */
+  meals: SavedMeal[];
 }
 
-const defaultNutri = (): NutriState => ({ profile: null, log: [], custom: [], favorites: [], water: {}, plan: null });
+export interface SavedMeal {
+  id: string;
+  name: string;
+  items: Pick<LogEntry, 'foodId' | 'g' | 'food' | 'quick'>[];
+  createdAt: number;
+}
+
+const defaultNutri = (): NutriState => ({ profile: null, log: [], custom: [], favorites: [], water: {}, plan: null, meals: [] });
 
 export interface Wallet extends StreakState {
   id: 'wallet';
@@ -90,6 +99,8 @@ export interface AppState {
   nutri: NutriState;
   measurements: Measurement[];
   steps: StepsState;
+  /** Ablauf der App-Signatur in ms (nur iOS-App über AltStore), sonst null. Nicht gespeichert – kommt bei jedem Start frisch vom iPhone. */
+  signatureExpires: number | null;
   version: number;
 }
 
@@ -106,6 +117,7 @@ let state: AppState = {
   nutri: defaultNutri(),
   measurements: [],
   steps: defaultSteps(),
+  signatureExpires: null,
   version: 0,
 };
 
@@ -195,7 +207,7 @@ export async function initStore() {
       wallet: { ...defaultWallet(), ...(walletMeta ?? {}) },
       nutri: {
         ...defaultNutri(),
-        ...(nutriMeta ? { profile: nutriMeta.profile, favorites: nutriMeta.favorites ?? [], water: nutriMeta.water ?? {}, plan: nutriMeta.plan ?? null } : {}),
+        ...(nutriMeta ? { profile: nutriMeta.profile, favorites: nutriMeta.favorites ?? [], water: nutriMeta.water ?? {}, plan: nutriMeta.plan ?? null, meals: nutriMeta.meals ?? [] } : {}),
         log: foodlog.sort((a, b) => a.createdAt - b.createdAt),
         custom: customFoods,
       },
@@ -463,7 +475,7 @@ export function activateItem(id: string) {
 
 // ---------------------------------------------------------------- Ernährung
 function saveNutriMeta(n: NutriState) {
-  db.put('meta', { id: 'nutri', profile: n.profile, favorites: n.favorites, water: n.water, plan: n.plan }).catch(persistErr);
+  db.put('meta', { id: 'nutri', profile: n.profile, favorites: n.favorites, water: n.water, plan: n.plan, meals: n.meals }).catch(persistErr);
 }
 
 export function setNutritionProfile(p: NutritionProfile) {
@@ -513,6 +525,34 @@ export function copyEntries(fromDate: string, toDate: string, slot?: MealSlot): 
   emit({ nutri: { ...state.nutri, log: [...state.nutri.log, ...copies] } });
   db.putMany('foodlog', copies).catch(persistErr);
   return copies.length;
+}
+
+/** Einträge einer Mahlzeit als „Gespeicherte Mahlzeit“ ablegen. */
+export function saveMeal(name: string, entries: LogEntry[]): SavedMeal | null {
+  const items = entries.map((e) => ({ foodId: e.foodId, g: e.g, ...(e.food ? { food: e.food } : {}), ...(e.quick ? { quick: e.quick } : {}) }));
+  if (!items.length || !name.trim()) return null;
+  const meal: SavedMeal = { id: uid(), name: name.trim().slice(0, 40), items, createdAt: Date.now() };
+  const nutri = { ...state.nutri, meals: [meal, ...(state.nutri.meals ?? [])] };
+  emit({ nutri });
+  saveNutriMeta(nutri);
+  return meal;
+}
+
+export function deleteMeal(id: string) {
+  const nutri = { ...state.nutri, meals: (state.nutri.meals ?? []).filter((m) => m.id !== id) };
+  emit({ nutri });
+  saveNutriMeta(nutri);
+}
+
+/** Gespeicherte Mahlzeit in eine Mahlzeit des Tages eintragen. Gibt die Anzahl der Einträge zurück. */
+export function logMeal(date: string, slot: MealSlot, mealId: string): number {
+  const meal = (state.nutri.meals ?? []).find((m) => m.id === mealId);
+  if (!meal) return 0;
+  const now = Date.now();
+  const entries: LogEntry[] = meal.items.map((it, i) => ({ id: uid(), date, slot, foodId: it.foodId, g: it.g, createdAt: now + i, ...(it.food ? { food: it.food } : {}), ...(it.quick ? { quick: it.quick } : {}) }));
+  emit({ nutri: { ...state.nutri, log: [...state.nutri.log, ...entries] } });
+  db.putMany('foodlog', entries).catch(persistErr);
+  return entries.length;
 }
 
 export function saveCustomFood(f: Food) {
@@ -632,10 +672,15 @@ export function markFlameSeen(kind: 'login' | 'weeks' | 'steps', stage: number) 
   saveWallet({ ...w, flameSeen: { ...(w.flameSeen ?? {}), [kind]: stage } });
 }
 
+// ---------------------------------------------------------------- App-Signatur (AltStore)
+export function setSignatureExpires(ms: number | null) {
+  if (state.signatureExpires !== ms) emit({ signatureExpires: ms });
+}
+
 // ---------------------------------------------------------------- Pausentimer
 export function setRest(timer: RestTimer | null) {
   emit({ rest: timer });
-  scheduleRestEnd(timer?.endsAt ?? null);
+  scheduleRestEnd(state.profile.restNotify === false ? null : (timer?.endsAt ?? null));
   db.put('meta', { id: 'rest', timer }).catch(() => undefined);
 }
 
@@ -721,7 +766,7 @@ export async function restoreBackup(b: Backup) {
   if (b.data.wallet) await db.put('meta', { ...defaultWallet(), ...b.data.wallet, id: 'wallet' });
   if (b.data.nutri) {
     const n = b.data.nutri;
-    await db.put('meta', { id: 'nutri', profile: n.profile, favorites: n.favorites ?? [], water: n.water ?? {}, plan: n.plan ?? null });
+    await db.put('meta', { id: 'nutri', profile: n.profile, favorites: n.favorites ?? [], water: n.water ?? {}, plan: n.plan ?? null, meals: n.meals ?? [] });
     await db.putMany('foodlog', n.log ?? []);
     await db.putMany('foods', n.custom ?? []);
   }

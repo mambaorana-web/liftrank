@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { activeWorkout, getState, useAppState } from './store';
+import { activeWorkout, getState, setSignatureExpires, useAppState } from './store';
 import { TABS, navigate, useTab } from './router';
 import { Icon } from '../ui/icons';
 import { haptic, ToastHost } from '../ui/components/kit';
@@ -12,7 +12,7 @@ import { ProfileScreen } from '../ui/screens/Profile';
 import { NutritionScreen } from '../ui/screens/Nutrition';
 import { CinematicsHost } from '../ui/components/Cinematics';
 import { startHealthAutoSync } from '../steps/sync';
-import { isNative, pushWidgetData, setAppIcon } from '../native/bridge';
+import { getSignatureExpiry, isNative, pushWidgetData, scheduleExpiryReminders, setAppIcon } from '../native/bridge';
 import { buildWidgetSnapshot } from '../native/widgets';
 import { setSoundEnabled } from '../ui/sound';
 import { Onboarding } from '../ui/screens/Onboarding';
@@ -20,6 +20,7 @@ import { CineBackground, Intro } from '../ui/components/Cinema';
 import { DailyReward } from '../ui/components/DailyReward';
 import { Shop } from '../ui/screens/Shop';
 import { applyAppearance, logoSrc } from './appearance';
+import { ExpiryBanner } from '../ui/components/Expiry';
 
 export function App({ updateReady }: { updateReady: () => boolean }) {
   const s = useAppState();
@@ -38,6 +39,19 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
     const t = setTimeout(() => pushWidgetData(JSON.stringify(buildWidgetSnapshot(getState()))), 1500);
     return () => clearTimeout(t);
   }, [s.ready, s.version]);
+  // AltStore-App: Ablaufdatum der Signatur lesen, Erinnerungen 24 h / 3 h vorher planen (bei jedem Start und beim Zurückkehren in die App)
+  useEffect(() => {
+    if (!s.ready || !isNative()) return;
+    const refresh = async () => {
+      const ms = await getSignatureExpiry();
+      setSignatureExpires(ms);
+      scheduleExpiryReminders(ms);
+    };
+    refresh();
+    const onVis = () => document.visibilityState === 'visible' && refresh();
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [s.ready]);
   // App-Store-Version: Schritte aus Apple Health / Health Connect automatisch übernehmen
   useEffect(() => {
     if (s.ready && isNative()) startHealthAutoSync();
@@ -67,6 +81,7 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
         ))}
       </nav>
       <main className="main">
+        <ExpiryBanner />
         {s.error && <div className="banner warn"><Icon name="alert" /><div className="grow small">{s.error}</div></div>}
         {update && (
           <div className="banner">
