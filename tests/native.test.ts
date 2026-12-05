@@ -143,6 +143,7 @@ test('Widgets und Home-Symbol: nur in der iOS-App, ohne doppelte Aufrufe', async
 
 test('Eigenes Plugin ohne PluginHeader: rohe Brücke statt registerPlugin (sonst „not implemented on ios“)', async () => {
   const g = globalThis as unknown as { Capacitor?: unknown };
+  const { setAppIcon, _resetNativeExtras } = await import('../src/native/bridge.ts');
   const calls: string[] = [];
   g.Capacitor = {
     isNativePlatform: () => true,
