@@ -3,7 +3,7 @@
  * Klangidee „Metall und Gold“: Hantelscheiben-Klirren, warme Glocken, ein tiefer Kino-Schlag beim Rang-Aufstieg.
  * Abschaltbar unter Profil → Töne. iOS: Der Stumm-Schalter des iPhones schaltet sie mit aus.
  */
-export type SoundName = 'tick' | 'check' | 'success' | 'warn' | 'coin' | 'pr' | 'rankUp' | 'flame' | 'timer' | 'steps' | 'unlock';
+export type SoundName = 'tick' | 'check' | 'success' | 'warn' | 'coin' | 'pr' | 'rankUp' | 'flame' | 'timer' | 'steps' | 'unlock' | 'flip';
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -114,6 +114,10 @@ export function play(name: SoundName) {
       tone(c, N(22), t + 0.07, { type: 'triangle', peak: 0.06, decay: 0.25 });
       break;
     }
+    case 'flip':
+      burst(c, t, { freq: 900, sweepTo: 3200, q: 1.2, peak: 0.07, attack: 0.08, decay: 0.16 });
+      tone(c, N(7), t + 0.18, { type: 'triangle', peak: 0.04, decay: 0.12 });
+      break;
     case 'success':
       tone(c, N(19), t, { type: 'triangle', peak: 0.1, decay: 0.22 });
       tone(c, N(26), t + 0.09, { type: 'triangle', peak: 0.1, decay: 0.4 });

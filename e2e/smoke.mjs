@@ -102,15 +102,17 @@ async function run(name, ctxOpts) {
   await page.waitForTimeout(900);
   const eloAll = Number((await overall.locator('.elo').innerText()).replace(/\D/g, ''));
   check(eloAll < eloAge, `Toggle wechselt Werte: Alle Männer ${eloAll} < Altersgruppe ${eloAge}`);
-  const rows = await page.getByTestId('exercise-ranks').locator('.rcard:not(.unranked)').count();
+  const rows = await page.getByTestId('exercise-ranks').locator('.rcard.front').count();
   check(rows === 4, `4 Übungen gerankt (gefunden: ${rows})`);
-  await page.getByTestId('exercise-ranks').locator('.rcard:not(.unranked)').first().click();
+  await page.getByTestId('exercise-ranks').locator('.rflip-in').first().click();
+  await page.waitForTimeout(800);
+  await page.getByTestId('exercise-ranks').locator('.rflip.on .rc-stats').first().click();
   await page.waitForTimeout(500);
   await shot('08-uebung-detail');
   await page.keyboard.press('Escape');
 
   // Aufwärmsätze zählen nicht: Multipresse bester Satz muss 60 × 8 sein
-  const smithRow = page.getByTestId('exercise-ranks').locator('.rcard', { hasText: 'Multipresse' }).locator('.rc-elo', { hasText: 'Elo' });
+  const smithRow = page.getByTestId('exercise-ranks').locator('.rcard.front', { hasText: 'Multipresse' });
   check(await smithRow.count() === 1, 'Multipresse ist gerankt');
 
   // Muskelkarte

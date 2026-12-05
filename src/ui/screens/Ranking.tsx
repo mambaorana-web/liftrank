@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { rankCtx, useOverview } from '../../app/hooks';
 import { updateProfile, useAppState } from '../../app/store';
 import { MUSCLE_GROUPS, type MuscleGroup } from '../../data/types';
-import { eloHistory } from '../../ranking/engine';
+import { eloHistory, WINDOW_DAYS } from '../../ranking/engine';
+import { haptic } from '../components/kit';
+import { play } from '../sound';
 import { AGE_FACTOR, hasStandard, STANDARDS_VERSION } from '../../ranking/standards';
 import { TIERS } from '../../ranking/tiers';
 import { fmtKg } from '../format';
@@ -225,12 +227,15 @@ export function RankingInfo({ open, onClose }: { open: boolean; onClose: () => v
   );
 }
 
-/** Rang-Galerie: eine Karte pro Übung mit Stufe, Elo, Abzeichen, bestem Satz (kg × Wdh.) und Fortschritt zur nächsten Unterstufe. */
+/** Rang-Galerie: eine Karte pro Übung mit Stufe, Elo, Abzeichen, bestem Satz (kg × Wdh.) und Fortschritt zur nächsten Unterstufe.
+ * Antippen dreht die Karte um: Rückseite zeigt den Satz, der gerade den Rang bestimmt (bester Satz der letzten 4 Wochen), mit Datum.
+ * */
 export function RankGallery({ onOpen }: { onOpen: (id: string) => void }) {
   const s = useAppState();
   const ov = useOverview();
   const [q, setQ] = useState('');
   const [group, setGroup] = useState<MuscleGroup | 'alle'>('alle');
+  const [flipped, setFlipped] = useState<string[]>([]);
   const fits = (e: (typeof s.exercises)[number]) => !e.deletedAt && !e.archived && e.name.toLowerCase().includes(q.toLowerCase()) && (group === 'alle' || primaryOf(e) === group);
   const ranked = s.exercises.filter((e) => ov.exercises[e.id] && fits(e)).sort((a, b) => ov.exercises[b.id].elo - ov.exercises[a.id].elo);
   const open = s.exercises.filter((e) => !ov.exercises[e.id] && e.section === 'mein-gym' && fits(e));
@@ -252,12 +257,19 @@ export function RankGallery({ onOpen }: { onOpen: (id: string) => void }) {
         {ranked.map((e, i) => {
           const r = ov.exercises[e.id];
           const t = r.tier.tier;
+          const on = flipped.includes(e.id);
+          const until = r.best.date + WINDOW_DAYS * 86400000;
+          const daysLeft = Math.max(0, Math.ceil((until - Date.now()) / 86400000));
+          const flip = () => {
+            haptic('tap', null);
+            play('flip');
+            setFlipped(on ? flipped.filter((x) => x !== e.id) : [...flipped, e.id]);
+          };
           return (
-            <button
+            <div
               key={e.id}
-              className="rcard"
+              className={'rflip' + (on ? ' on' : '')}
               data-testid={`rcard-${e.id}`}
-              onClick={() => onOpen(e.id)}
               style={{
                 ['--i' as string]: Math.min(i, 12),
                 ['--rc-top' as string]: tierRgba(t.color, 0.62),
@@ -268,17 +280,39 @@ export function RankGallery({ onOpen }: { onOpen: (id: string) => void }) {
                 ['--rc-text' as string]: t.id === 'eisen' ? 'var(--text)' : t.glow,
               }}
             >
-              <div className="rc-tier">{r.tier.label}</div>
-              <div className="rc-elo">{r.elo} Elo</div>
-              <div className="rc-badge"><RankBadge info={r.tier} size={112} ornate animated={i < 8} /></div>
-              <div className="rc-name" style={{ color: 'var(--text)' }}>{e.name}</div>
-              <div className="rc-sets">
-                <div><div className="l">Kg</div><div className="v kg">{fmtKg(r.best.weight)}</div></div>
-                <div><div className="l">Wdh.</div><div className="v reps">{r.best.reps}</div></div>
+              <div className="rflip-in" role="button" tabIndex={0} aria-pressed={on} aria-label={`${e.name}: ${r.tier.label}, ${r.elo} Elo. Antippen zum Umdrehen`} onClick={flip} onKeyDown={(ev) => (ev.key === 'Enter' || ev.key === ' ') && (ev.preventDefault(), flip())}>
+                <div className="rcard front" aria-hidden={on}>
+                  <div className="rc-tier">{r.tier.label}</div>
+                  <div className="rc-elo">{r.elo} Elo</div>
+                  <div className="rc-badge"><RankBadge info={r.tier} size={112} ornate animated={i < 8 && !on} /></div>
+                  <div className="rc-name" style={{ color: 'var(--text)' }}>{e.name}</div>
+                  <div className="rc-sets">
+                    <div><div className="l">Kg</div><div className="v kg">{fmtKg(r.best.weight)}</div></div>
+                    <div><div className="l">Wdh.</div><div className="v reps">{r.best.reps}</div></div>
+                  </div>
+                  <div className="rc-bar" aria-label={`Fortschritt ${Math.round(r.tier.progress * 100)} %`}><i style={{ width: `${Math.max(4, Math.round(r.tier.progress * 100))}%` }} /></div>
+                  <div className="rc-next">{r.next ? `+${fmtKg(r.next.delta)} kg bis ${r.next.label}` : r.elo >= 2000 ? 'Ziel erreicht' : `${2000 - r.elo} Elo bis 2000`}</div>
+                </div>
+                <div className="rcard back" aria-hidden={!on}>
+                  <div className="rc-elo">{r.elo} Elo</div>
+                  <div className="rc-tier" style={{ fontSize: 15 }}>Rang-Satz</div>
+                  <div className="rc-date">{new Date(r.best.date).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', year: 'numeric' })}</div>
+                  <div className="rc-sets">
+                    <div><div className="l">Kg</div><div className="v kg">{fmtKg(r.best.weight)}</div></div>
+                    <div><div className="l">Wdh.</div><div className="v reps">{r.best.reps}</div></div>
+                  </div>
+                  <div className="rc-meta">
+                    ≈ {fmtKg(r.best.e1rm)} kg Maximalkraft
+                    <br />
+                    {daysLeft > 0 ? `zählt noch ${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'}` : 'zählt ab morgen nicht mehr'}
+                    {r.allTimeElo > r.elo ? <><br />Allzeit-Bestwert: {r.allTimeElo} Elo</> : null}
+                  </div>
+                  <button className="rc-stats" onClick={(ev) => { ev.stopPropagation(); onOpen(e.id); }} tabIndex={on ? 0 : -1}>
+                    <Icon name="trophy" size={16} /> Rang-Statistiken
+                  </button>
+                </div>
               </div>
-              <div className="rc-bar" aria-label={`Fortschritt ${Math.round(r.tier.progress * 100)} %`}><i style={{ width: `${Math.max(4, Math.round(r.tier.progress * 100))}%` }} /></div>
-              <div className="rc-next">{r.next ? `+${fmtKg(r.next.delta)} kg bis ${r.next.label}` : r.elo >= 2000 ? 'Ziel erreicht' : `${2000 - r.elo} Elo bis 2000`}</div>
-            </button>
+            </div>
           );
         })}
         {open.map((e, i) => (

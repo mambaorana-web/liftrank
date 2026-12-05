@@ -59,13 +59,28 @@ try {
 
   await page.getByTestId('tab-ranking').click();
   await page.getByText('Rang-Galerie').scrollIntoViewIfNeeded();
-  const cards = page.getByTestId('exercise-ranks').locator('.rcard:not(.unranked)');
+  const cards = page.getByTestId('exercise-ranks').locator('.rcard.front');
   await cards.first().waitFor();
   const n = await cards.count();
   check(n === SETS.length, `${SETS.length} Karten in der Galerie (gefunden: ${n})`);
   const smith = page.getByTestId('rcard-ex-smith-incline');
-  check((await smith.locator('.v.kg').innerText()).includes('150') && (await smith.locator('.v.reps').innerText()) === '8', 'Karte zeigt bestes Gewicht und Wiederholungen');
-  check(/\d+ Elo/.test(await smith.locator('.rc-elo').innerText()), 'Karte zeigt Elo');
+  check((await smith.locator('.front .v.kg').innerText()).includes('150') && (await smith.locator('.front .v.reps').innerText()) === '8', 'Karte zeigt bestes Gewicht und Wiederholungen');
+  check(/\d+ Elo/.test(await smith.locator('.front .rc-elo').innerText()), 'Karte zeigt Elo');
+  // Umdrehen: Rückseite mit Datum des Rang-Satzes
+  await smith.locator('.rflip-in').click();
+  await page.waitForTimeout(900);
+  check(await smith.evaluate((el) => el.classList.contains('on')), 'Karte dreht sich beim Antippen');
+  const date = new Date(Date.now() - 86400000).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric', year: 'numeric' });
+  check((await smith.locator('.rc-date').innerText()) === date, `Rückseite zeigt Datum des Rang-Satzes (${date})`);
+  check((await smith.locator('.rc-meta').innerText()).includes('zählt noch 27 Tage'), 'Rückseite zeigt, wie lange der Satz noch zählt');
+  await page.locator('.section-title', { hasText: 'Rang-Galerie' }).evaluate((el) => el.scrollIntoView());
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: join(shots, '23-karte-rueckseite.png') });
+  await smith.locator('.rc-stats').click();
+  await page.waitForTimeout(500);
+  check(await page.locator('.sheet').filter({ hasText: 'Geräte-Einstellungen' }).count() > 0, '„Rang-Statistiken“ öffnet die Übungsdetails');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
   const hack = page.getByTestId('rcard-hs-hack-squat');
   check(await hack.count() === 1, 'Hammer-Strength-Gerät wird gerankt');
   await page.waitForTimeout(1600);

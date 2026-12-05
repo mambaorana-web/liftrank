@@ -675,3 +675,17 @@ select.input { background-image: linear-gradient(45deg, transparent 50%, var(--m
 /* Aufstieg deckt alles ab (auch die Tab-Leiste) */
 .celebrate { z-index: 200; background-color: #070912; }
 .celebrate ~ .confetti, .celebrate .confetti { z-index: 201; }
+
+/* Galerie-Karte umdrehen (Rückseite: Rang-Satz mit Datum) */
+.rflip { perspective: 1400px; animation: rcardIn .7s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.rflip-in { display: grid; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transition: transform .75s cubic-bezier(.2,.85,.25,1.05); cursor: pointer; border-radius: 26px; outline: none; }
+.rflip-in:focus-visible { box-shadow: 0 0 0 3px rgba(var(--acc-rgb),.6); }
+.rflip.on .rflip-in { transform: rotateY(180deg); }
+.rflip-in > .rcard { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; animation: none; transform: rotateY(0deg); }
+.rflip-in > .rcard.back { transform: rotateY(180deg); justify-content: center; gap: 6px; }
+.rflip-in:active > .rcard { transform: none; }
+.rflip-in:active > .rcard.back { transform: rotateY(180deg); }
+.rcard .rc-date { position: relative; font-family: var(--serif); font-size: 26px; font-weight: 600; color: var(--rc-accent); font-variant-numeric: tabular-nums; margin: 2px 0 4px; }
+.rcard .rc-meta { position: relative; font-size: 12.5px; line-height: 1.5; color: var(--text-2); margin-top: 8px; }
+.rcard .rc-stats { position: relative; margin-top: 10px; width: 100%; padding: 10px 8px; border-radius: 14px; border: 1.5px solid var(--rc-accent); background: rgba(0,0,0,.28); color: var(--text); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .rflip { animation: none; } .rflip-in { transition: none; } }
