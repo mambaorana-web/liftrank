@@ -60,3 +60,9 @@ test('native-setup trägt das eigene Plugin in die packageClassList ein', () => 
   assert.match(setup, /'LiftRankNativePlugin'/);
   assert.match(readFileSync('native/ios/App/LiftRankNativePlugin.swift', 'utf8'), /@objc\(LiftRankNativePlugin\)/);
 });
+
+test('Widget-Auswahl zeigt den echten Kaufstatus (nicht gekaufte Shop-Widgets gesperrt)', () => {
+  const widget = readFileSync('native/ios/Widget/LiftRankWidget.swift', 'utf8');
+  assert.match(widget, /s\.owned = LRSnapshot\.load\(\)\.owned/);
+  assert.ok(!/context\.isPreview \? \.sample/.test(widget), 'Vorschau darf nicht alles freischalten');
+});

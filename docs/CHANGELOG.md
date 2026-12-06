@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.4 – Shop-Widgets in der iOS-Widget-Auswahl gesperrt
+- Die Vorschau in der Widget-Auswahl nutzt jetzt den echten Kaufstatus: Rang-Uhr, Wochenringe und Nächstes Ziel zeigen dort ein Schloss mit Preis, bis sie im Shop gekauft sind (vorher Beispielinhalt → wirkte gratis). Auf dem Home-Bildschirm waren sie schon gesperrt.
+- Ganz ausblenden lässt iOS einzelne Widgets nicht: Die Widget-Liste wird beim Installieren festgelegt und zwischengespeichert; Apple empfiehlt für gekaufte Widgets genau diese gesperrte Ansicht.
+
 ## 2.7.3 – Eigenes iPhone-Plugin wird gefunden (App-Symbol, Widgets, Teilen, Face ID …)
 - **Ursache (im iOS-Simulator nachgewiesen):** „LiftRankNative“ fehlte in `Capacitor.PluginHeaders`. Ohne Header wirft `registerPlugin` bei jedem Aufruf „plugin is not implemented on ios“ – damit waren Symbolwechsel, Widget-Daten, Ablaufdatum, Teilen-Menü, Face ID, Mediathek-Export und YouTube-Music-Öffnen still kaputt.
 - **Fix:** `scripts/native-setup.mjs` trägt `LiftRankNativePlugin` nach `cap sync` in die `packageClassList` von `ios/App/App/capacitor.config.json` ein – Capacitor registriert es so schon beim Start und schreibt den Header. `MainViewController` meldet nur noch nach, falls es fehlt. `bridge.ts` nutzt ohne Header direkt die rohe Brücke.

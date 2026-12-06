@@ -114,10 +114,18 @@ struct LREntry: TimelineEntry {
 }
 
 struct LRProvider: TimelineProvider {
-    func placeholder(in context: Context) -> LREntry { LREntry(date: Date(), snap: .sample) }
+    /// Beispiel-Inhalt für die Widget-Auswahl – aber mit dem echten Kaufstatus: nicht gekaufte Shop-Widgets
+    /// erscheinen dort schon gesperrt (Schloss + Preis), damit nichts gratis aussieht.
+    static func gallerySnap() -> LRSnapshot {
+        var s = LRSnapshot.sample
+        s.owned = LRSnapshot.load().owned
+        return s
+    }
+
+    func placeholder(in context: Context) -> LREntry { LREntry(date: Date(), snap: LRProvider.gallerySnap()) }
 
     func getSnapshot(in context: Context, completion: @escaping (LREntry) -> Void) {
-        completion(LREntry(date: Date(), snap: context.isPreview ? .sample : .load()))
+        completion(LREntry(date: Date(), snap: context.isPreview ? LRProvider.gallerySnap() : .load()))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<LREntry>) -> Void) {
