@@ -5,7 +5,6 @@
 import '../src/main.tsx';
 import { createRoot } from 'react-dom/client';
 import { RecapEntryCard } from '../src/ui/screens/Recap';
-import { GymMusicButton } from '../src/ui/components/GymMusic';
 
 const el = document.createElement('div');
 el.id = 'recap-harness';
@@ -14,7 +13,6 @@ createRoot(el).render(
   <>
     <div id="harness-tools" style={{ position: 'fixed', left: 8, right: 8, bottom: 96, zIndex: 50, display: 'none' }}>
       <RecapEntryCard />
-      <GymMusicButton />
     </div>
   </>,
 );

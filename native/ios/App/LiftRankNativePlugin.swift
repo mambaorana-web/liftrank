@@ -12,7 +12,6 @@ import Photos
 ///  - shareFile: Datei (Backup, CSV, Rangkarte als Bild) über das iOS-Teilen-Menü weitergeben bzw. in „Dateien“ sichern
 ///  - authenticate: Face ID / Touch ID mit Code als Ausweichweg (Sperre der Fortschrittsfotos)
 ///  - saveToPhotos: Fortschrittsfoto oder Zeitraffer auf ausdrücklichen Wunsch in die Mediathek sichern (nur Hinzufügen)
-///  - openExternal: Link öffnen – bevorzugt in der passenden App (Universal Link, z. B. YouTube Music), sonst in Safari
 @objc(LiftRankNativePlugin)
 public class LiftRankNativePlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "LiftRankNativePlugin"
@@ -25,39 +24,8 @@ public class LiftRankNativePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "shareFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "authenticate", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "saveToPhotos", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "openExternal", returnType: CAPPluginReturnPromise),
     ]
 
-    /// url: https-Link. universalOnly: zuerst nur als Universal Link öffnen (also in der installierten App);
-    /// klappt das nicht, zweiter Versuch normal (Safari).
-    @objc func openExternal(_ call: CAPPluginCall) {
-        guard let raw = call.getString("url"), let url = URL(string: raw) else {
-            call.resolve(["opened": false, "viaApp": false])
-            return
-        }
-        let universalOnly = call.getBool("universalOnly") ?? true
-        DispatchQueue.main.async {
-            let app = UIApplication.shared
-            let fallback = {
-                app.open(url, options: [:]) { ok in
-                    call.resolve(["opened": ok, "viaApp": false])
-                }
-            }
-            if universalOnly {
-                app.open(url, options: [.universalLinksOnly: true]) { ok in
-                    if ok {
-                        call.resolve(["opened": true, "viaApp": true])
-                    } else {
-                        DispatchQueue.main.async { fallback() }
-                    }
-                }
-            } else {
-                fallback()
-            }
-        }
-    }
-
-    /// Face ID / Touch ID, bei Bedarf mit Gerätecode. Bricht der Nutzer ab, wird trotzdem „resolve“ gemeldet.
     @objc func authenticate(_ call: CAPPluginCall) {
         let reason = call.getString("reason") ?? "Fortschrittsfotos anzeigen"
         let context = LAContext()

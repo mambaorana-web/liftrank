@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.8.1 – YouTube Music entfernt
+- Gym-Musik-Knopf (YouTube-Music-Playlist) samt Einstellungen, automatischem Öffnen beim Trainingsstart, Link-Prüfung (`src/native/music.ts`) und nativer Methode `openExternal` entfernt – auf Wunsch des Nutzers.
+- Der eigene Beat im Monatsrückblick bleibt. App-Töne mischen sich weiter über laufende Musik anderer Apps, statt sie zu stoppen.
+
 ## 2.8.0 – Profilkarte, Cosmetics und Freunde (Auftrag `docs/prompts/2026-12-06-profil-und-freunde.md`)
 - **Profilkarte**: Banner (statisch, animiert oder eigenes Bild 5:2), Avatar-Rahmen (animiert; Rang-Rahmen Platin-Kranz, Diamant-Facette, Drachenschwinge, Serien-Glut nur über Leistung), Profileffekte, Namensstile, Status, Über mich, eigene Kartenfarben, bis zu 6 automatisch verdiente Abzeichen, Rang-Vitrine mit bis zu 3 Übungen.
 - **Editor** mit Live-Vorschau (Ausprobieren gratis) und neuer Shop-Reiter **„Profil“** – 35 Cosmetics, Shop-IDs als `kind:id`.

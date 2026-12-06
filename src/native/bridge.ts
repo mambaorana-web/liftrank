@@ -228,32 +228,9 @@ interface LiftRankNativePlugin {
   shareFile(o: { name: string; base64: string }): Promise<{ completed: boolean }>;
   authenticate(o: { reason: string }): Promise<{ ok: boolean; error?: 'cancel' | 'failed' | 'unavailable' }>;
   saveToPhotos(o: { name: string; base64: string; kind: 'image' | 'video' }): Promise<{ saved: boolean; error?: string }>;
-  openExternal(o: { url: string; universalOnly: boolean }): Promise<{ opened: boolean; viaApp: boolean }>;
 }
 
-// ---------------------------------------------------------------- Externe Links (z. B. YouTube-Music-Playlist)
-/**
- * Öffnet einen Link: in der iPhone-App zuerst als Universal Link (öffnet die installierte App, z. B. YouTube Music),
- * sonst in Safari. Im Browser ein neuer Tab.
- */
-export async function openExternal(url: string): Promise<'app' | 'browser' | 'failed'> {
-  const p = plugin<LiftRankNativePlugin>('LiftRankNative');
-  if (p && platform() === 'ios') {
-    try {
-      const r = await p.openExternal({ url, universalOnly: true });
-      return r?.opened ? (r.viaApp ? 'app' : 'browser') : 'failed';
-    } catch {
-      return 'failed';
-    }
-  }
-  try {
-    const w = typeof window !== 'undefined' ? window.open(url, '_blank', 'noopener') : null;
-    // mit „noopener“ liefern manche Browser null zurück, obwohl der Tab aufgeht
-    return w === undefined ? 'failed' : 'browser';
-  } catch {
-    return 'failed';
-  }
-}
+// ---------------------------------------------------------------- Hilfen
 
 function toBase64(bytes: Uint8Array): string {
   let bin = '';

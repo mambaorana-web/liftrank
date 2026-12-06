@@ -25,7 +25,7 @@ function audio(): AudioContext | null {
     if (!ctx) {
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AC) return null;
-      // Über laufende Musik (z. B. YouTube Music) legen statt sie anzuhalten – siehe audioSession.ts
+      // Über laufende Musik (z. B. aus einer Musik-App) legen statt sie anzuhalten – siehe audioSession.ts
       setAmbientAudio();
       ctx = new AC();
       master = ctx.createGain();

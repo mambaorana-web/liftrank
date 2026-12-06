@@ -133,10 +133,6 @@ export interface Profile extends Entity {
   sound?: boolean;
   /** Mitteilung zum Pausenende (nur App, Standard: an) */
   restNotify?: boolean;
-  /** „Gym-Musik“: Link zur eigenen YouTube-Music-Playlist (öffnet die YouTube-Music-App) */
-  musicPlaylistUrl?: string;
-  /** Playlist beim Trainingsstart automatisch öffnen */
-  musicAutoOpen?: boolean;
   legsHintDismissed?: boolean;
   /** Profilbild: quadratisches JPEG (320 px) als data-URL – lokal, im Backup enthalten */
   avatar?: string;

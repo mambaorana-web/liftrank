@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PHOTO_REMINDER_IDS, photoReminderTimes } from '../src/photos/reminders.ts';
-import { normalizeYtMusicUrl } from '../src/native/music.ts';
 
 // lokale Zeit (Testprozess läuft in der Zeitzone des Rechners – alle Erwartungen werden ebenfalls lokal gebildet)
 const at = (y: number, mo: number, d: number, h = 0, mi = 0) => new Date(y, mo - 1, d, h, mi).getTime();
@@ -54,56 +53,19 @@ test('Foto-Erinnerung: kaputte Uhrzeit fällt auf 19:00 zurück', () => {
   assert.equal(new Date(r[0].at).getHours(), 19);
 });
 
-test('YouTube Music: Playlist-Links werden normalisiert', () => {
-  const pl = 'https://music.youtube.com/playlist?list=PLabc123_-XY';
-  assert.equal(normalizeYtMusicUrl(pl), pl);
-  assert.equal(normalizeYtMusicUrl('https://music.youtube.com/playlist?list=PLabc123_-XY&si=Track123'), pl);
-  assert.equal(normalizeYtMusicUrl('https://www.youtube.com/playlist?list=PLabc123_-XY&si=zz'), pl);
-  assert.equal(normalizeYtMusicUrl('https://youtube.com/playlist?list=PLabc123_-XY'), pl);
-  assert.equal(normalizeYtMusicUrl('https://m.youtube.com/playlist?list=PLabc123_-XY'), pl);
-  assert.equal(normalizeYtMusicUrl('Hör dir meine Playlist an: https://music.youtube.com/playlist?list=PLabc123_-XY&si=x. Viel Spaß!'), pl);
-  assert.equal(normalizeYtMusicUrl('  https://music.youtube.com/browse/VLPLabc123_-XY  '), pl);
-  assert.equal(normalizeYtMusicUrl('(https://music.youtube.com/playlist?list=PLabc123_-XY)'), pl);
-});
-
-test('YouTube Music: Song- und youtu.be-Links', () => {
-  assert.equal(normalizeYtMusicUrl('https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RDAMVM1&si=abc'), 'https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=RDAMVM1');
-  assert.equal(normalizeYtMusicUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ&feature=share'), 'https://music.youtube.com/watch?v=dQw4w9WgXcQ');
-  assert.equal(normalizeYtMusicUrl('https://youtu.be/dQw4w9WgXcQ?si=abc'), 'https://music.youtube.com/watch?v=dQw4w9WgXcQ');
-  assert.equal(normalizeYtMusicUrl('https://youtu.be/dQw4w9WgXcQ?list=PLabc123'), 'https://music.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabc123');
-});
-
-test('YouTube Music: alles andere wird abgelehnt', () => {
-  for (const bad of [
-    '',
-    'keine url',
-    'http://music.youtube.com/playlist?list=PLabc123',
-    'https://evil.com/playlist?list=PLabc123',
-    'https://music.youtube.com.evil.com/playlist?list=PLabc123',
-    'https://music.youtube.com/playlist',
-    'https://music.youtube.com/playlist?list=<script>',
-    'https://www.youtube.com/channel/UC123',
-    'https://youtu.be/',
-    'javascript:alert(1)',
-  ]) {
-    assert.equal(normalizeYtMusicUrl(bad), null, bad);
-  }
-});
-
 test('Native iOS-Dateien: Face ID, Mediathek und externe Links', () => {
   const plugin = readFileSync('native/ios/App/LiftRankNativePlugin.swift', 'utf8');
   const bridge = readFileSync('src/native/bridge.ts', 'utf8');
   const setup = readFileSync('scripts/native-setup.mjs', 'utf8');
   assert.match(plugin, /^import LocalAuthentication$/m);
   assert.match(plugin, /^import Photos$/m);
-  for (const m of ['authenticate', 'saveToPhotos', 'openExternal']) {
+  for (const m of ['authenticate', 'saveToPhotos']) {
     assert.match(plugin, new RegExp(`CAPPluginMethod\\(name: "${m}", returnType: CAPPluginReturnPromise\\)`));
     assert.match(plugin, new RegExp(`@objc func ${m}\\(_ call: CAPPluginCall\\)`));
     assert.match(bridge, new RegExp(`\\.${m}\\(\\{`));
   }
   assert.match(plugin, /\.deviceOwnerAuthentication/);
   assert.match(plugin, /requestAuthorization\(for: \.addOnly\)/);
-  assert.match(plugin, /\.universalLinksOnly: true/);
   assert.match(setup, /NSFaceIDUsageDescription/);
   assert.match(setup, /NSPhotoLibraryAddUsageDescription/);
   // Fotos tauchen nie in den Widget-Daten auf

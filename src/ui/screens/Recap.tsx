@@ -21,11 +21,20 @@ import { haptic, toast } from '../components/kit';
 import { RankBadge, tierRgba } from '../components/RankBadge';
 import { isMusicPlaying, pauseRecapMusic, resumeRecapMusic, setRecapSection, startRecapMusic, stopRecapMusic } from '../music';
 import { saveFile } from '../share';
-import { NoteIcon } from '../components/GymMusic';
 import '../recap.css';
 
 const PAGE_MS = 6000;
 const HOLD_MS = 220;
+
+function NoteIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 18V5l11-2v13" />
+      <circle cx="6" cy="18" r="3" />
+      <circle cx="17" cy="16" r="3" />
+    </svg>
+  );
+}
 
 // ---------------------------------------------------------------- Öffnen/Schließen (kleiner eigener Store)
 let openMonth: string | null = null;

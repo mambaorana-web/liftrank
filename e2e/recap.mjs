@@ -1,6 +1,6 @@
 /**
- * Monatsrückblick + Gym-Musik: Backup mit Trainings, Coins und zwei Fotos im Vormonat importieren, Rückblick öffnen,
- * alle Seiten durchtippen (Zahlen gegen die Testdaten), Musik-Knopf, Teilen-Bild 1080 × 1920, Gym-Musik-Link.
+ * Monatsrückblick: Backup mit Trainings, Coins und zwei Fotos im Vormonat importieren, Rückblick öffnen,
+ * alle Seiten durchtippen (Zahlen gegen die Testdaten), Musik-Knopf, Teilen-Bild 1080 × 1920.
  * Läuft gegen einen eigenen Test-Build (e2e/recap-harness.tsx), damit nichts in App.tsx eingebaut sein muss.
  * Aufruf: npm run build && node e2e/recap.mjs
  */
@@ -212,23 +212,7 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
 
-  // Gym-Musik: Link speichern, Normalisierung, Öffnen im Browser (neuer Tab)
-  await page.evaluate(() => (document.getElementById('harness-tools').style.display = 'block'));
-  await ctx.route('https://music.youtube.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>YT Music (Test)</title>' }));
-  await page.getByTestId('gym-music').click();
-  await page.getByTestId('music-link').fill('Hör mal: https://youtube.com/playlist?list=PLabc123XYZ&si=TRACK');
-  const [popup] = await Promise.all([ctx.waitForEvent('page', { timeout: 5000 }).catch(() => null), page.getByTestId('music-save').click()]);
-  const stored = await page.evaluate(() => new Promise((res) => {
-    const r = indexedDB.open('liftrank');
-    r.onsuccess = () => { const t = r.result.transaction('profile').objectStore('profile').getAll(); t.onsuccess = () => res(t.result[0]?.musicPlaylistUrl); };
-  }));
-  check(stored === 'https://music.youtube.com/playlist?list=PLabc123XYZ', `Playlist-Link bereinigt gespeichert (${stored})`);
-  if (popup) await popup.waitForLoadState().catch(() => undefined);
-  check(!!popup && popup.url().startsWith('https://music.youtube.com/playlist?list=PLabc123XYZ'), 'Gym-Musik öffnet YouTube Music (im Browser: neuer Tab)');
-  if (popup) await popup.close();
-  await page.screenshot({ path: join(shots, '42-gym-musik.png') });
-
-  const real = errors.filter((e) => !/net::ERR|Failed to load resource|music\.youtube\.com/.test(e));
+  const real = errors.filter((e) => !/net::ERR|Failed to load resource/.test(e));
   check(real.length === 0, `Keine Laufzeitfehler${real.length ? ': ' + real.join(' | ') : ''}`);
   await ctx.close();
 } finally {

@@ -30,7 +30,6 @@ import { useFoodDb } from '../../nutrition/useFoods';
 import { sumEntries } from '../../nutrition/foodmath';
 import { PhotoHomeCard, PhotoLookback, SummaryPhotoCard } from './Photos';
 import { RecapEntryCard } from './Recap';
-import { GymMusicButton } from '../components/GymMusic';
 
 const TYPE_LABEL: Record<SetType, string> = { warmup: 'Aufwärmen', work: 'Arbeitssatz', drop: 'Drop-Set', failure: 'Bis Versagen' };
 
@@ -193,7 +192,6 @@ function ActiveWorkout({ w, onFinished }: { w: Workout; onFinished: (d: SummaryD
             <div className="clock num">{fmtClock(now - w.startedAt)}</div>
           </div>
           <div className="row">
-            <GymMusicButton className="btn sm" compact />
             <button className="btn primary sm" onClick={() => setConfirmEnd(true)} data-testid="finish">
               Beenden
             </button>

@@ -1,6 +1,6 @@
 {
   "name": "liftrank",
-  "version": "2.8.0",
+  "version": "2.8.1",
   "private": true,
   "description": "LiftRank – Gym-Tracker mit Elo-Ranking, Ernährung und Barcode-Scanner (PWA + native App für iOS/Android via Capacitor)",
   "type": "module",

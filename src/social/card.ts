@@ -12,7 +12,7 @@ import { computeBadges, totalTonnes } from './badges';
 import { cosmetic, DEFAULT_EQUIPPED } from './cosmetics';
 import type { CardExercise, DualElo, EquippedCosmetics, FriendCard, SocialProfile } from './types';
 
-export const APP_VERSION = '2.8.0';
+export const APP_VERSION = '2.8.1';
 const DAY = 86_400_000;
 const WEEK = 7 * DAY;
 export const HISTORY_WEEKS = 26;

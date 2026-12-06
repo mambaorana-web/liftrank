@@ -22,7 +22,6 @@ import { play, setSoundEnabled } from '../sound';
 
 export { saveFile } from '../share';
 import { SignatureCard } from '../components/Expiry';
-import { GymMusicSettings } from '../components/GymMusic';
 import { PhotoSettingsCard } from './Photos';
 import { isNative, notificationPermission, scheduleRestEnd } from '../../native/bridge';
 import { saveFile } from '../share';
@@ -185,9 +184,6 @@ export function ProfileScreen() {
 
       <div className="section-title">Mein Weg</div>
       <PhotoSettingsCard />
-
-      <div className="section-title">Gym-Musik</div>
-      <GymMusicSettings />
 
       <div className="section-title">Daten & Backup</div>
       <SignatureCard />
