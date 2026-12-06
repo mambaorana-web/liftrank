@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.8.0 – Profilkarte, Cosmetics und Freunde (Auftrag `docs/prompts/2026-12-06-profil-und-freunde.md`)
+- **Profilkarte**: Banner (statisch, animiert oder eigenes Bild 5:2), Avatar-Rahmen (animiert; Rang-Rahmen Platin-Kranz, Diamant-Facette, Drachenschwinge, Serien-Glut nur über Leistung), Profileffekte, Namensstile, Status, Über mich, eigene Kartenfarben, bis zu 6 automatisch verdiente Abzeichen, Rang-Vitrine mit bis zu 3 Übungen.
+- **Editor** mit Live-Vorschau (Ausprobieren gratis) und neuer Shop-Reiter **„Profil“** – 35 Cosmetics, Shop-IDs als `kind:id`.
+- **Freunde ohne Server**: Freundescode `LR-XXXX-XXXX`, Karte als Code `LRF1:…` teilen (deflate, ≤ 6 KB ohne Bilder), einfügen/aktualisieren/entfernen, Spitznamen, Bestenliste unter Freunden.
+- **Vergleich**: Gesamt-Elo mit Differenz, Muskelgruppen als Balken und Netzdiagramm, gemeinsame Übungen mit Führung, Elo-Kurven beider (Gesamt/Gruppe/Übung, 4 W/3 M/6 M), letzte 4 Wochen. Nutzt den Vergleichsmodus des Betrachters (Karte enthält beide Modi).
+- **Datenschutz**: Profilbild, eigenes Banner, Körpergewicht und Alter nur mit Schalter; Fotos, Ernährung, Geburtsdatum nie. Strenge Prüfung eingefügter Codes.
+- DB-Version 4 (Store `friends`), Backup-Schema 3 (Freunde + Social-Profil).
+
 ## 2.7.4 – Shop-Widgets in der iOS-Widget-Auswahl gesperrt
 - Die Vorschau in der Widget-Auswahl nutzt jetzt den echten Kaufstatus: Rang-Uhr, Wochenringe und Nächstes Ziel zeigen dort ein Schloss mit Preis, bis sie im Shop gekauft sind (vorher Beispielinhalt → wirkte gratis). Auf dem Home-Bildschirm waren sie schon gesperrt.
 - Ganz ausblenden lässt iOS einzelne Widgets nicht: Die Widget-Liste wird beim Installieren festgelegt und zwischengespeichert; Apple empfiehlt für gekaufte Widgets genau diese gesperrte Ansicht.

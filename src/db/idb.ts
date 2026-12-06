@@ -3,8 +3,8 @@
  * Schema-Versionierung über DB_VERSION + upgrade-Funktion.
  */
 export const DB_NAME = 'liftrank';
-export const DB_VERSION = 3;
-export const STORES = ['profile', 'equipment', 'exercises', 'templates', 'workouts', 'bodyweights', 'meta', 'foodlog', 'foods', 'measurements', 'photos', 'photoblobs'] as const;
+export const DB_VERSION = 4;
+export const STORES = ['profile', 'equipment', 'exercises', 'templates', 'workouts', 'bodyweights', 'meta', 'foodlog', 'foods', 'measurements', 'photos', 'photoblobs', 'friends'] as const;
 export type StoreName = (typeof STORES)[number];
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -21,6 +21,10 @@ function upgrade(db: IDBDatabase, oldVersion: number) {
   // v2 → v3: Fortschrittsfotos (Metadaten getrennt von den Bilddaten, damit die Galerie schnell lädt)
   if (oldVersion < 3) {
     for (const s of ['photos', 'photoblobs']) if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, { keyPath: 'id' });
+  }
+  // v3 → v4: Freunde (ausgetauschte Profilkarten, siehe src/social)
+  if (oldVersion < 4) {
+    if (!db.objectStoreNames.contains('friends')) db.createObjectStore('friends', { keyPath: 'id' });
   }
 }
 

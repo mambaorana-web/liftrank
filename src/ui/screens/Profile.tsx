@@ -10,7 +10,12 @@ import { ComparisonToggle, RankingInfo } from './Ranking';
 import { EquipmentSettings } from './ExerciseDetail';
 import { InstallGuide, isInstalled } from './Onboarding';
 import { CoinPill, openShop } from '../components/Coins';
-import { Avatar, AvatarSheet } from '../components/Avatar';
+import { AvatarSheet } from '../components/Avatar';
+import { useOverview } from '../../app/hooks';
+import { myCardView } from '../../social/view';
+import { ProfileCard } from '../social/ProfileCard';
+import { ProfileEditor } from '../social/ProfileEditor';
+import { openFriends } from '../social/Friends';
 import { Flame, flameStage } from '../components/Flame';
 import { navigate } from '../../app/router';
 import { play, setSoundEnabled } from '../sound';
@@ -32,6 +37,9 @@ export function ProfileScreen() {
   const [install, setInstall] = useState(false);
   const [avatar, setAvatar] = useState(false);
   const closeAvatar = useCallback(() => setAvatar(false), []);
+  const [editor, setEditor] = useState(false);
+  const closeEditor = useCallback(() => setEditor(false), []);
+  const ov = useOverview();
   const [confirmReset, setConfirmReset] = useState(false);
   const [pendingImport, setPendingImport] = useState<ReturnType<typeof parseBackup> | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -54,16 +62,19 @@ export function ProfileScreen() {
   return (
     <div className="screen">
       <div className="header">
-        <div className="row" style={{ gap: 14, alignItems: 'center' }}>
-          <Avatar size={68} onClick={() => setAvatar(true)} label={p.avatar ? 'Profilbild ändern' : 'Profilbild hinzufügen'} />
-          <div>
-            <h1>{p.name?.trim() || 'Profil'}</h1>
-            <div className="sub">{age != null ? `${age} Jahre` : 'Alter nicht gesetzt'}{p.bodyweightKg ? ` · ${fmtKg(p.bodyweightKg)} kg` : ''}</div>
-          </div>
+        <div>
+          <h1>Profil</h1>
+          <div className="sub">{age != null ? `${age} Jahre` : 'Alter nicht gesetzt'}{p.bodyweightKg ? ` · ${fmtKg(p.bodyweightKg)} kg` : ''}</div>
         </div>
         <CoinPill />
       </div>
+      <ProfileCard view={myCardView(s, ov)} onAvatar={() => setAvatar(true)} />
+      <div className="grid2 mt">
+        <button className="btn" onClick={() => setEditor(true)} data-testid="open-profile-editor"><Icon name="edit" /> Profil bearbeiten</button>
+        <button className="btn" onClick={() => openFriends()} data-testid="open-friends"><Icon name="user" /> Freunde</button>
+      </div>
       <AvatarSheet open={avatar} onClose={closeAvatar} />
+      <ProfileEditor open={editor} onClose={closeEditor} />
 
       <div className="section-title">Coins & Streak</div>
       <div className="card">

@@ -1,3 +1,5 @@
+import type { SocialProfile } from '../social/types';
+
 export type MuscleGroup = 'brust' | 'ruecken' | 'schultern' | 'bizeps' | 'trizeps' | 'unterarme' | 'beine' | 'core';
 
 export const MUSCLE_GROUPS: { id: MuscleGroup; label: string; overallWeight: number }[] = [
@@ -138,4 +140,6 @@ export interface Profile extends Entity {
   legsHintDismissed?: boolean;
   /** Profilbild: quadratisches JPEG (320 px) als data-URL – lokal, im Backup enthalten */
   avatar?: string;
+  /** Profilkarte, Cosmetics und Freundescode (seit 2.8, siehe src/social/types.ts) */
+  social?: SocialProfile;
 }

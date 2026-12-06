@@ -156,3 +156,9 @@ Web-Apps (PWA) können weder Widgets noch das Home-Symbol ändern – das ist ei
 - **Entscheidung:** Eintrag in `packageClassList` (gleicher Mechanismus, mit dem die CLI npm-Plugins anmeldet; Klasse über `@objc(LiftRankNativePlugin)` auffindbar) – nachgewiesen wirksam. Muss nach `cap sync` laufen, weil sync die Datei neu schreibt; der iOS-Build bricht ab, wenn der Eintrag fehlt.
 - **Alternativen:** lokales Capacitor-Plugin-Paket (`file:` + Package.swift) – sauberer gegen `cap sync`, aber deutlich mehr Aufwand; nur ViewController-Weg – nachweislich nicht ausreichend.
 - **Offen:** `setAlternateIconName` antwortet im Simulator auf dem CI-Server nicht (ohne Bildschirm, App evtl. nie „aktiv“). Auf dem echten iPhone zu bestätigen.
+
+## 2026-12-06 – 2.8.0: Freunde ohne Server
+- **Austausch per Code statt Server/Konto**: local-first wie der Rest der App, keine Daten bei Dritten, nur selbst gewählte Freunde sehen etwas (Nutzer ist 17). Nachteil: keine Live-Updates – Freunde teilen ihren Code neu. Datenmodell (friendId, updatedAt, gleiche Karte) erlaubt später einen optionalen Server-Transport.
+- **Karte enthält Elo in beiden Vergleichsmodi**, damit jeder im eigenen Modus vergleicht.
+- **Cosmetics-IDs `kind:id`** im Shop/Wallet, weil Namen wie „carbon“ schon als Design existieren.
+- **Abzeichen werden berechnet**, nur das Datum des ersten Erreichens wird gespeichert; Rang-Rahmen bleiben freigeschaltet, wenn der Rang später sinkt.

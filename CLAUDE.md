@@ -321,6 +321,7 @@ Bankdrücken (Langhantel), Schrägbankdrücken (Kurzhantel), Schulterdrücken (M
 - 2.4: 57 Hammer-Strength-Geräte mit skalierten 2000-Zielen (src/data/hammer.ts), Rang-Galerie, neue Abzeichen je Stufe, synthetische Töne (src/ui/sound.ts).
 - 2.6: Ablauf-Erinnerung für AltStore (Banner, Mitteilungen, Widget), natives Teilen (Backup/CSV/Bilder), Rangkarte als Bild, gespeicherte Mahlzeiten + „Wie gestern“, Prognose bis zur nächsten Stufe (src/ranking/forecast.ts).
 - `docs/prompts/2026-12-05-fortschrittsfotos.md` – Fortschrittsfotos „Mein Weg“ (umgesetzt in 2.7.0, src/photos/**, src/ui/photos/**). Dazu 2.7: Monatsrückblick mit eigener Musik (src/recap/, src/ui/screens/Recap.tsx, src/ui/music.ts) und Gym-Musik-Knopf für YouTube Music (src/ui/components/GymMusic.tsx). 2.7.1: Verbergen mit eigenen Formen/Pinsel (src/photos/cover.ts), Favoriten-Stern in der Galerie, kein Foto-Intro mehr.
+- `docs/prompts/2026-12-06-profil-und-freunde.md` – Profilkarte, Cosmetics, Freunde & Vergleich ohne Server (umgesetzt in 2.8.0, src/social/**, src/ui/social/**).
 - 2.1: eigener Barcode-Leser (läuft auf dem iPhone) und App-Store-Vorbereitung mit Capacitor – Anleitung `docs/APPSTORE.md`.
 
 ## 12. Nicht-Ziele (v1)

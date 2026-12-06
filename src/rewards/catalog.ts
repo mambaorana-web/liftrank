@@ -1,5 +1,9 @@
 /** Coin-Shop-Katalog (Preise siehe docs/prompts/2026-12-03-coins-und-shop.md §2). */
-export type ItemKind = 'theme' | 'logo' | 'widget' | 'extra';
+import { COSMETICS, cosmeticKey } from '../social/cosmetics';
+import type { CosmeticKind } from '../social/types';
+
+/** Profil-Cosmetics (seit 2.8) laufen über denselben Kauf; ihre Shop-ID ist „kind:id“ (z. B. „banner:carbon“). */
+export type ItemKind = 'theme' | 'logo' | 'widget' | 'extra' | CosmeticKind;
 
 export interface ShopItem {
   id: string;
@@ -28,6 +32,9 @@ export const CATALOG: ShopItem[] = [
   { id: 'uhr', kind: 'widget', name: 'Rang-Uhr', desc: 'Chronographen-Zifferblatt mit deiner Gesamt-Elo.', price: 300 },
 
   { id: 'schutz', kind: 'extra', name: 'Streak-Schutz', desc: 'Rettet deine Streak für einen verpassten Tag. Höchstens 2 auf Vorrat.', price: 75 },
+
+  // Profil-Cosmetics: nur kaufbare (price > 0); gratis und Rang-Belohnungen stehen nicht im Shop
+  ...COSMETICS.filter((c) => c.price != null && c.price > 0).map((c): ShopItem => ({ id: cosmeticKey(c), kind: c.kind, name: c.name, desc: c.desc, price: c.price as number })),
 ];
 
 export function item(id: string): ShopItem | undefined {

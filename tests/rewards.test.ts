@@ -76,5 +76,5 @@ test('Shop: je Kategorie 3 kaufbare Artikel plus Standard, Preise > 0', () => {
     const paid = CATALOG.filter((i) => i.kind === k && i.price > 0);
     assert.equal(paid.length, 3, k);
   }
-  assert.equal(CATALOG.filter((i) => i.price > 0 && i.kind !== 'extra').reduce((a, i) => a + i.price, 0), 2550);
+  assert.equal(CATALOG.filter((i) => i.price > 0 && ['theme', 'logo', 'widget'].includes(i.kind)).reduce((a, i) => a + i.price, 0), 2550);
 });

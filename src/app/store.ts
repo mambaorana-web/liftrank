@@ -7,10 +7,15 @@ import { DEFAULT_LOGO, DEFAULT_THEME, item } from '../rewards/catalog';
 import { todayStr } from '../ui/format';
 import { scheduleRestEnd } from '../native/bridge';
 import type { Food, LogEntry, MealSlot, NutritionProfile } from '../nutrition/types';
-import { bodyweightAt } from '../ranking/engine';
+import { bodyweightAt, computeOverview } from '../ranking/engine';
 import { defaultPhotoSettings, type AddPhotoResult, type NewPhotoInput, type PhotoBlobs, type PhotoSettings, type ProgressPhoto } from '../photos/types';
 import { localDate, milestoneReached, photoCoinsFor, photoDays, photoFileName, purgeable } from '../photos/logic';
 import { createZip, readZip } from '../ui/zip';
+import type { CosmeticKind, FriendCard, FriendEntry, SocialProfile } from '../social/types';
+import { buildMyCard, buildMyCardForShare, CardError, decodeCard, defaultSocial, encodeCard, FRIEND_ID_RE, LIMITS, type CardSource } from '../social/card';
+import { cosmetic, cosmeticKey, isUnlocked, sanitizeEquipped, type CosmeticCtx } from '../social/cosmetics';
+import { computeBadges } from '../social/badges';
+import { TIERS } from '../ranking/tiers';
 
 export interface Measurement {
   id: string;
@@ -70,8 +75,11 @@ export function defaultWallet(): Wallet {
 }
 
 export const SEED_VERSION = 3;
-/** 2 (seit 2.7): Fortschrittsfotos (Metadaten, Einstellungen, optional Bilder). Schema-1-Backups bleiben importierbar. */
-export const BACKUP_SCHEMA = 2;
+/**
+ * 2 (seit 2.7): Fortschrittsfotos (Metadaten, Einstellungen, optional Bilder).
+ * 3 (seit 2.8): Profilkarte (profile.social) und Freunde. Ältere Backups bleiben importierbar.
+ */
+export const BACKUP_SCHEMA = 3;
 
 export type StepSource = 'health' | 'live' | 'manual';
 export interface StepDay {
@@ -115,6 +123,8 @@ export interface AppState {
   /** Fortschrittsfotos – nur Metadaten; Bilder per getPhotoBlob */
   photos: ProgressPhoto[];
   photoSettings: PhotoSettings;
+  /** Freunde: ausgetauschte Profilkarten (seit 2.8) */
+  friends: FriendEntry[];
   version: number;
 }
 
@@ -134,6 +144,7 @@ let state: AppState = {
   signatureExpires: null,
   photos: [],
   photoSettings: defaultPhotoSettings(),
+  friends: [],
   version: 0,
 };
 
@@ -169,7 +180,13 @@ const persistErr = (e: unknown) => {
 // ---------------------------------------------------------------- Laden & Seed
 export async function initStore() {
   try {
-    const [foodlog, customFoods, measurements, photoList] = await Promise.all([db.getAll<LogEntry>('foodlog'), db.getAll<Food>('foods'), db.getAll<Measurement>('measurements'), db.getAll<ProgressPhoto>('photos')]);
+    const [foodlog, customFoods, measurements, photoList, friends] = await Promise.all([
+      db.getAll<LogEntry>('foodlog'),
+      db.getAll<Food>('foods'),
+      db.getAll<Measurement>('measurements'),
+      db.getAll<ProgressPhoto>('photos'),
+      db.getAll<FriendEntry>('friends'),
+    ]);
     // Fotos, die länger als 30 Tage in „Zuletzt gelöscht“ liegen, endgültig entfernen (auch die Bilddaten)
     const expired = purgeable(photoList);
     for (const p of expired) {
@@ -199,6 +216,12 @@ export async function initStore() {
 
     if (!profile) {
       profile = defaultProfile();
+      await db.put('profile', profile);
+    }
+    // Profilkarte (seit 2.8): beim ersten Start anlegen, sonst mit Standardwerten auffüllen
+    const social = normalizeSocial(profile);
+    if (social !== profile.social) {
+      profile = { ...profile, social };
       await db.put('profile', profile);
     }
     if (!seedMeta || seedMeta.version < SEED_VERSION) {
@@ -240,7 +263,13 @@ export async function initStore() {
       steps: { ...defaultSteps(), ...(stepsMeta ?? {}) },
       photos,
       photoSettings: cleanPhotoSettings(photoMeta),
+      friends: friends.sort((a, b) => b.updatedAt - a.updatedAt),
     });
+    try {
+      syncBadgeDates();
+    } catch (e) {
+      console.warn('Abzeichen konnten nicht berechnet werden', e);
+    }
   } catch (e) {
     emit({ ready: true, error: 'Datenbank konnte nicht geöffnet werden: ' + (e instanceof Error ? e.message : String(e)) });
   }
@@ -350,6 +379,11 @@ export function finishWorkout(id: string): Workout | null {
   draft.updatedAt = draft.endedAt;
   saveWorkout(draft);
   setRest(null);
+  try {
+    syncBadgeDates();
+  } catch (e) {
+    console.warn('Abzeichen konnten nicht berechnet werden', e);
+  }
   return draft;
 }
 
@@ -940,6 +974,151 @@ export function latestBodyweight(list: BodyweightEntry[] = state.bodyweights): n
   return alive.length ? alive[alive.length - 1].kg : undefined;
 }
 
+// ---------------------------------------------------------------- Profilkarte, Cosmetics & Freunde (seit 2.8)
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+/** Fehlende Felder auffüllen (gibt dasselbe Objekt zurück, wenn nichts fehlt) */
+function normalizeSocial(profile: Profile): SocialProfile {
+  const cur = profile.social;
+  const base = defaultSocial(profile);
+  if (!cur) return base;
+  const next: SocialProfile = {
+    ...base,
+    ...cur,
+    friendId: FRIEND_ID_RE.test(cur.friendId ?? '') ? cur.friendId : base.friendId,
+    cardColors: Array.isArray(cur.cardColors) && cur.cardColors.length === 2 && cur.cardColors.every((c) => HEX.test(c)) ? cur.cardColors : base.cardColors,
+    equipped: sanitizeEquipped(cur.equipped),
+    share: { ...base.share, ...(cur.share ?? {}) },
+    badges: Array.isArray(cur.badges) ? cur.badges.slice(0, 6) : [],
+    badgeDates: cur.badgeDates ?? {},
+    showcase: Array.isArray(cur.showcase) ? cur.showcase.slice(0, 3) : [],
+  };
+  const same = (Object.keys(next) as (keyof SocialProfile)[]).every((k) => JSON.stringify(next[k]) === JSON.stringify(cur[k]));
+  return same ? cur : next;
+}
+
+/** Eigene Profilkarte; legt sie beim ersten Zugriff an (normalerweise schon in initStore geschehen). */
+function social(s: AppState = state): SocialProfile {
+  if (s.profile.social) return s.profile.social;
+  const created = normalizeSocial(s.profile);
+  if (s === state) updateProfile({ social: created });
+  return created;
+}
+
+function cardSource(s: AppState = state): CardSource {
+  return { profile: { ...s.profile, social: social(s) }, exercises: s.exercises, equipment: s.equipment, workouts: s.workouts, bodyweights: s.bodyweights, wallet: s.wallet };
+}
+
+export function updateSocial(patch: Partial<SocialProfile>) {
+  const cur = social();
+  const next: SocialProfile = { ...cur, ...patch };
+  next.displayName = (next.displayName ?? '').slice(0, LIMITS.name);
+  next.status = (next.status ?? '').slice(0, LIMITS.status);
+  next.about = (next.about ?? '').slice(0, LIMITS.about);
+  next.badges = (next.badges ?? []).slice(0, 6);
+  next.showcase = (next.showcase ?? []).slice(0, LIMITS.showcase);
+  if (!next.cardColors || next.cardColors.length !== 2 || !next.cardColors.every((c) => HEX.test(c))) next.cardColors = cur.cardColors;
+  updateProfile({ social: next });
+}
+
+/** Freischalt-Kontext für Cosmetics. `currentOverallTierIndex`: aktueller Gesamtrang, falls die UI ihn schon kennt. */
+export function cosmeticCtx(s: AppState = state, currentOverallTierIndex = -1): CosmeticCtx {
+  const dates = s.profile.social?.badgeDates ?? {};
+  let best = currentOverallTierIndex;
+  for (const id of Object.keys(dates)) {
+    if (!id.startsWith('tier:')) continue;
+    best = Math.max(best, TIERS.findIndex((t) => t.id === id.slice(5)));
+  }
+  return {
+    owned: s.wallet.owned,
+    bestOverallTierIndex: best,
+    streak: Math.max(s.wallet.bestStreak ?? 0, s.wallet.streak ?? 0),
+    workouts: s.workouts.filter((w) => !w.deletedAt && w.endedAt).length,
+  };
+}
+
+/** Ausrüsten – nur was freigeschaltet ist. */
+export function equipCosmetic(kind: CosmeticKind, id: string): boolean {
+  const def = cosmetic(id, kind);
+  if (!def) return false;
+  let ctx = cosmeticCtx();
+  if (def.unlock?.type === 'overallTier') {
+    const ov = computeOverview({ exercises: state.exercises, equipment: state.equipment, workouts: state.workouts, bodyweights: state.bodyweights, profile: state.profile, mode: state.profile.comparisonMode });
+    ctx = cosmeticCtx(state, ov.overall?.tier.index ?? -1);
+  }
+  if (!isUnlocked(def, ctx)) return false;
+  const cur = social();
+  updateSocial({ equipped: { ...cur.equipped, [kind]: id } });
+  return true;
+}
+
+/** Kaufen über den normalen Shop-Kauf (Shop-ID „kind:id“). Ausführlicher Grund bei Misserfolg: buyItem(cosmeticKey(def)). */
+export function buyCosmetic(id: string): boolean {
+  const def = cosmetic(id);
+  if (!def || def.price == null || def.price <= 0) return false;
+  return buyItem(cosmeticKey(def)).ok;
+}
+
+/**
+ * Erst-Daten der Abzeichen festhalten (z. B. „Gesamtrang Platin seit …“). Läuft beim Start und nach jedem Training.
+ * Der höchste Gesamtrang wird so dauerhaft gemerkt – Rang-Cosmetics bleiben freigeschaltet, auch wenn der aktuelle Rang sinkt.
+ */
+export function syncBadgeDates(now = Date.now()) {
+  const sp = state.profile.social;
+  if (!sp) return;
+  const ov = computeOverview({ exercises: state.exercises, equipment: state.equipment, workouts: state.workouts, bodyweights: state.bodyweights, profile: state.profile, mode: state.profile.comparisonMode, asOf: now });
+  const prevBest = cosmeticCtx(state).bestOverallTierIndex;
+  const cur = ov.overall?.tier.index ?? -1;
+  const bestOverall = cur > prevBest ? { tierIndex: cur, date: now } : prevBest >= 0 ? { tierIndex: prevBest, date: sp.badgeDates[`tier:${TIERS[prevBest].id}`] ?? now } : null;
+  const earned = computeBadges({ workouts: state.workouts, bestStreak: Math.max(state.wallet.bestStreak ?? 0, state.wallet.streak ?? 0), bestOverall, knownDates: sp.badgeDates, now });
+  const dates = { ...sp.badgeDates };
+  let changed = false;
+  for (const b of earned) {
+    if (dates[b.id] == null) {
+      dates[b.id] = b.date;
+      changed = true;
+    }
+  }
+  if (changed) updateSocial({ badgeDates: dates });
+}
+
+export function myFriendCard(now = Date.now()): FriendCard {
+  return buildMyCard(cardSource(), { now });
+}
+
+/** Freundes-Code zum Teilen („LRF1:…“) – Bilder nur mit den Schaltern in social.share */
+export async function myFriendCode(): Promise<string> {
+  return encodeCard(await buildMyCardForShare(cardSource()));
+}
+
+/** Code einfügen → Freund anlegen oder aktualisieren. Wirft CardError bei ungültigem Code. */
+export async function addFriendFromCode(text: string): Promise<{ status: 'added' | 'updated' | 'own'; entry?: FriendEntry }> {
+  const card = await decodeCard(text);
+  if (card.friendId === social().friendId) return { status: 'own' };
+  const now = Date.now();
+  const existing = state.friends.find((f) => f.id === card.friendId);
+  const entry: FriendEntry = existing ? { ...existing, card, updatedAt: now } : { id: card.friendId, card, addedAt: now, updatedAt: now };
+  emit({ friends: [entry, ...state.friends.filter((f) => f.id !== entry.id)] });
+  await db.put('friends', entry).catch(persistErr);
+  return { status: existing ? 'updated' : 'added', entry };
+}
+
+export function removeFriend(id: string) {
+  emit({ friends: state.friends.filter((f) => f.id !== id) });
+  db.remove('friends', id).catch(persistErr);
+}
+
+export function setFriendNickname(id: string, nick: string) {
+  const f = state.friends.find((x) => x.id === id);
+  if (!f) return;
+  const nickname = nick.trim().slice(0, LIMITS.name);
+  const entry: FriendEntry = { ...f, nickname: nickname || undefined };
+  emit({ friends: state.friends.map((x) => (x.id === id ? entry : x)) });
+  db.put('friends', entry).catch(persistErr);
+}
+
+export { CardError };
+
 // ---------------------------------------------------------------- Backup
 export interface Backup {
   app: 'LiftRank';
@@ -961,6 +1140,8 @@ export interface Backup {
     photoSettings?: PhotoSettings;
     /** nur wenn „Fotos ins Backup aufnehmen“ an ist: Bilder als Base64 (JPEG) */
     photoBlobs?: { id: string; full: string; thumb?: string }[];
+    /** seit Schema 3: Freunde (Profilkarten). Die eigene Karte steckt in profile.social. */
+    friends?: FriendEntry[];
   };
 }
 
@@ -970,7 +1151,11 @@ export function buildBackup(): Backup {
     schema: BACKUP_SCHEMA,
     exportedAt: new Date().toISOString(),
     data: {
-      profile: state.profile,
+      // eigenes Banner-Bild nur mit „Fotos ins Backup aufnehmen“
+      profile:
+        state.profile.social?.customBanner && !state.photoSettings.includeInBackup
+          ? { ...state.profile, social: { ...state.profile.social, customBanner: undefined } }
+          : state.profile,
       equipment: Object.values(state.equipment),
       exercises: state.exercises,
       templates: state.templates,
@@ -982,6 +1167,7 @@ export function buildBackup(): Backup {
       steps: state.steps,
       photos: state.photos.filter((p) => !p.deletedAt),
       photoSettings: state.photoSettings,
+      friends: state.friends,
     },
   };
 }
@@ -1040,7 +1226,8 @@ export async function restoreBackup(b: Backup) {
   // Fotos auf dem Gerät nie durch ein Backup ohne Bilder verlieren: Foto-Stores bleiben stehen,
   // Bilder aus dem Backup werden ergänzt, Metadaten nur übernommen, wenn das Bild vorhanden ist.
   const keepSettings = state.photoSettings;
-  await db.clearAll(['photos', 'photoblobs']);
+  // Freunde bleiben stehen, wenn das Backup (älter als 2.8) keine enthält
+  await db.clearAll(b.data.friends ? ['photos', 'photoblobs'] : ['photos', 'photoblobs', 'friends']);
   const jpeg = (b64: string) => new Blob([base64ToBytes(b64) as BlobPart], { type: 'image/jpeg' });
   const blobById = new Map((b.data.photoBlobs ?? []).map((x) => [x.id, x]));
   for (const p of b.data.photos ?? []) {
@@ -1054,7 +1241,15 @@ export async function restoreBackup(b: Backup) {
     }
   }
   await db.put('meta', { id: 'photoSettings', ...cleanPhotoSettings(b.data.photoSettings ?? keepSettings) });
-  await db.put('profile', { ...b.data.profile, id: 'profile' });
+  // Profilkarte: ohne Banner-Bild im Backup das vorhandene behalten
+  const restoredSocial = b.data.profile.social;
+  const keepBanner = state.profile.social?.customBanner;
+  await db.put('profile', {
+    ...b.data.profile,
+    id: 'profile',
+    ...(restoredSocial ? { social: { ...restoredSocial, customBanner: restoredSocial.customBanner ?? keepBanner } } : state.profile.social ? { social: state.profile.social } : {}),
+  });
+  if (b.data.friends) await db.putMany('friends', b.data.friends.filter((f) => f && typeof f.id === 'string' && f.card));
   await db.putMany('equipment', b.data.equipment);
   await db.putMany('exercises', b.data.exercises);
   await db.putMany('templates', b.data.templates);

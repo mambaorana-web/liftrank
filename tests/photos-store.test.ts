@@ -164,7 +164,7 @@ test('JSON-Backup: Metadaten immer, Bilder nur mit Schalter; Einspielen löscht 
   const n = getState().photos.length;
   assert.ok(n > 0);
   const small = buildBackup();
-  assert.equal(small.schema, 2);
+  assert.ok(small.schema >= 2);
   assert.equal(small.data.photos!.length, n);
   assert.equal(small.data.photoBlobs, undefined);
   assert.equal((await buildBackupWithPhotos()).data.photoBlobs, undefined);

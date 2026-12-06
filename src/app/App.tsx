@@ -23,6 +23,7 @@ import { applyAppearance, logoSrc } from './appearance';
 import { ExpiryBanner } from '../ui/components/Expiry';
 import { PhotosHost } from '../ui/screens/Photos';
 import { RecapHost } from '../ui/screens/Recap';
+import { FriendsHost } from '../ui/social/Friends';
 
 export function App({ updateReady }: { updateReady: () => boolean }) {
   const s = useAppState();
@@ -123,6 +124,7 @@ export function App({ updateReady }: { updateReady: () => boolean }) {
       <CinematicsHost />
       <PhotosHost />
       <RecapHost />
+      <FriendsHost />
       <ToastHost />
     </div>
   );

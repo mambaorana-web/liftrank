@@ -6,19 +6,29 @@ export interface Pt {
   y: number;
 }
 
-/** Schlankes SVG-Liniendiagramm (ersetzt Recharts/uPlot, siehe DECISIONS.md). */
+/**
+ * Schlankes SVG-Liniendiagramm (ersetzt Recharts/uPlot, siehe DECISIONS.md).
+ * Mehrere Serien: Haben alle Serien ein `label`, zeigt der Hover-Hinweis jede Serie (nächster Punkt je Serie)
+ * und `legend` blendet eine Legende ein – z. B. zwei Elo-Kurven im Freundes-Vergleich. Ohne Labels bleibt alles wie bisher.
+ */
 export function LineChart({
   series,
   height = 170,
   yFormat = (v) => Math.round(v).toString(),
   bands,
   emptyText = 'Noch zu wenig Daten',
+  legend = false,
+  xRange,
 }: {
   series: { points: Pt[]; color: string; area?: boolean; dashed?: boolean; label?: string }[];
   height?: number;
   yFormat?: (v: number) => string;
   bands?: { from: number; to: number; color: string }[];
   emptyText?: string;
+  /** Legende mit den Serien-Labels unter dem Diagramm */
+  legend?: boolean;
+  /** feste x-Achse (z. B. Zeitraum 4 Wochen), sonst aus den Daten */
+  xRange?: [number, number];
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(320);
@@ -39,8 +49,8 @@ export function LineChart({
   const padB = 22;
   const xs = all.map((p) => p.x);
   const ys = all.map((p) => p.y);
-  let x0 = Math.min(...xs);
-  let x1 = Math.max(...xs);
+  let x0 = xRange ? xRange[0] : Math.min(...xs);
+  let x1 = xRange ? xRange[1] : Math.max(...xs);
   if (x0 === x1) {
     x0 -= 86_400_000 * 3;
     x1 += 86_400_000 * 3;
@@ -53,7 +63,22 @@ export function LineChart({
   const X = (x: number) => padL + ((x - x0) / (x1 - x0)) * (w - padL - padR);
   const Y = (y: number) => padT + (1 - (y - y0) / (y1 - y0)) * (height - padT - padB);
   const ticks = [y0 + (y1 - y0) * 0.15, (y0 + y1) / 2, y1 - (y1 - y0) * 0.15];
-  const main = series[0].points;
+  const labelled = series.length > 1 && series.every((s) => s.label);
+  // Hover folgt der Serie mit den meisten Punkten (bei einer Serie: wie bisher die erste)
+  const mainIdx = labelled ? series.reduce((bi, s, i) => (s.points.length > series[bi].points.length ? i : bi), 0) : 0;
+  const main = series[mainIdx].points;
+  const nearest = (pts: Pt[], x: number): Pt | null => {
+    let best: Pt | null = null;
+    let bd = Infinity;
+    for (const p of pts) {
+      const d = Math.abs(p.x - x);
+      if (d < bd) {
+        bd = d;
+        best = p;
+      }
+    }
+    return best;
+  };
 
   const onMove = (e: PointerEvent<SVGSVGElement>) => {
     const rect = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
@@ -110,13 +135,44 @@ export function LineChart({
         {hover != null && main[hover] && (
           <g>
             <line x1={X(main[hover].x)} x2={X(main[hover].x)} y1={padT} y2={height - padB} stroke="var(--line-2)" />
-            <circle cx={X(main[hover].x)} cy={Y(main[hover].y)} r="5.5" style={{ fill: series[0].color, stroke: 'var(--bg)' }} strokeWidth="2" />
+            {labelled ? (
+              series.map((s, i) => {
+                const p = nearest(s.points, main[hover].x);
+                return p ? <circle key={i} cx={X(p.x)} cy={Y(p.y)} r="5" style={{ fill: s.color, stroke: 'var(--bg)' }} strokeWidth="2" /> : null;
+              })
+            ) : (
+              <circle cx={X(main[hover].x)} cy={Y(main[hover].y)} r="5.5" style={{ fill: series[0].color, stroke: 'var(--bg)' }} strokeWidth="2" />
+            )}
           </g>
         )}
       </svg>
-      {hover != null && main[hover] && (
+      {hover != null && main[hover] && !labelled && (
         <div className="chip" style={{ position: 'absolute', top: 0, left: Math.min(Math.max(X(main[hover].x) - 50, 0), w - 110), pointerEvents: 'none', background: 'var(--surface-3)' }}>
           {fmtDate(main[hover].x, false)} · {yFormat(main[hover].y)}
+        </div>
+      )}
+      {hover != null && main[hover] && labelled && (
+        <div className="chip" style={{ position: 'absolute', top: 0, left: Math.min(Math.max(X(main[hover].x) - 80, 0), Math.max(0, w - 190)), pointerEvents: 'none', background: 'var(--surface-3)', gap: 8 }}>
+          <span>{fmtDate(main[hover].x, false)}</span>
+          {series.map((s, i) => {
+            const p = nearest(s.points, main[hover].x);
+            return p ? (
+              <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <i style={{ width: 8, height: 8, borderRadius: 4, background: s.color, display: 'inline-block' }} />
+                {yFormat(p.y)}
+              </span>
+            ) : null;
+          })}
+        </div>
+      )}
+      {legend && series.some((s) => s.label) && (
+        <div className="row" style={{ gap: 14, flexWrap: 'wrap', marginTop: 6, fontSize: 13, color: 'var(--text-2)' }}>
+          {series.filter((s) => s.label).map((s, i) => (
+            <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <i style={{ width: 14, height: 3, borderRadius: 2, background: s.color, display: 'inline-block' }} />
+              {s.label}
+            </span>
+          ))}
         </div>
       )}
     </div>

@@ -9,15 +9,90 @@ import { CoinIcon } from '../components/Coins';
 import { RankBadge } from '../components/RankBadge';
 import { NextGoal, RankWatch, WeekRings } from '../components/Widgets';
 import { isNative } from '../../native/bridge';
+import { equipCosmetic } from '../../app/store';
+import { useOverview } from '../../app/hooks';
+import { defaultSocial } from '../../social/card';
+import { cosmeticsOf } from '../../social/cosmetics';
+import { myCardView } from '../../social/view';
+import type { CosmeticDef, CosmeticKind } from '../../social/types';
+import { ProfileCard } from '../social/ProfileCard';
+import { CosmeticBuySheet, cosmeticState, useCosmeticCtx } from '../social/ProfileEditor';
 
-type Tab = 'theme' | 'logo' | 'widget' | 'extra';
+const PROFILE_GROUPS: { kind: CosmeticKind; title: string }[] = [
+  { kind: 'banner', title: 'Banner' },
+  { kind: 'frame', title: 'Avatar-Rahmen' },
+  { kind: 'effect', title: 'Profileffekte' },
+  { kind: 'nameStyle', title: 'Namensstile' },
+];
+
+/** Shop-Reiter „Profil“: jede Kachel zeigt deine Mini-Profilkarte mit dem Gegenstand */
+function ProfileShop() {
+  const s = useAppState();
+  const ov = useOverview();
+  const { ctx, overallElo } = useCosmeticCtx();
+  const sp = s.profile.social ?? defaultSocial(s.profile);
+  const view = myCardView(s, ov);
+  const [buy, setBuy] = useState<CosmeticDef | null>(null);
+  return (
+    <div data-testid="shop-profile">
+      {PROFILE_GROUPS.map((g) => (
+        <div key={g.kind}>
+          <div className="shop-group-title">{g.title}</div>
+          <div className="shop-grid">
+            {cosmeticsOf(g.kind)
+              .filter((d) => d.id !== 'custom')
+              .map((d) => {
+                const st = cosmeticState(d, ctx, sp.equipped, overallElo);
+                return (
+                  <div key={d.id} className={'shop-card' + (st.isOn ? ' active' : '')} data-testid={`shop-${g.kind}-${d.id}`}>
+                    <div className="shop-pc"><ProfileCard view={view} size="mini" preview={{ [g.kind]: d.id }} /></div>
+                    <div>
+                      <div className="spread">
+                        <b>{d.name}</b>
+                        {st.isOn && <span className="chip accent">Aktiv</span>}
+                        {!st.isOn && st.unlocked && d.price !== 0 && <span className="chip">{d.unlock ? 'Verdient' : 'Gekauft'}</span>}
+                        {!st.unlocked && !st.buyable && <span className="chip">Rang-Belohnung</span>}
+                      </div>
+                      <div className="muted small" style={{ marginTop: 4 }}>{d.desc}{d.animated ? ' Animiert.' : ''}</div>
+                    </div>
+                    <div style={{ marginTop: 'auto' }}>
+                      {st.unlocked ? (
+                        <button className="btn block sm" disabled={st.isOn} onClick={() => { haptic(); if (equipCosmetic(g.kind, d.id)) toast(`${d.name} ausgerüstet`); }} data-testid={`equip-${g.kind}-${d.id}`}>
+                          {st.isOn ? 'Ausgerüstet' : 'Ausrüsten'}
+                        </button>
+                      ) : st.buyable ? (
+                        <button className={'btn block sm' + (s.wallet.coins >= (d.price ?? 0) ? ' primary' : '')} onClick={() => setBuy(d)} data-testid={`buy-${g.kind}-${d.id}`}>
+                          <CoinIcon size={18} /> {d.price}
+                        </button>
+                      ) : (
+                        <div className="small muted" style={{ minHeight: 40, display: 'flex', alignItems: 'center' }}>🔒 {st.condition}</div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+        </div>
+      ))}
+      <CosmeticBuySheet def={buy} onClose={() => setBuy(null)} onBought={(d) => equipCosmetic(d.kind, d.id)} />
+    </div>
+  );
+}
+
+type Tab = 'theme' | 'logo' | 'widget' | 'profil' | 'extra';
 const TABS: { value: Tab; label: string }[] = [
   { value: 'theme', label: 'Designs' },
   { value: 'logo', label: 'Logos' },
   { value: 'widget', label: 'Widgets' },
+  { value: 'profil', label: 'Profil' },
   { value: 'extra', label: 'Extras' },
 ];
+const PROFILE_NOTE = 'Banner, Rahmen, Effekte und Namensstile für deine Profilkarte – Freunde sehen sie, wenn du deine Karte teilst. Rang-Teile gibt es nicht zu kaufen, die verdienst du dir.';
 const NOTE: Record<ItemKind, string> = {
+  banner: PROFILE_NOTE,
+  frame: PROFILE_NOTE,
+  effect: PROFILE_NOTE,
+  nameStyle: PROFILE_NOTE,
   theme: 'Ein Design ändert Farben, Hintergrund und Schrift der ganzen App.',
   logo: 'Das Logo erscheint in der App, im Intro und als Browser-Symbol. Fürs iPhone-Home-Symbol: LiftRank vom Home-Bildschirm entfernen und erneut „Zum Home-Bildschirm“ wählen. Unter Windows bleibt das Startmenü-Symbol gleich.',
   widget: 'Web-Apps können keine echten iPhone- oder Windows-Widgets anlegen – deine Widgets erscheinen oben auf der Startseite „Training“.',
@@ -92,7 +167,7 @@ export function Shop() {
     window.addEventListener('liftrank:shop', on);
     return () => window.removeEventListener('liftrank:shop', on);
   }, []);
-  const items = CATALOG.filter((i) => i.kind === tab);
+  const items = tab === 'profil' ? [] : CATALOG.filter((i) => i.kind === tab);
   const ms = nextMilestone(w.streak);
 
   const isActive = (it: ShopItem) => (it.kind === 'theme' ? w.theme === it.id : it.kind === 'logo' ? w.logo === it.id : it.kind === 'widget' ? w.widgets.includes(it.id) : false);
@@ -119,7 +194,8 @@ export function Shop() {
         <div className="mt">
           <Segmented value={tab} onChange={setTab} options={TABS} label="Kategorie" />
         </div>
-        <p className="muted small" style={{ margin: '12px 2px' }}>{isNative() && tab === 'widget' ? NATIVE_WIDGET_NOTE : isNative() && tab === 'logo' ? NATIVE_LOGO_NOTE : NOTE[tab]}</p>
+        <p className="muted small" style={{ margin: '12px 2px' }}>{tab === 'profil' ? PROFILE_NOTE : isNative() && tab === 'widget' ? NATIVE_WIDGET_NOTE : isNative() && tab === 'logo' ? NATIVE_LOGO_NOTE : NOTE[tab]}</p>
+        {tab === 'profil' && <ProfileShop />}
         <div className="shop-grid">
           {items.map((it) => {
             const owned = it.kind === 'extra' ? false : w.owned.includes(it.id);
@@ -152,7 +228,7 @@ export function Shop() {
             );
           })}
         </div>
-        {tab !== 'extra' && w.history.length > 0 && (
+        {tab !== 'extra' && tab !== 'profil' && w.history.length > 0 && (
           <>
             <div className="section-title">Letzte Buchungen</div>
             <div className="card flush list">

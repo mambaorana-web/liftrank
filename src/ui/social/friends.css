@@ -1,0 +1,94 @@
+/* Freunde & Vergleich (LiftRank 2.8) – Stil „Monaco bei Nacht“ */
+
+.fr-nav { display: flex; align-items: center; gap: 8px; margin: -4px 0 6px; }
+.fr-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px 0 4px; color: var(--gold-2); font-weight: 650; font-size: 15px; border-radius: 12px; }
+.fr-back:active { transform: scale(.97); }
+
+.fr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Bestenliste */
+.fr-board { padding: 6px 0 4px; }
+.fr-board-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 16px 4px; }
+.fr-board-head h3 { margin: 0; font-family: var(--serif); font-size: 19px; font-weight: 600; }
+.fr-select { appearance: none; -webkit-appearance: none; min-height: 40px; max-width: 58%; padding: 0 34px 0 12px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--glass-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ead7a8' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center; color: var(--text); font: inherit; font-size: 16px; text-overflow: ellipsis; }
+.fr-rank { display: grid; grid-template-columns: 28px 40px 1fr auto; align-items: center; gap: 10px; padding: 9px 16px; min-height: 56px; border-top: 1px solid var(--line); }
+.fr-rank:first-of-type { border-top: 0; }
+.fr-rank .pos { font-family: var(--serif); font-size: 19px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.fr-rank.top .pos { color: var(--gold-2); }
+.fr-rank.me { background: linear-gradient(90deg, rgba(var(--acc-rgb), .14), transparent 80%); box-shadow: inset 3px 0 0 var(--gold); }
+.fr-rank .who { min-width: 0; }
+.fr-rank .who b { display: block; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-rank .who span { font-size: 12.5px; color: var(--muted); }
+.fr-rank .val { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 16px; }
+.fr-av { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--surface-3); color: var(--gold-2); font-weight: 700; font-family: var(--serif); font-size: 17px; border: 1.5px solid var(--av-ring, var(--line-2)); flex: none; }
+.fr-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Freundesliste */
+.fr-list { display: flex; flex-direction: column; gap: 12px; }
+.fr-item { display: block; width: 100%; text-align: left; border-radius: var(--radius); transition: transform .25s var(--spring); }
+.fr-item:active { transform: scale(.985); }
+.fr-item-meta { display: flex; justify-content: space-between; gap: 8px; padding: 6px 6px 0; font-size: 12.5px; color: var(--muted); }
+
+/* Code-Feld */
+.fr-code { width: 100%; min-height: 112px; resize: vertical; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(0, 0, 0, .22); color: var(--text); font: 15px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+.fr-code:focus { outline: 2px solid var(--gold-2); outline-offset: 1px; }
+.fr-error { color: #ff9a8a; font-size: 14px; display: flex; gap: 6px; align-items: flex-start; }
+.fr-note { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.fr-how { margin: 0; padding-left: 20px; color: var(--text-2); font-size: 14.5px; line-height: 1.55; }
+
+/* Vergleich: Kopf */
+.cmp-head { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; padding: 20px 12px 18px; border-radius: var(--radius-xl); overflow: hidden; border: 1px solid var(--line-2);
+  background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--c-me) 30%, transparent), transparent 60%), radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--c-fr) 30%, transparent), transparent 60%), linear-gradient(180deg, rgba(var(--fg-rgb), .06), rgba(var(--fg-rgb), .02)); }
+.cmp-side { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; text-align: center; }
+.cmp-side .nm { font-weight: 700; font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-side .elo { font-family: var(--serif); font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.cmp-side .tier { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+.cmp-vs { font-family: var(--serif); font-style: italic; font-size: 26px; color: var(--gold-2); opacity: .85; padding: 0 2px; text-shadow: 0 0 22px rgba(var(--acc-rgb), .5); }
+.cmp-verdict { text-align: center; font-size: 15px; color: var(--text-2); margin-top: 2px; }
+.cmp-verdict b { color: var(--gold-2); }
+
+/* Vergleich: Muskelbalken */
+.cmp-bars { display: flex; flex-direction: column; gap: 12px; }
+.cmp-bar { display: grid; grid-template-columns: 88px 1fr; gap: 10px; align-items: center; }
+.cmp-bar .lb { font-size: 14px; font-weight: 600; color: var(--text-2); }
+.cmp-bar.nodata .lb { color: var(--faint); }
+.cmp-bar .tracks { display: flex; flex-direction: column; gap: 5px; }
+.cmp-trow { display: grid; grid-template-columns: 1fr 40px; align-items: center; gap: 8px; }
+.cmp-trow b { font-size: 12.5px; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.cmp-track { position: relative; height: 10px; border-radius: 6px; background: rgba(var(--fg-rgb), .07); overflow: hidden; }
+.cmp-track i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; transform-origin: left; animation: cmpGrow .9s var(--ease) both; }
+.cmp-bar .none { font-size: 12.5px; color: var(--faint); }
+@keyframes cmpGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Vergleich: Übungen */
+.cmp-ex { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--line); }
+.cmp-ex:first-child { border-top: 0; }
+.cmp-ex .name { grid-column: 1 / -1; font-weight: 650; font-size: 14.5px; display: flex; justify-content: space-between; gap: 8px; }
+.cmp-ex .cell { display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums; min-width: 0; }
+.cmp-ex .cell.r { align-items: flex-end; text-align: right; }
+.cmp-ex .cell b { font-size: 15.5px; display: inline-flex; align-items: center; gap: 4px; }
+.cmp-ex .cell span { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.35; }
+.cmp-ex .mid { font-size: 12px; color: var(--faint); }
+.cmp-lead { color: var(--gold-2); }
+.cmp-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+
+/* Vergleich: Fortschritt */
+.cmp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cmp-stat { padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+.cmp-stat .k { font-size: 12.5px; color: var(--muted); }
+.cmp-stat .v { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.cmp-stat .v > span { display: flex; align-items: center; gap: 7px; font-size: 15px; color: var(--text-2); }
+.cmp-stat .v > span.lead { color: var(--text); font-weight: 700; }
+.cmp-stat .v > span.lead::after { content: '✓'; color: var(--gold-2); font-size: 13px; }
+
+.fr-radar-poly { animation: frRadar .8s var(--ease) both; transform-origin: center; transform-box: fill-box; }
+@keyframes frRadar { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+
+.fr-tabs { margin-bottom: 4px; }
+.fr-controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+.fr-controls .fr-select { max-width: 100%; width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cmp-track i, .fr-radar-poly { animation: none; }
+}
+.fr-actions .btn { padding: 0 12px; white-space: nowrap; }
